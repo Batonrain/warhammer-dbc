@@ -38,7 +38,8 @@
       "key": "",
       "shipProps": []
     },
-    "notes": "<p><strong>Жилая станция HI: 100</strong></p><p><strong>Свойства:</strong> Internal Defense (+10), Aimer (+5), Travel Supplies (+3), Harvest (4), Warp Reflection (5), Control Features (+5/Command)</p><p>Тысячи жизней: каждое попадание, прошедшее пустотные щиты, убивает сотни жителей. Станция теряет 1 Crew Population.</p><p>Источник: DoomBC — Книга Пустоты, Глава XVI: Противник, «Жилая станция».</p>"
+    "notes": "<p><strong>Жилая станция HI: 100</strong></p><p><strong>Свойства:</strong> Internal Defense (+10), Aimer (+5), Travel Supplies (+3), Harvest (4), Warp Reflection (5), Control Features (+5/Command)</p><p>Тысячи жизней: каждое попадание, прошедшее пустотные щиты, убивает сотни жителей. Станция теряет 1 Crew Population.</p><p>Источник: DoomBC — Книга Пустоты, Глава XVI: Противник, «Жилая станция».</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
   },
   "items": [
     {

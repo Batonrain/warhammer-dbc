@@ -577,7 +577,9 @@ describe("общее требование к предикатам", () => {
     targetHumanOrUnset: true,
     targetIsHeretic: true,
     // Венец Чувственности Насильников: метка «до конца своего следующего Хода».
-    untilTurnEnd: "crownOfSensation"
+    untilTurnEnd: "crownOfSensation",
+    hasArmourMod: ["Thrusters"],
+    lacksArmourMod: ["Anvilus Stabilizer"]
   };
 
   it("на пустом акторе каждый возвращает строго true или false", () => {

@@ -26,7 +26,7 @@
 //  дефолт — первый по алфавиту.
 // ════════════════════════════════════════════════════════════════════════════
 
-import { CraftWorkshop, newCraftProject } from "../../apps/craft-workshop.mjs";
+import { CraftWorkshop, newCraftProject, loadCraftProjects } from "../../apps/craft-workshop.mjs";
 import { RESEARCH_JOURNAL_FLAG } from "../../rules/research-findings.mjs";
 import { on } from "../../helpers/utils.mjs";
 import { craftCritLossBase } from "../../rules/craft-advantage.mjs";
@@ -39,7 +39,9 @@ import { craftCritLossBase } from "../../rules/craft-advantage.mjs";
 function craftModel(sheet) {
   if (!sheet._craftModel) {
     const model = Object.create(CraftWorkshop.prototype);
-    model.projects = [newCraftProject(sheet.actor?.id)];
+    model._craftStore = sheet.actor;
+    model.projects = loadCraftProjects(sheet.actor) ?? [newCraftProject(sheet.actor?.id)];
+    model._craftSavedJson = JSON.stringify(model.projects);
     model.render = (force) => sheet.render(force);
     sheet._craftModel = model;
   }
@@ -134,9 +136,9 @@ export function activateCraftListeners(root, sheet) {
   on(craftRoot, "[name=vat]", "change", e => upd(e.currentTarget, p => p.vatKey = e.target.value));
   on(craftRoot, "[name=bio-target]", "change", e => upd(e.currentTarget, p => p.bioTarget = e.target.value));
   on(craftRoot, "[name=bio-skill]", "change", e => upd(e.currentTarget, p => p.bioSkill = e.target.value));
-  on(craftRoot, "[name=bio-implant]", "change", e => upd(e.currentTarget, p => { p.bioImplant = e.target.value; p.bioCycle = 0; p.bioLog = []; }));
+  on(craftRoot, "[name=bio-implant]", "change", e => upd(e.currentTarget, p => { p.bioImplant = e.target.value; p.bioCycle = 0; p.bioLog = []; p.bioHarvested = false; }));
   on(craftRoot, "[data-act=bio-cycle]", "click", e => model._rollCycle(pidOf(e.currentTarget)));
-  on(craftRoot, "[data-act=bio-reset]", "click", e => upd(e.currentTarget, p => { p.bioCycle = 0; p.bioLog = []; }));
+  on(craftRoot, "[data-act=bio-reset]", "click", e => upd(e.currentTarget, p => { p.bioCycle = 0; p.bioLog = []; p.bioHarvested = false; }));
 
   on(craftRoot, "[data-act=shift]", "click", e => model._rollShift(pidOf(e.currentTarget)));
   on(craftRoot, "[data-act=reset]", "click", e => upd(e.currentTarget, p => p.project = { accumulated: 0, shifts: 0, fatigue: 0 }));

@@ -166,7 +166,7 @@ describe("Психотест — цена и Рунный Удар", () => {
     const a = actor({ sigillite: true, runes: 20 });
     captured.nextRoll = 30;
     await executePsychotest(a, power({ prRequired: 3 }), { ...base, path: "sigillite" });
-    expect(a.updates).toContainEqual({ "system.sigilliteRunes.value": 14 });
+    expect(a.updates).toContainEqual({ "system.resourcePools.runes": 14 });
     expect(captured.chat[0].content).toContain("Руны: −<b>6</b>");
     expect(captured.chat[0].content).toContain("осталось <b>14</b> из 20");
   });
@@ -184,7 +184,7 @@ describe("Психотест — цена и Рунный Удар", () => {
     captured.nextRoll = 5;   // успех при любом пороге
     await executePsychotest(a, power({ prRequired: 1 }), { ...base, path: "sigillite", runeStrike: 2 });
     // база 2 + 2×4 = 10 Рун; эPR 2 (mPR) + 2 = 4.
-    expect(a.updates).toContainEqual({ "system.sigilliteRunes.value": 10 });
+    expect(a.updates).toContainEqual({ "system.resourcePools.runes": 10 });
     expect(captured.chat[0].content).toContain("эPR <b>4</b>");
     expect(captured.chat[0].content).toContain("из них 8 на Рунный Удар +2 эPR");
   });
@@ -195,7 +195,7 @@ describe("Психотест — цена и Рунный Удар", () => {
     const a = actor({ sigillite: true, runes: 20 });
     captured.nextRoll = 5;
     await executePsychotest(a, power({ prRequired: 1 }), { ...base, path: "sigillite", runeStrike: 2 });
-    expect(a.updates).toContainEqual({ "system.sigilliteRunes.value": 18 });
+    expect(a.updates).toContainEqual({ "system.resourcePools.runes": 18 });
     expect(captured.chat[0].content).toContain("эPR <b>2</b>");
   });
 
@@ -204,7 +204,7 @@ describe("Психотест — цена и Рунный Удар", () => {
     const a = actor({ sigillite: true, strikeTalent: true, runes: 7 });
     captured.nextRoll = 5;
     await executePsychotest(a, power({ prRequired: 1 }), { ...base, path: "sigillite", runeStrike: 3 });
-    expect(a.updates).toContainEqual({ "system.sigilliteRunes.value": 1 });
+    expect(a.updates).toContainEqual({ "system.resourcePools.runes": 1 });
     expect(captured.chat[0].content).toContain("эPR <b>3</b>");
   });
 
@@ -213,7 +213,7 @@ describe("Психотест — цена и Рунный Удар", () => {
     captured.nextRoll = 98;  // провал (не 99 — иначе сработал бы Феномен)
     await executePsychotest(a, power({ prRequired: 1 }), { ...base, path: "sigillite", runeStrike: 1 });
     // цена 2 + 4 = 6, возврат min(I.b 4, вложенные 4) = 4 → списано 2.
-    expect(a.updates).toContainEqual({ "system.sigilliteRunes.value": 18 });
+    expect(a.updates).toContainEqual({ "system.resourcePools.runes": 18 });
     expect(captured.chat[0].content).toContain("возврат за провал +<b>4</b>");
   });
 });
@@ -448,7 +448,7 @@ describe("Психотест — гейт «манифестировать мо�
     expect(captured.chat.length).toBe(1);
     expect(captured.chat[0].content).toContain("Импровизированная Руна");
     // цена Пути (бPR 1 × 2 = 2 Руны) + цена Импровизации (1 Рана, −1 S/A/W).
-    expect(a.system.sigilliteRunes.value).toBe(18);
+    expect(a.system.resourcePools.runes).toBe(18);
     expect(a.system.wounds.value).toBe(7);
     // Урон руны — порциями 1 за 8 ч (task 1-8), не в общий charLoss.
     expect((a.system.charLossPortions ?? []).map(p => `${p.key}:${p.amount}`)).toEqual(["s:1", "ag:1", "wp:1"]);
@@ -625,7 +625,7 @@ describe("Заготовленная Руна — скидка на первую
     const a = withPrepared(actor({ sigillite: true, runes: 20 }), { itemId: "power-1", used: false });
     captured.nextRoll = 30;
     await executePsychotest(a, power({ prRequired: 3 }), { ...base, path: "sigillite" });
-    expect(a.updates).toContainEqual({ "system.sigilliteRunes.value": 18 });
+    expect(a.updates).toContainEqual({ "system.resourcePools.runes": 18 });
     expect(captured.chat[0].content).toContain("Руны: −<b>2</b>");
     expect(captured.chat[0].content).toContain("Заготовленная Руна: −4");
   });

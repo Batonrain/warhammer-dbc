@@ -1,0 +1,47 @@
+{
+  "name": "Telepathic Assault / Телепатическое Нападение",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "3qiph7YIGEVTryEb",
+  "system": {
+    "description": "<p>Псайкер направляет свои психические силы внутрь клинка, усиливая его еще сильнее, что позволяет ему разрезать противников за считанные удары. Псайкер добавляет к Dmg и Pen оружия со свойством Force еще свое тRR. Если цель получила непоглощенный урон от атаки с этой психосилой, она должна пройти тест W–10 или при провале получить ½ (окр.▲) столько же урона в W. Во время этого, псайкер получает штраф –10 на манифестации всех остальных психосил.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Индомитус",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Forbidden Lore (Codex Astartes)+20, War Cry",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "half",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание, Психический Клинок. Психотест: W–20 vs W+0. Треб.: PR 5+, Forbidden Lore (Codex Astartes)+20, War Cry. Псайкер направляет свои психические силы внутрь клинка, усиливая его еще сильнее, что позволяет ему разрезать противников за считанные удары. Псайкер добавляет к Dmg и Pen оружия со свойством Force еще свое тRR. Если цель получила непоглощенный урон от атаки с этой психосилой, она должна пройти тест W–10 или при провале получить ½ (окр.▲) столько же урона в W. Во время этого, псайкер получает штраф –10 на манифестации всех остальных психосил.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ИНДОМИТУС», стр. 66"
+  },
+  "_id": "pC6hTHdX7Y7QZIvA",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!pC6hTHdX7Y7QZIvA"
+}

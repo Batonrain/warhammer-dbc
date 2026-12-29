@@ -64,6 +64,7 @@ import { activateAspirationListeners } from "../sheets/tabs/aspirations.mjs";
 import { START_LEVELS, START_CAP, startLevelValues, levelForXp, baseXpForTarget } from "../constants/start-levels.mjs";
 import { leastExperienced } from "../rules/party-xp.mjs";
 import { resolveCultureFx } from "../constants/legions.mjs";
+import { cultureFxOf, startGearQualityUp, startGearRarityRelief, startGearNote } from "../rules/legion-culture.mjs";
 import { splitTopLevel } from "../helpers/utils.mjs";
 import { archetypeEntries, archetypesForRace, applyArchetype, actorArchetypeItem } from "./archetypes.mjs";
 import { withMechCollector, describeMechEntry, syncRankAndFileGrants } from "./mechanics.mjs";
@@ -1741,7 +1742,8 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       infBonus, infBonusFull, infPenalty, bonusPoints: this._equipBonusPoints, raceBonus, total, spent: this._equipSpent, left,
       rows: EQUIP_SHOP_ROWS.map(r => ({ ...r, disabled: !canAffordRow(r, left) || this._confirmingEquipShop })),
       sacrificing: this._confirmingEquipShop,
-      sacrificeCount: SACRIFICE_MOD_COUNT
+      sacrificeCount: SACRIFICE_MOD_COUNT,
+      legionNote: startGearNote(cultureFxOf(this.actor))
     };
   }
 
@@ -1751,7 +1753,17 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
    * — одним предметом с quantity, прочие — отдельными копиями.
    */
   _gearObjects(doc, opts = {}) {
-    return gearObjects(doc, opts);
+    const objs = gearObjects(doc, opts);
+    // Культура Легиона (М3В п.1): «стартовое плазменное оружие +1 Качество» и подобное.
+    const fx = cultureFxOf(this.actor);
+    for (const o of objs) startGearQualityUp(fx, o);
+    return objs;
+  }
+
+  /** Потолок Редкости для Обозревателя с поблажкой Культуры («звуковое на 1 Редкость меньше», М3В п.1). */
+  _availabilityCap(max) {
+    const fx = cultureFxOf(this.actor);
+    return fx?.startGear?.rarity?.length ? { max, relief: it => startGearRarityRelief(fx, it) } : max;
   }
 
   /** Надстройки «(+Mono)», «(+Void)» — мод из компендиума, сразу установленный на выданный предмет. */
@@ -1775,7 +1787,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   _gearPickFilters(spec) {
     const filters = {};
-    if (spec.maxAvailability != null) filters.maxAvailability = spec.maxAvailability;
+    if (spec.maxAvailability != null) filters.maxAvailability = this._availabilityCap(spec.maxAvailability);
     // Нижняя граница — Записи Ритуалов (wdbc-zaesd): Ритуал без Записи не берётся.
     if (spec.minAvailability != null) filters.minAvailability = spec.minAvailability;
     if (spec.folders?.length) {
@@ -1932,7 +1944,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
           // Имени нет в компендиумах: игрок выбирает сам, но окно уже сужено
           // до вкладки по словам строки, а Качество/Легион/количество из
           // строки проставятся выбранному.
-          const filters = spec.maxAvailability != null ? { maxAvailability: spec.maxAvailability } : {};
+          const filters = spec.maxAvailability != null ? { maxAvailability: this._availabilityCap(spec.maxAvailability) } : {};
           const uuid = await openCompendiumBrowser(false, {
             count: 1, pack: this._guessGearPack(resolved[i]), filters,
             prompt: `Стартовое снаряжение: ${spec.raw} — в компендиумах не нашлось по имени, выберите подходящее`
@@ -2065,7 +2077,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** Строки "buy" — N предметов заданной Редкости из общих категорий снаряжения. */
   async _equipBuyItems(row) {
-    const filters = { maxAvailability: row.maxAvailability };
+    const filters = { maxAvailability: this._availabilityCap(row.maxAvailability) };
     if (row.minAvailability != null) filters.minAvailability = row.minAvailability;
     const picked = await openCompendiumBrowser(false, {
       pack: EQUIP_SHOP_PACKS, filters, count: row.count,
@@ -2091,6 +2103,8 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       }
     }
     if (!objs.length) return false;
+    const fx = cultureFxOf(this.actor);
+    for (const o of objs) startGearQualityUp(fx, o);
     await this.actor.createEmbeddedDocuments("Item", objs);
     return true;
   }

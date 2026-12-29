@@ -1,0 +1,47 @@
+{
+  "name": "Delightful Agonies / Восхитительная Агония",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "HZMzXHPH5p2i50Al",
+  "system": {
+    "description": "<p>Псайкер укрывает свой разум болью и агонию, которую он ощущал и причинял и с радостью делится ей, заставляя каждого глупца, что смеет читать его мысли, ощутить боль. Когда на псайкера воздействуют любой психосилой, что влияют на его разум или пытаются читать мысли, он может потратить Реакцию и нанести тому кто это делает 2d10 X Dmg, 6 Pen, Warp–Weapon в голову, после чего он моментально узнает о местоположении того, кто это пытался сделать.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 400,
+    "discipline": "slaanesh",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "full",
+    "range": "PR×5м",
+    "sustainable": true,
+    "sustainAction": "half",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание. Психотест: W–20. Треб.: PR 4+. Псайкер укрывает свой разум болью и агонию, которую он ощущал и причинял и с радостью делится ей, заставляя каждого глупца, что смеет читать его мысли, ощутить боль. Когда на псайкера воздействуют любой психосилой, что влияют на его разум или пытаются читать мысли, он может потратить Реакцию и нанести тому кто это делает 2d10 X Dmg, 6 Pen, Warp–Weapon в голову, после чего он моментально узнает о местоположении того, кто это пытался сделать.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Слаанеш», стр. 93"
+  },
+  "_id": "ffyMGPSuIAWB2hr1",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!ffyMGPSuIAWB2hr1"
+}

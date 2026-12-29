@@ -1,0 +1,47 @@
+{
+  "name": "Blessing Of The Machine God / Благословление Бога Машины",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "I4FPxGgSvpSggbh3",
+  "system": {
+    "description": "<p>Псайкер прикасается к духу машины, наделяя его новой яростью и способностями, направляя их на противников. Эта психосила имеет уникальный эффект, в зависимости от того, на что она была применена. Эту психосилу можно применять лишь на <strong>высокотехнологичные</strong> предметы, обладающие Машинными Духами.</p><p>Рукопашное оружие: получает свойства Extreme (15–PR), Reinforced, Power Field и Proven (–4+PR) и иммунитет к Haywire.</p><p>Стрелковое оружие: получает +2 к Надежности, расклин оружия можно проходить за Свободное действие, а также свойства Extreme (15–PR), Proven (–5+PR) и иммунитет к Haywire.</p><p>Силовая Броня: увеличивает бонус к S на +PR, уменьшает штраф к A на +PR и увеличивает лимит Max.A на +10.</p><p>На снаряжение: временно поднимает качество такового до Best.Q, пока психосила поддерживается.</p><p>На технике: немедленно перезаряжает ее и наделяет трейтом Autonomous (5×бPR/5×бPR/5×бPR).</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Техномантия X–го",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Psysteel Armour",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "int",
+    "testMod": -30,
+    "action": "half",
+    "range": "Касание / PR×15м (П)",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение. Психотест: Logic–30. Треб.: PR 5+, Psysteel Armour. Псайкер прикасается к духу машины, наделяя его новой яростью и способностями, направляя их на противников. Эта психосила имеет уникальный эффект, в зависимости от того, на что она была применена. Эту психосилу можно применять лишь на высокотехнологичные предметы, обладающие Машинными Духами. Рукопашное оружие: получает свойства Extreme (15–PR), Reinforced, Power Field и Proven (–4+PR) и иммунитет к Haywire. Стрелковое оружие: получает +2 к Надежности, расклин оружия можно проходить за Свободное действие, а также свойства Extreme (15–PR), Proven (–5+PR) и иммунитет к Haywire. Силовая Броня: увеличивает бонус к S на +PR, уменьшает штраф к A на +PR и увеличивает лимит Max.A на +10. На снаряжение: временно поднимает качество такового до Best.Q, пока психосила поддерживается. На технике: немедленно перезаряжает ее и наделяет трейтом Autonomous (5×бPR/5×бPR/5×бPR).",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ТЕХНОМАНТИЯ X–ГО», стр. 61"
+  },
+  "_id": "zgSDsAxckP86YshN",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!zgSDsAxckP86YshN"
+}

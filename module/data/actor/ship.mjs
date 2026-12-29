@@ -79,7 +79,9 @@ export class ShipData extends foundry.abstract.TypeDataModel {
         key:       str("", "Характер машинного духа"),
         shipProps: new ArrayField(new ObjectField(), { label: "Свойства машинного духа" })
       }, { label: "Характер машинного духа" }),
-      notes:    new HTMLField({ initial: "", label: "Заметки" })
+      notes:    new HTMLField({ initial: "", label: "Заметки" }),
+      // Аудит 25.12: книга-источник, как у техники; строка на листе — после макета UI.
+      bookSource: str("", "Книга-источник")
     };
   }
 

@@ -1,0 +1,47 @@
+{
+  "name": "Webway Rift / Разлом в Паутине",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "kh4TnN9nMXC2OZBX",
+  "system": {
+    "description": "<p>Псайкер создает обширный разрыв в участок паутины, что давно подверглась нападению демонов и высвобождает из нее хаотичный поток демонической силы и энергии. Цели, получившие попадания, получают +1d10 Cor если у них меньше 20 Cor или +1d5 Cor в остальным случаях, до тех пор, пока у них нет 90 Cor.</p><p>Тип урона определяется случайно через 1d5, где 1 – I, 2 – R, 3 – X, 4 – E и 5 – C.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 700,
+    "discipline": "voidDreamer",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "breath",
+    "extraTypes": [],
+    "requirement": "Паутина",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -40,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Психическое Дыхание, Стрельба. Психотест: W–40. Треб.: PR 6+, Паутина. Псайкер создает обширный разрыв в участок паутины, что давно подверглась нападению демонов и высвобождает из нее хаотичный поток демонической силы и энергии. Цели, получившие попадания, получают +1d10 Cor если у них меньше 20 Cor или +1d5 Cor в остальным случаях, до тех пор, пока у них нет 90 Cor. Тип урона определяется случайно через 1d5, где 1 – I, 2 – R, 3 – X, 4 – E и 5 – C.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «СИЛЫ ПУСТОТНОГО МЕЧТАТЕЛЯ», стр. 45"
+  },
+  "_id": "WQZ2PjtUJWIsPemO",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!WQZ2PjtUJWIsPemO"
+}

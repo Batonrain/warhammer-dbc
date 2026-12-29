@@ -17,7 +17,8 @@
 //  берёт её тот, кто знает обстоятельство (атака из скрытности, Раунд высадки,
 //  Путь «Жертва»). Ритуалу с жертвой переброс предлагается после провала
 //  (apps/ritual-cast.mjs), опасностям среды — сам после провала (combat/hazard-reroll.mjs).
-//  Отмена траты Очка Бесчестия (Огненные Ангелы) — за столом.
+//  Отмена траты Очка Бесчестия (Огненные Ангелы, «Вера и Пламя») — кнопка на карточке
+//  переброса за Очко (combat/beyond-human.mjs, М3В).
 // ════════════════════════════════════════════════════════════════════════════
 
 import { LEGION_CULTURE_LIMIT } from "../legion-culture-keys.mjs";
@@ -273,5 +274,34 @@ export const LEGION_CULTURE_RULES = [
     label: "Культура Братства Ночи: ужасающая обстановка",
     when: { culture: ["VIII/brotherhoodnight"] },
     effects: [{ kind: "successAdd", target: "all", value: 2, markFlag: "terrorGround", label: "🕯 Создаю ужасающую обстановку (Храм Ужаса)" }]
+  },
+  {
+    // VI, Проклятье Вульфена: «штраф –20 на все связанные с речью тесты». Метка —
+    // Черта «Wulfen» (rules/wulfen.mjs). [допущение] Речь: Charm, Command, Deceive,
+    // Inquiry, Interrogate, Intimidate.
+    id: "legion.curse.wulfen.speech",
+    label: "Вульфен: −20 на тесты речи",
+    when: { hasTrait: ["Wulfen"] },
+    effects: [{ kind: "rollBonus", target: ["skill:charm", "skill:command", "skill:deceive", "skill:inquiry", "skill:interrogate", "skill:intimidate"],
+      value: -20, auto: true, label: "🐺 Вульфен: речь −20" }]
+  },
+  {
+    // Воины Богомолы, «Боевая Дымка» (rules/curse-test.mjs): «штраф –20 на все тесты
+    // против Оглушения или сильной боли». Какой тест против боли, знает игрок — галочка.
+    id: "legion.curse.battleHaze.stun",
+    label: "Боевая Дымка: −20 против Оглушения и боли",
+    when: { hasTrait: ["Battle Haze"] },
+    effects: [{ kind: "rollBonus", target: "all", value: -20, askOnly: true, label: "🌫 Боевая Дымка: против Оглушения или сильной боли −20" }]
+  },
+  {
+    // III Консорциум, «Прародители»: «Преимущество на все тесты на любую работу с
+    // Геносеменем» — без лимита. Что тест про геносемя, знает игрок: переброс в окне
+    // предлагается галочкой на Medicae и Forbidden Lore (Astartes Implants), тот же
+    // круг, что rules/legion-surgery.mjs::legionSurgeryTestEligible (М3В, Сергей 26.12).
+    id: "legion.culture.consortium.geneseed",
+    label: "Культура Консорциума: работа с геносеменем",
+    when: { culture: ["III/consortium"] },
+    effects: [{ kind: "rollMode", target: ["skill:medicae", "skill:forbiddenlore"], mode: "keepBest", rolls: 2,
+      label: "🧬 Работа с геносеменем — Преимущество (Прародители; Forbidden Lore — только Astartes Implants)" }]
   }
 ];

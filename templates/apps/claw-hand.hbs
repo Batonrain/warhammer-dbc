@@ -1,0 +1,7 @@
+{{!-- Дар «Клешня»: какая рука (Сергей 26.12, 11А). +4 брони — на выбранную руку (логика у Кода).
+      Контекст: side "left"|"right" (текущая, по умолчанию right). Ответ: input[name=side]. --}}
+<div class="wh-claw-pick">
+  <label class="wh-claw-opt"><input type="radio" name="side" value="left" {{#if (eq side "left")}}checked{{/if}}/><span>✋ Левая рука</span></label>
+  <label class="wh-claw-opt"><input type="radio" name="side" value="right" {{#unless (eq side "left")}}checked{{/unless}}/><span>🦀 Правая рука</span></label>
+  <p class="wh-claw-hint">+4 брони на этой руке. Сменить потом — на листе, у Дара во вкладке «Одержимость».</p>
+</div>

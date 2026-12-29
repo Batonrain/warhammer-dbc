@@ -193,9 +193,91 @@ const ORGANS_BY_BODY = {
 
 // «Другое» использует мужской комплект — отдельной графики под него нет.
 const bodyKey = (t) => (t === "female" ? "female" : "male");
-const limbsOf  = (t) => LIMB_BY_BODY[bodyKey(t)];
-const outlineOf = (t, k) => LIMB_OUTLINE[bodyKey(t)][k] || "";
-const organsOf = (t) => ORGANS_BY_BODY[bodyKey(t)];
+const limbsOf  = (t) => raceGeom(t)?.limbs ?? LIMB_BY_BODY[bodyKey(t)];
+const outlineOf = (t, k) => raceGeom(t)?.outline[k] ?? (LIMB_OUTLINE[bodyKey(t)][k] || "");
+const organsOf = (t) => raceGeom(t)?.organs ?? ORGANS_BY_BODY[bodyKey(t)];
+
+// ── Фигуры видов (Сергей 26.12, 7А) ─────────────────────────────────────────
+// Маски видов (assets/body/<вид>/) сделаны из мужских одной деформацией
+// (генератор session-state/ui/telo/telo-lib.js, RACES). Те же формулы переносят
+// сюда якоря значков имплантов. Числа держать в лад с генератором.
+const WARP_KY = [50, 150, 165, 220, 290, 335, 470, 600, 800];
+const RACE_WARP = {
+  astartes: { sx: [1.12, 1.3, 1.38, 1.36, 1.22, 1.24, 1.22, 1.18, 1.18], arm: 1.08, y: [44, 146, 163, 222, 295, 342, 480, 612, 800] },
+  aeldari:  { sx: [0.95, 0.88, 0.86, 0.84, 0.82, 0.86, 0.84, 0.84, 0.84], arm: 0.95, y: [50, 150, 166, 226, 300, 348, 494, 632, 800] },
+  squat:    { sx: [1.15, 1.3, 1.32, 1.34, 1.32, 1.32, 1.3, 1.26, 1.26], arm: 0.95, y: [70, 166, 180, 232, 296, 336, 440, 540, 800] },
+  ogryn:    { sx: [0.95, 1.45, 1.55, 1.55, 1.48, 1.42, 1.38, 1.3, 1.3], arm: 1.14, y: [56, 146, 160, 222, 298, 346, 486, 614, 800] },
+  beastman: { sx: [1.05, 1.15, 1.18, 1.16, 1.1, 1.12, 1.1, 1.08, 1.08], arm: 1.03 },
+  goliath:  { sx: [1.05, 1.22, 1.28, 1.25, 1.18, 1.18, 1.15, 1.12, 1.12], arm: 1.06 },
+};
+const _lerp = (ks, vs, y) => {
+  if (y <= ks[0]) return vs[0];
+  for (let i = 1; i < ks.length; i++) if (y <= ks[i]) return vs[i - 1] + (y - ks[i - 1]) / (ks[i] - ks[i - 1]) * (vs[i] - vs[i - 1]);
+  return vs.at(-1);
+};
+/** Ключ геометрии: "race:<вид>", если у расы своя маска, иначе пол. */
+export function bodyGeomKey(bodyType, race) {
+  const dir = race ? RACE_BODY_DIRS[race] : "";
+  const k = dir ? dir.replace("/", "") : "";
+  return RACE_WARP[k] ? `race:${k}` : (bodyType || "male");
+}
+const warpOf = (t) => (typeof t === "string" && t.startsWith("race:") ? RACE_WARP[t.slice(5)] : null);
+// Деформация туловища в координатах viewBox 500×800 (канва генератора — ×2).
+const _bodyPt = (W, x, y) => [250 + (x - 250) * _lerp(WARP_KY, W.sx, y), _lerp(WARP_KY, W.y ?? WARP_KY, y)];
+// Рука: как armDraw генератора — у плеча ложится на деформированный торс, ниже сжимается до длины arm.
+function _armPt(W, side, x, y) {
+  const C = (px, py) => _bodyPt(W, px / 2, py / 2).map(v => v * 2);
+  const S = side < 0 ? [390, 320] : [610, 320], A = side < 0 ? [370, 440] : [630, 440], hand = side < 0 ? [58, 600] : [942, 600];
+  const S2 = C(...S), A2 = C(...A);
+  const v = [A[0] - S[0], A[1] - S[1]], v2 = [A2[0] - S2[0], A2[1] - S2[1]];
+  const k = Math.hypot(...v2) / Math.hypot(...v), th = Math.atan2(v2[1], v2[0]) - Math.atan2(v[1], v[0]);
+  const ang = Math.atan2(hand[1] - S[1], hand[0] - S[0]), L = Math.hypot(hand[0] - S[0], hand[1] - S[1]) + 60, d0 = 130;
+  const s2 = Math.max(0.5, (L * (W.arm ?? 1) - k * d0) / (L - d0));
+  const D = d => (d <= d0 ? k * d : k * d0 + s2 * (d - d0));
+  const hx = t => S2[0] + D(d0) * Math.cos(th + ang) + (D(L - 60) - D(d0)) * Math.cos(th + ang + t);
+  let extra = 0; while (extra < 0.6 && !(hx(side * extra) > 30 && hx(side * extra) < 970)) extra += 0.01;
+  const dx = x * 2 - S[0], dy = y * 2 - S[1];
+  const d = dx * Math.cos(ang) + dy * Math.sin(ang), e = -dx * Math.sin(ang) + dy * Math.cos(ang);
+  const dp = d < d0 ? -400 : d < d0 + 100 ? d0 + Math.floor((d - d0) / 5) * 5 : d0 + 100;
+  let px = D(dp) + (d < d0 ? k : s2) * (d - dp), py = k * e;
+  if (d >= d0 && extra) {
+    const a = side * extra / 20, c = Math.cos(a), s = Math.sin(a);
+    for (let j = Math.min(dp, d0 + 95); j >= d0; j -= 5) { const cx = D(j); [px, py] = [cx + (px - cx) * c - py * s, (px - cx) * s + py * c]; }
+  }
+  const f = th + ang;
+  return [(S2[0] + px * Math.cos(f) - py * Math.sin(f)) / 2, (S2[1] + px * Math.sin(f) + py * Math.cos(f)) / 2];
+}
+const _geomCache = new Map();
+function raceGeom(t) {
+  const W = warpOf(t);
+  if (!W) return null;
+  if (_geomCache.has(t)) return _geomCache.get(t);
+  const pt = (k, x, y) => (k === "armL" ? _armPt(W, -1, x, y) : k === "armR" ? _armPt(W, 1, x, y) : _bodyPt(W, x, y));
+  const r1 = ([x, y]) => [Math.round(x), Math.round(y)];
+  const limbs = {}, outline = {};
+  for (const [k, l] of Object.entries(LIMB_BY_BODY.male)) {
+    limbs[k] = { ...l, path: l.path.map(([x, y]) => r1(pt(k, x, y))) };
+    outline[k] = LIMB_OUTLINE.male[k].replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g,
+      (_, x, y) => r1(pt(k, +x, +y)).join(" "));
+  }
+  const o = ORGANS_BY_BODY.male, my = v => Math.round(_bodyPt(W, 250, v)[1]);
+  const organs = { heart: r1(_bodyPt(W, ...o.heart)), lungsTop: my(o.lungsTop), lungsBase: my(o.lungsBase),
+    lungHalf: Math.round(o.lungHalf * _lerp(WARP_KY, W.sx, (o.lungsTop + o.lungsBase) / 2)),
+    brainTop: my(o.brainTop), brainBase: my(o.brainBase), spineTop: my(o.spineTop), spineBase: my(o.spineBase) };
+  const g = { limbs, outline, organs };
+  _geomCache.set(t, g);
+  return g;
+}
+/** Точка человеческой фигуры на фигуре вида (для якорей значков). */
+export function bodyPoint(t, x, y) { const W = warpOf(t); return W ? _bodyPt(W, x, y).map(Math.round) : [x, y]; }
+// Глиф с жёсткими координатами человека: переносим целиком — сдвиг к якорю и местный масштаб.
+function warpWrap(t, inner, ax, ay) {
+  const W = warpOf(t);
+  if (!W || !inner) return inner;
+  const [X, Y] = _bodyPt(W, ax, ay), sx = _lerp(WARP_KY, W.sx, ay);
+  const sy = (_bodyPt(W, ax, ay + 10)[1] - _bodyPt(W, ax, ay - 10)[1]) / 20;
+  return `<g transform="translate(${_f(X)} ${_f(Y)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-ax} ${-ay})">${inner}</g>`;
+}
 
 const P = (x, y) => `${x} ${y}`;
 // Гладкая кривая через точки (Catmull-Rom → cubic bezier).
@@ -630,7 +712,7 @@ export function buildBodyLayers(state, bodyType = "male", race = "") {
 function skeletonGlyph(color, bodyType) {
   const LIMB = limbsOf(bodyType), OG = organsOf(bodyType);
   const X = 250;
-  let g = `<g class="imp-skel imp-pulse" style="color:${color}">`;
+  let g = "";
 
   // ── Череп: свод, глазницы, носовое отверстие, скуловые дуги, челюсть ──
   g += `<path class="imp-bone-f" d="M${X} 58 C${X - 21} 58 ${X - 27} 74 ${X - 26} 90`
@@ -645,6 +727,7 @@ function skeletonGlyph(color, bodyType) {
      + ` C${X + 8} 130 ${X + 16} 124 ${X + 16} 110 L${X + 11} 110`
      + ` C${X + 11} 122 ${X + 5} 125 ${X} 125 C${X - 5} 125 ${X - 11} 122 ${X - 11} 110 Z"/>`;
 
+  const skull = g; g = "";
   // ── Позвоночник: шейный, грудной, поясничный ──
   const VERT = [];
   for (let i = 0; i < 7; i++)  VERT.push([134 + i * 4.5, 3.4]);          // шейные
@@ -691,6 +774,7 @@ function skeletonGlyph(color, bodyType) {
      + `<ellipse class="imp-bone-void" cx="${X - 17}" cy="316" rx="7" ry="9"/>`
      + `<ellipse class="imp-bone-void" cx="${X + 17}" cy="316" rx="7" ry="9"/>`;
 
+  const torso = g; g = "";
   // ── Кости конечностей по осям масок ──
   for (const k of ["armL", "armR", "legL", "legR"]) {
     const pp = LIMB[k].path;
@@ -712,15 +796,17 @@ function skeletonGlyph(color, bodyType) {
          + ` rx="4.6" ry="3.4" transform="rotate(${(Math.atan2(q.uy, q.ux) * 180 / Math.PI).toFixed(0)} ${_f(q.x)} ${_f(q.y)})"/>`;
     }
   }
-  return g + `</g>`;
+  return `<g class="imp-skel imp-pulse" style="color:${color}">`
+    + warpWrap(bodyType, skull, 250, 94) + warpWrap(bodyType, torso, 250, 230) + g + `</g>`;
 }
 
 // Кровеносная система — разветвлённая сеть сосудов (по осям, внутри контура → без перекрытия).
 function vesselsGlyph(color, bodyType) {
-  const LIMB = limbsOf(bodyType), OG = organsOf(bodyType);
+  const LIMB = limbsOf(bodyType);
+  const H = ORGANS_BY_BODY[bodyKey(bodyType)].heart;   // торс ниже переносится целиком (warpWrap)
   let g = `<g class="imp-vessel imp-pulse" style="color:${color}">`;
   // аорта + сонная (к голове) + магистраль вниз
-  g += `<path class="imp-vein" d="M${OG.heart[0]} ${OG.heart[1] - 24} C${OG.heart[0] - 5} ${OG.heart[1] - 36} 258 164 250 156 M250 156 L250 118 M250 156 L250 300"/>`;
+  let trunk = `<path class="imp-vein" d="M${H[0]} ${H[1] - 24} C${H[0] - 5} ${H[1] - 36} 258 164 250 156 M250 156 L250 118 M250 156 L250 300"/>`;
   // магистрали по конечностям + форк-ветви вдоль
   for (const k of ["armL", "armR", "legL", "legR"]) {
     const p = LIMB[k].path;
@@ -735,12 +821,12 @@ function vesselsGlyph(color, bodyType) {
     g += `<path class="imp-vein-fine" d="${forks}"/>`;
   }
   // ключицы (к плечам) + капиллярная сеть торса
-  g += `<path class="imp-vein" d="M250 158 Q220 160 196 174 M250 158 Q280 160 304 174"/>`;
+  trunk += `<path class="imp-vein" d="M250 158 Q220 160 196 174 M250 158 Q280 160 304 174"/>`;
   let cap = "";
   for (const [x, y] of [[250, 200], [250, 232], [250, 262], [250, 290]])
     cap += `M${x} ${y} l-15 11 l-4 8 M${x} ${y} l15 11 l4 8 M${x} ${y} l-9 -7 M${x} ${y} l9 -7`;
-  g += `<path class="imp-vein-fine" d="${cap}"/>`;
-  return g + `</g>`;
+  trunk += `<path class="imp-vein-fine" d="${cap}"/>`;
+  return g + warpWrap(bodyType, trunk, 250, 230) + `</g>`;
 }
 
 // ── Уникальные глифы «особых» имплантов (в основном «Прочее») ───────────────
@@ -940,9 +1026,10 @@ const SPECIAL_LIB = [
 const tipWrap = (tip, inner) => (tip && inner) ? `<g class="imp-tipwrap" data-tip="${esc(tip)}">${inner}</g>` : inner;
 
 /** SVG-оверлеи визуала имплантов: {back} — за телом, {front} — поверх тела. */
-export function buildImplantsSvg(state, bodyType = "male") {
+export function buildImplantsSvg(state, bodyType = "male", race = "") {
   const { regions: R, overlays: O, mechadendrites: nMech } = state;
-  const LIMB = limbsOf(bodyType), OG = organsOf(bodyType);
+  const t = bodyGeomKey(bodyType, race);   // у вида со своей маской — свои точки значков
+  const LIMB = limbsOf(t), OG = organsOf(t);
   const col = c => implantCatColor(c);
 
   // Имя импланта на каждую зону (для тултипов).
@@ -960,20 +1047,20 @@ export function buildImplantsSvg(state, bodyType = "male") {
   const mechNames = (state.slots || []).filter(s => s.kind === "mechadendrite").map(s => s.name).join(", ");
 
   // ── ЗА ТЕЛОМ: механодендриты (из-за спины) ──
-  const back = nMech ? tipWrap(mechNames, mechGlyph(nMech)) : "";
+  const back = nMech ? tipWrap(mechNames, warpWrap(t, mechGlyph(nMech), 250, 196)) : "";
 
   // ── ПОВЕРХ ТЕЛА ──
   let f = "";
-  if (O.skeleton) f += tipWrap(nm.skel, skeletonGlyph(col(O.skeleton), bodyType));
-  if (O.heart)    f += tipWrap(nm.heart, vesselsGlyph(col(O.heart), bodyType));
+  if (O.skeleton) f += tipWrap(nm.skel, skeletonGlyph(col(O.skeleton), t));
+  if (O.heart)    f += tipWrap(nm.heart, vesselsGlyph(col(O.heart), t));
   for (const k of ["armL", "armR", "legL", "legR"])
-    if (R[k] !== "flesh") f += tipWrap(nm[k], limbGlyph(LIMB[k], col(R[k]), outlineOf(bodyType, k)));
-  if (O.lungs)      f += tipWrap(nm.lungs, lungsGlyph(col(O.lungs), bodyType));
-  if (O.respirator) f += tipWrap(nm.respirator, respiratorGlyph(250, col(O.respirator)));
+    if (R[k] !== "flesh") f += tipWrap(nm[k], limbGlyph(LIMB[k], col(R[k]), outlineOf(t, k)));
+  if (O.lungs)      f += tipWrap(nm.lungs, lungsGlyph(col(O.lungs), t));
+  if (O.respirator) f += tipWrap(nm.respirator, warpWrap(t, respiratorGlyph(250, col(O.respirator)), 250, 130));
   if (O.heart)      f += tipWrap(nm.heart, heartGlyph(OG.heart[0], OG.heart[1], col(O.heart)));
-  if (O.cranial)    f += tipWrap(nm.brain, brainGlyph(col(O.cranial), bodyType));
-  if (O.eyeL)       f += tipWrap(nm.eyeL, eyeGlyph(240, 98, col(O.eyeL)));
-  if (O.eyeR)       f += tipWrap(nm.eyeR, eyeGlyph(260, 98, col(O.eyeR)));
+  if (O.cranial)    f += tipWrap(nm.brain, brainGlyph(col(O.cranial), t));
+  if (O.eyeL)       f += tipWrap(nm.eyeL, eyeGlyph(...bodyPoint(t, 240, 98), col(O.eyeL)));
+  if (O.eyeR)       f += tipWrap(nm.eyeR, eyeGlyph(...bodyPoint(t, 260, 98), col(O.eyeR)));
 
   for (const s of state.slots || []) {                            // адд-оны конечностей
     let anchor = null;
@@ -990,8 +1077,8 @@ export function buildImplantsSvg(state, bodyType = "male") {
     if (s.kind !== "other" && s.kind !== "torso") continue;
     const color = col(s.cat);
     const sp = SPECIAL_LIB.find(d => d.re.test(s.name));
-    if (sp) f += tipWrap(s.name, sp.fn(sp.a[0], sp.a[1], color));
-    else if (s.kind === "other") { f += tipWrap(s.name, gModule(294, 196 + otherIdx * 20, color)); otherIdx++; }
+    if (sp) f += tipWrap(s.name, sp.fn(...bodyPoint(t, sp.a[0], sp.a[1]), color));
+    else if (s.kind === "other") { f += tipWrap(s.name, gModule(...bodyPoint(t, 294, 196 + otherIdx * 20), color)); otherIdx++; }
   }
 
   const wrap = (cls, inner) => inner

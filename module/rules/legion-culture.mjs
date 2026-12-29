@@ -17,13 +17,18 @@
 //  - charGrant { t: "average" } — бесплатное улучшение Характеристики
 //    («продвижение Т до +10» у XIV), как кнопка ★ на листе (grantedImp);
 //  - reroll { label, skills[], vsAstartes } — переброс раз за сцену или бой
-//    (combat/legion-reroll.mjs).
+//    (combat/legion-reroll.mjs);
+//  - startGear { quality[], rarity[], note } — стартовое снаряжение (М3В п.1):
+//    quality — правила {weaponTypes[]} | {weapon:true} | {armor:"any"|"nonPower"},
+//    подходящее получает +1 Качество; rarity — {names[], step}: Редкость при
+//    выборе на step ниже; note — пометка мастеру создания (apps/character-wizard.mjs).
 //
 //  Чистый модуль: читает только данные актора и constants/legions.mjs.
 // ════════════════════════════════════════════════════════════════════════════
 
 import { getLegion } from "../constants/legions.mjs";
 import { itemHasName } from "./predicates.mjs";
+import { ITEM_QUALITY_LIST, normQuality } from "../constants/quality.mjs";
 
 /**
  * Чья Культура у персонажа: { legion, chapter|null, key }.
@@ -115,4 +120,33 @@ export function shortForRecipient(short, recipient, { giver = null, cohesion = 0
   if (!short?.active) return short ?? {};
   const { mod } = shortCommandCultureMod(recipient, { giver, cohesion });
   return mod ? { ...short, successes: shortCommandSuccesses(short.successes, mod) } : short;
+}
+
+// ── Стартовое снаряжение Культуры (М3В п.1, Сергей 26.12) ─────────────────────
+function startGearMatches(rule, obj) {
+  const sys = obj?.system ?? {};
+  if (rule.weaponTypes) return obj?.type === "weapon" && rule.weaponTypes.includes(sys.weaponType);
+  if (rule.weapon) return obj?.type === "weapon";
+  if (rule.armor) return obj?.type === "armor" && (rule.armor !== "nonPower" || sys.armorType !== "power");
+  return false;
+}
+
+/** +1 Качество стартовому предмету (объект для создания), если он под правило Культуры. Высшее не растёт. */
+export function startGearQualityUp(fx, obj) {
+  const sys = obj?.system;
+  if (!sys || !("quality" in sys) || !(fx?.startGear?.quality ?? []).some(r => startGearMatches(r, obj))) return false;
+  const i = ITEM_QUALITY_LIST.indexOf(normQuality(sys.quality));
+  if (i < 0 || i >= ITEM_QUALITY_LIST.length - 1) return false;
+  sys.quality = ITEM_QUALITY_LIST[i + 1];
+  return true;
+}
+
+/** На сколько Редкость предмета (документ или строка индекса — по имени) считается ниже при выборе стартового. */
+export function startGearRarityRelief(fx, item) {
+  return (fx?.startGear?.rarity ?? []).reduce((n, r) => n + ((r.names ?? []).some(x => itemHasName(item, x)) ? (Number(r.step) || 0) : 0), 0);
+}
+
+/** Пометка мастеру создания: что Культура даёт стартовому снаряжению ("" — ничего). */
+export function startGearNote(fx) {
+  return String(fx?.startGear?.note ?? "");
 }

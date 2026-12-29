@@ -69,3 +69,14 @@ export function soulBondRangeKm(a, b) {
   const wb = x => num(x?.system?.characteristics?.wp?.bonus) || Math.floor(num(x?.system?.characteristics?.wp?.total) / 10);
   return wb(a) + wb(b);
 }
+
+/**
+ * Врасплох связанной душе (ответ Сергея 26.12, 13Б — только предупреждение, без запрета):
+ * текст напоминания, если хоть один партнёр сейчас не Врасплох; иначе "".
+ * resolve — uuid → актор (fromUuidSync).
+ */
+export function soulBondSurpriseWarning(actor, resolve) {
+  const loose = soulBondPartners(actor).map(u => resolve?.(u)).filter(p => p && !p.system?.conditions?.surprised);
+  if (!loose.length) return "";
+  return `${actor?.name ?? ""} связан душой с ${loose.map(p => p.name).join(", ")} — Врасплох лишь обоих сразу.`;
+}

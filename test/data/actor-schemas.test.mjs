@@ -156,7 +156,9 @@ const DEVIATIONS = {
     // Прочность щитов и Распределение энергии — Книга Пустоты v4, гл. V (24.12.2026).
     "shieldsSpent": 0, "shieldsHalf": false, "powerMode": "even", "powerGun": "",
     // Плазменный бак — Книга Пустоты v4, гл. VIII (24.12.2026).
-    "plasma": { value: null }
+    "plasma": { value: null },
+    // Книга-источник, как у техники (аудит 25.12).
+    "bookSource": ""
   },
   starSystem: {
     // Свободный HTML-текст ГМа заменён структурными предметами «Маршрут»
@@ -264,6 +266,9 @@ const DEVIATIONS = {
     // Состояние «Беспомощный» заведено гораздо позже template.json (auto-успех
     // и удвоенный урон против него — attack-dialog.mjs/attack.mjs).
     "conditions.helpless": false,
+    // «Калечение» стало зеркалом ран system.crippledWounds (583d43ef1, rules/condition-mirrors.mjs) —
+    // своего хранимого флага у Состояния больше нет.
+    "conditions.crippling": undefined,
     // Горение (wdbc-3pv5, Cooler/Охладитель + Морозное Сердце): урон
     // поджигания и остаток окна «без эффектов Горения» — два бесхозных числа
     // сверх общего флаг+счётчик (burningLevel), заведены гораздо позже

@@ -2610,7 +2610,7 @@ export const CAPABILITIES = {
   },
   "dualWield.core.twoWeaponWielder": {
     label: "Персонаж может совершать атаки с обеих рук как одну атаку, занимающую наибольшее действие из двух, но эти атаки получают −20.",
-    source: "Two Weapon Wielder / Два Оружия", reader: "module/rules/dual-wield.mjs — canDualWield (галочка «Обе руки» в окне атаки); module/sheets/attack/dialog.mjs — одно действие на пару и второй бросок"
+    source: "Two Weapon Wielder / Два Оружия", reader: "module/rules/dual-wield.mjs — canDualWield (галочка «С двух рук» в окне атаки, штраф пары); module/combat/off-hand-attack.mjs — вторая рука своим окном по кнопке карточки, без ОД и вне лимита Атак (фидбек 27.12 п. 4.3)"
   },
   // ── Пси-стойкость
   "psyResist.core.aetherCocoon": {
@@ -4413,7 +4413,7 @@ export const CAPABILITIES = {
   "techPower.cybertheurgy.psalmOfGuidance": {
     label: "По ½ Когниции вместо Полудействия/Полного действия на Полу-/Полное Прицеливание оружием со свойством Cognis; можно посреди атаки с нескольких рук",
     source: "Psalm of the Guidance / Псалом Наставления",
-    reader: "module/rules/psalm-of-guidance.mjs (hasPsalmOfGuidance/actorHasEquippedCognisWeapon/psalmCognitionCost/canSpendCognition/spendCognition/psalmSecondHandAim), module/combat/aiming-action.mjs (declareAim/aimCostLabel), module/sheets/attack-dialog.mjs (радио «Обеим»), module/sheets/attack/dialog.mjs (psalmBothCost)"
+    reader: "module/rules/psalm-of-guidance.mjs (hasPsalmOfGuidance/actorHasEquippedCognisWeapon/psalmCognitionCost/canSpendCognition/spendCognition/psalmSecondHandAim), module/combat/aiming-action.mjs (declareAim/aimCostLabel), module/sheets/attack-dialog.mjs (галочка «Псалом Наставления» в окне второй руки), module/sheets/attack/dialog.mjs (psalmBothCost)"
   },
   // РЕАЛИЗОВАНО (wdbc-1rno.5, wdbc-1rno.34): пока сила поддерживается (item.system.isSustained) И актор
   // тяжело/критически ранен (woundTier heavy/dying) И носит экипированное психосиловое оружие (weaponProp
@@ -9289,6 +9289,62 @@ export const CAPABILITIES = {
     source: "Психосила: Cellular Control / Клеточный Контроль (стр. 332), выбор при касте",
     reader: "module/combat/condition-ticks.mjs::stepSuffocationHold"
   },
+  // ── Системы и модификации брони (справка Аудита 28.12.2026, стр. 231–239) ──
+  "env.heatImmune": {
+    label: "Иммунитет к экстремальной жаре: тест на Жару не нужен.",
+    source: "Модификация брони: Cooler / Охладитель (стр. 231)",
+    reader: "module/combat/temperature-hazard.mjs::temperatureImmunity"
+  },
+  "vision.nightVision": {
+    label: "Ночное зрение: нет штрафов Слабого света и Тьмы, видит в темноте (и зрение токена на карте).",
+    source: "Система силовой брони: Autosenses / Авточувства (стр. 237)",
+    reader: "module/rules/vision-penalty-immunity.mjs::lightPenaltyImmunityReason, module/rules/perception.mjs::sensesOf (darkSight), module/combat/token-night-vision.mjs"
+  },
+  "vision.thermal": {
+    label: "Тепловое зрение: видит тёплые цели в темноте.",
+    source: "Системы силовой брони: Шлем Диагностор, Целеуказатель Фаэтон (стр. 237)",
+    reader: "module/rules/perception.mjs::sensesOf (thermal)"
+  },
+  "armour.bioMonitor.wakeFromStun": {
+    label: "В конце Хода электрошок выводит из Оглушения (но не из Ступора).",
+    source: "Система силовой брони: Bio-Monitor / Био-Монитор (стр. 237)",
+    reader: "module/combat/condition-ticks.mjs::processConditionTurnEnd"
+  },
+  "body.noFoodWater": {
+    label: "Не нуждается в еде и питье: Голод и Жажда не растут.",
+    source: "Система силовой брони: Nutrient Recycler / Переработчик Питательных Веществ (стр. 237)",
+    reader: "module/rules/character.mjs (vitalMods), module/combat/vital-hazards.mjs::activeVitalKeys"
+  },
+  "armour.auramiteShielding": {
+    label: "Сила Haywire на эту броню на 6 меньше (на 3 строки вверх по таблице).",
+    source: "Система силовой брони: Auramite Shielding / Аурамитовое Экранирование (стр. 238)",
+    reader: "module/combat/damage.mjs::_applyHaywire (rules/haywire-reduction.mjs::AURAMITE_HAYWIRE_REDUCTION)"
+  },
+  "armour.runicMail.dreadShield": {
+    label: "Штраф W от демонического присутствия на 10 меньше.",
+    source: "Модификация брони: Runic Mail / Руническая Кольчуга (стр. 232)",
+    reader: "module/rules/defiance-talents.mjs::dreadReductionTotal (RUNIC_DREAD_SHIELDS)"
+  },
+  "fall.gravSprings": {
+    label: "В сознании и не Оглушён: высота падения −20 м, до 20 м — приземляется на ноги без вреда.",
+    source: "Система силовой брони: Grav Springs / Грав Рессоры (стр. 239)",
+    reader: "module/combat/movement-actions.mjs::_resolveFallDamage"
+  },
+  "swim.buoyant": {
+    label: "Плавучесть: штраф −30 тяжёлой брони к Плаванию снят.",
+    source: "Модификация брони: Raft / Плот (стр. 232)",
+    reader: "module/combat/movement-actions.mjs::_resolveSwim"
+  },
+  "crit.reduce20": {
+    label: "Критические Эффекты по носителю −20 (не ниже 0).",
+    source: "Модификация брони: Harness of Rage / Сбруя Ярости (стр. 232), в Ярости у покровительства Кхорна",
+    reader: "module/combat/damage.mjs (critFlat перед getCriticalEffect)"
+  },
+  "fall.tuckPlus20": {
+    label: "+20 на Группирование при падении.",
+    source: "Система силовой брони: Maneuvring Thrusters / Маневровые Двигатели (стр. 239)",
+    reader: "module/combat/movement-actions.mjs::_resolveFallDamage"
+  },
   "disease.infectReroll": {
     label: "Переброс неудачного теста заражения болезнью (как лучший из двух).",
     source: "Психосила: Cellular Control / Клеточный Контроль (стр. 332), выбор при касте",
@@ -9730,7 +9786,7 @@ export const CAPABILITIES = {
   "mutation.strangeTongue": {
     label: "Язык персонажа трансформируется во что-то противоестественное: что он даёт, сказано в субмутации",
     source: "Мутация: Strange Tongue (Общие мутации)",
-    reader: "packs-src/mutations/Общие_мутации/Strange_Tongue___Странный_Язык_7cchLXBNvN31QfzY.json (entries strangeTongue-sub6-arm/strangeTongue-sub6-grapple/strangeTongue-sub8-bite) + packs-src/weapons/Интегральные_атаки/Toothy_Tongue___Зубастый_Язык_sTn9BiteFangXq2K.json"
+    reader: "packs-src/mutations/Общие_мутации/Strange_Tongue___Странный_Язык_7cchLXBNvN31QfzY.json (entries strangeTongue-sub6-arm/strangeTongue-sub6-grapple/strangeTongue-sub8-bite/strangeTongue-sub9-flamer) + packs-src/weapons/Интегральные_атаки/Toothy_Tongue___Зубастый_Язык_sTn9BiteFangXq2K.json, Flamer_Tongue___Язык_Огневик_sTn9FlamerMawQx7.json"
   },
   // −20 его соц. взаимодействия/Командование — kind:"testMod", modScope:"social". −20 Scrutiny ПРОТИВ
   // персонажа — теперь тоже смоделировано (wdbc-1rno, module/rules/library/synesthesia.mjs, источник

@@ -1,0 +1,47 @@
+{
+  "name": "Fury of Mars / Гнев Марса",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "4myKkk06Nmqe0Lv0",
+  "system": {
+    "description": "<p>Псайкер воплощает в себе гнев Омниссии, концентрирует его и выпускает в ужасающей вспышке, которая отключает оружие и технику врага и наносит тому урон. Эта психосила воздействует лишь на противников.</p><p>Урон этой психосилы увеличивается до 2d10 если целью психосилы стало существо, что не верит в Омниссию ни в одном из его воплощений.</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "technomancy",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "blast",
+    "extraTypes": [],
+    "requirement": "Scrapcode Curse или Boon of the Machine (Хаос/Лоялисты)",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "1d10+PR*4",
+    "damageType": "energy",
+    "penetration": "PR",
+    "effect": "Атака, Психический Взрыв (PR), Стрельба. Психотест: W–20/Logic+0. Треб.: PR 5+, Scrapcode Curse или Boon of the Machine (Хаос/Лоялисты). Псайкер воплощает в себе гнев Омниссии, концентрирует его и выпускает в ужасающей вспышке, которая отключает оружие и технику врага и наносит тому урон. Эта психосила воздействует лишь на противников. Урон этой психосилы увеличивается до 2d10 если целью психосилы стало существо, что не верит в Омниссию ни в одном из его воплощений.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ТЕХНОМАНТИЯ», стр. 57"
+  },
+  "_id": "7EAC5jbSmLBhWhp0",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!7EAC5jbSmLBhWhp0"
+}

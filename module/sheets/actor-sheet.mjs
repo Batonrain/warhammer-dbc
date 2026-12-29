@@ -1,4 +1,5 @@
 import { stripEffectOverrides, dropStaleCombatCounters } from "../helpers/effect-overrides-submit.mjs";
+import { curseTestOf } from "../rules/curse-test.mjs";
 import { buyEliteArchetype } from "../apps/elite-buy.mjs";
 import { activateHaemonculusListeners } from "./tabs/haemonculus.mjs";
 import { openItemPicker, talentCategory } from "./item-picker.mjs";
@@ -596,35 +597,6 @@ async function onHibernationWeekTick(event) {
   }, { rolls: [roll] });
 }
 
-/**
- * Лечение Саркофага (стр. 57, wdbc-drn): 1 Рана каждые 10 минут игрового
- * времени. Таймера в системе нет (тот же принцип, что Электростимуляторы/
- * Ферум Инфернус выше) — кнопка просто лечит 1 Рану до effectiveMax
- * (module/rules/character.mjs), тикать нужно вручную по факту прошедшего
- * времени.
- */
-async function onSarcophagusHealTick(event) {
-  event.preventDefault();
-  const w = this.actor.system.wounds ?? {};
-  const max = Number(w.effectiveMax ?? w.max) || 0;
-  const cur = Number(w.value) || 0;
-  if (cur >= max) return ui.notifications.info("Саркофаг: Раны уже на максимуме.");
-  const next = Math.min(max, cur + 1);
-  await this.actor.update({ "system.wounds.value": next });
-
-  // Не карточка теста, а уведомление (Тик лечения): ни броска, ни Порога —
-  // переводить на общий сборщик нечего.
-  const rollMode = game.settings.get("core", "rollMode");
-  await ChatMessage.create(ChatMessage.applyRollMode({
-    speaker: ChatMessage.getSpeaker({ actor: this.actor }),
-    content: `
-      <div class="wh-roll-result">
-        <div class="roll-header">Лечение Саркофага (10 мин)</div>
-        <div class="roll-outcome"><span class="roll-success">+1 Рана (${cur} → ${next})</span></div>
-      </div>`
-  }, rollMode));
-}
-
 // ── Инициатива ──
 // Бросок идёт в трекер, поэтому вне боя он невозможен: без комбатанта результат
 // некуда положить. initiativeMod уже учтён формулой через @initiativeMod
@@ -667,6 +639,9 @@ function onInsanityMenu(event) {
     { cls: "wh-ctx-ins-fear",     label: "😱 Страх",               onClick: () => openFearDialog(actor) },
     { cls: "wh-ctx-ins-trauma",   label: "💥 Травма",              onClick: () => openTraumaDialog(actor) },
     { cls: "wh-ctx-ins-disorder", label: "🎲 Расстройство (d100)", onClick: () => rollDisorder(actor) },
+    // Тест проклятья по требованию МИ (М3В): Изменение Плоти после мощной психосилы и т.п.
+    ...(curseTestOf(actor) ? [{ cls: "wh-ctx-ins-curse", label: `⚠ Тест проклятья (${curseTestOf(actor).name})`,
+      onClick: async () => (await import("../combat/curse-test.mjs")).rollCurseTest(actor) }] : []),
     { sep: true },
     { cls: "wh-ctx-ins-raw",      label: "🧠 Безумие (напрямую)",  onClick: () => this._rollCharacteristic("Безумие", "INS", insVal, "ins", true) }
   ];
@@ -931,7 +906,6 @@ export class WarhammerCharacterSheet
       hibernationEnter: whenEditable(onHibernationEnter),
       hibernationExit: whenEditable(onHibernationExit),
       hibernationWeekTick: whenEditable(onHibernationWeekTick),
-      sarcophagusHealTick: whenEditable(onSarcophagusHealTick),
       initiativeRoll: whenEditable(onInitiativeRoll),
       charRoll: whenEditable(onCharRoll),
       insanityMenu: whenEditable(onInsanityMenu),

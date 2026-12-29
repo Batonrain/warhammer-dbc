@@ -1,0 +1,47 @@
+{
+  "name": "Dark Invigoration / Темное Воодушевление",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "PkSjayA3suRSJ7ya",
+  "system": {
+    "description": "<p>Псайкер читает темные молитвы, что вызывает у демонов внутри машин необычайный прилив сил – это восстанавливает оболочки, но наделяет их и некой безвольностью… Целью этой психосилы может быть лишь демоническая оболочка. Цель психосилы восстанавливает Успехи+PR+Cor.b псайкера Структуры незамедлительно, но моментально проходит тест против Демонического Владычества с бонусом, равным PR×5. Инфернальные Машины восстанавливают лишь Cor.b псайкера структуры и не проходят тест.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 400,
+    "discipline": "sorcery",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 3,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": 0,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "half",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение (PR). Психотест: W+0. Треб.: PR 3+. Псайкер читает темные молитвы, что вызывает у демонов внутри машин необычайный прилив сил – это восстанавливает оболочки, но наделяет их и некой безвольностью… Целью этой психосилы может быть лишь демоническая оболочка. Цель психосилы восстанавливает Успехи+PR+Cor.b псайкера Структуры незамедлительно, но моментально проходит тест против Демонического Владычества с бонусом, равным PR×5. Инфернальные Машины восстанавливают лишь Cor.b псайкера структуры и не проходят тест.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Колдовство», стр. 86"
+  },
+  "_id": "6mlBdCJMy0yIY2if",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!6mlBdCJMy0yIY2if"
+}

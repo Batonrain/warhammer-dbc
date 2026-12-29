@@ -1,0 +1,47 @@
+{
+  "name": "Might From Beyond / Сила Не От Мира Сего",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "DsmEz4RzAWneA8O6",
+  "system": {
+    "description": "<p>Член генокульта пробуждает в каждом члене генокульта силу, которая в них таится, позволяя тем достигнуть невиданных высот. Все генокультисты в ауре, кроме генокрадов, получают +10 к ½ (окр.▲) PR характеристикам на усмотрение псайкера.</p><p>Если псайкер погибает во время поддержания психосилы, все цели психосилы должны пройти тест W–20 или на Провалы раунды войти в Оглушение от резкой слабости и немощности.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 0,
+    "discipline": "Разум выводка",
+    "subtype": "",
+    "powerType": "aura",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Патриарх, Маги, Бенефикти",
+    "prRequired": 1,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "full",
+    "range": "PR×5м",
+    "sustainable": true,
+    "sustainAction": "half",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Аура. Психотест: W–20. Треб.: PR 1+, Патриарх, Маги, Бенефикти. Член генокульта пробуждает в каждом члене генокульта силу, которая в них таится, позволяя тем достигнуть невиданных высот. Все генокультисты в ауре, кроме генокрадов, получают +10 к ½ (окр.▲) PR характеристикам на усмотрение псайкера. Если псайкер погибает во время поддержания психосилы, все цели психосилы должны пройти тест W–20 или на Провалы раунды войти в Оглушение от резкой слабости и немощности.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «РАЗУМ ВЫВОДКА», стр. 49"
+  },
+  "_id": "ReCWuGY3Xmn88EoQ",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!ReCWuGY3Xmn88EoQ"
+}

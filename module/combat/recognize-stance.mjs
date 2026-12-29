@@ -46,7 +46,7 @@ export async function rollRecognizeStance(actor) {
   if (!target) return ui.notifications.warn("⚠️ Выберите токен цели на сцене!");
 
   const base = awarenessOnWs(actor);
-  const mods = collectTestMods(actor, { kind: "skill", char: "ws", skill: "awareness" });
+  const mods = collectTestMods(actor, { kind: "skill", char: "ws", skill: "awareness", sense: "sight" });
   const threshold = base + 20 + mods.total;
   const autoSuccess = threshold >= 75;
   const roll = await new Roll("1d100").evaluate();

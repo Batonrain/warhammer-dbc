@@ -58,7 +58,8 @@
     "damageStates": [],
     "notes": "<p><b>Хаос — авиация.</b> Бомбардировщик-штурмовик на технологии Адского Клинка, крупнее и лучше вооружён. <b>Инфернальное Ядро</b> (малый демон, без топлива). Несёт бомбы для наземных целей.</p>",
     "gmNotes": "",
-    "availability": 3
+    "availability": 3,
+    "bookSource": "DoomBC — Машины, стр. 13"
   },
   "items": [
     {
@@ -130,7 +131,6 @@
           "vArc": "−15°..+15°",
           "standard": true,
           "reloads": 10,
-          "slotId": "Boyt9NkhjO3oWh1y",
           "options": [
             "Twin Lascannon / Спаренная Лазпушка"
           ]
@@ -230,7 +230,6 @@
           "vArc": "−15°..+15°",
           "standard": true,
           "reloads": 10,
-          "slotId": "mUPow2m0EfbKuDFJ",
           "options": [
             "Twin Hellstorm Autocannon / Спаренная Автопушка Адский Шторм",
             "Havoc Launcher / Гранатомёт Хавок"

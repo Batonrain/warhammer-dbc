@@ -1,0 +1,47 @@
+{
+  "name": "Ethereal Castigation / Небесное Наказание",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "JsRAhcVWBFWdO93Q",
+  "system": {
+    "description": "<p>Псайкер укрепляет свою душу и проводит через нее силу для своих союзников, позволяя тем совершить великий подвиг. Цели этой психосилы получают 1 Полудействие на любую <strong>стрелковую атаку не–психосилу</strong>, после чего могут совершить до Полного Движения. Сам же псайкер получает по 1 Усталости за каждую цель психосилы, которую он выбрал.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Доминус и санктик",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Mind Link",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Генное Наследие, Изменение (PR×2). Психотест: W–30. Треб.: PR 6+, Mind Link. Псайкер укрепляет свою душу и проводит через нее силу для своих союзников, позволяя тем совершить великий подвиг. Цели этой психосилы получают 1 Полудействие на любую стрелковую атаку не–психосилу, после чего могут совершить до Полного Движения. Сам же псайкер получает по 1 Усталости за каждую цель психосилы, которую он выбрал.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ДОМИНУС И САНКТИК», стр. 68"
+  },
+  "_id": "MIp3MEqDOq2xS3JX",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!MIp3MEqDOq2xS3JX"
+}

@@ -58,6 +58,7 @@ import { esc } from "../helpers/utils.mjs";
 import { navigationVeil, ritualVeilGate, ritualVeilMessage } from "../rules/veil-steps.mjs";
 import { addFatigue } from "../sheets/tabs/conditions.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
+import { warpNavigationBlocked } from "../rules/skill-untrained.mjs";
 import { fatigueFaintThreshold } from "../rules/resilience-talents.mjs";
 import { postTestCard, testCardHtml, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
@@ -266,6 +267,14 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   // ── Данные варп-путешествия ─────────────────────────────────────────────
+  /** Навигация (Варп) Проводника; null — неизученной нельзя (домашнее правило 26.12, rules/skill-untrained.mjs). */
+  _warpNavBase(actor) {
+    if (warpNavigationBlocked(actor, this.journey.navSkill)) {
+      ui.notifications?.warn(`${actor.name}: Навигация (Варп) не изучена, а неизученной её бросать нельзя — тест не проводится.`);
+      return null;
+    }
+    return this._jSkillTotal(actor, this.journey.navSkill);
+  }
   _jSkillTotal(actor, value) {
     if (!actor || !value) return null;
     return buildRitualSkills(actor).find(s => s.value === value)?.total ?? null;
@@ -288,7 +297,10 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
       return m?.value || "";
     };
     J.senseSkill = pick(J.senseSkill, ["psynisc", "псио", "психонаук", "чуть"]);
-    J.navSkill   = pick(J.navSkill,   ["navig", "навиг"]);
+    // Варп-путешествие ведёт только Навигация (Варп): она выбирается сама, даже если в листе
+    // первой стоит другая Навигация (иначе шаг блокировался бы как «неизученный», ревью 26.12).
+    J.navSkill   = skills.find(s => s.value.startsWith("group:navigation:") && /варп|warp/i.test(s.label))?.value
+      || pick(J.navSkill, ["navig", "навиг"]);
     J.helmSkill  = pick(J.helmSkill,  ["operate", "управл", "void", "пуст", "кораб"]);
     // Прокладка/Начертание (wdbc-r0w9.1/.2): Scholastic Lore (Astromancy) для
     // Обработки данных, Trade (Astrographer) для Записи черновиков.
@@ -1074,7 +1086,7 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     const navs = this._navigators();
     const actor = navs.find(a => a.id === (this.uiState.navId || navs[0]?.id));
     if (!actor) { ui.notifications?.warn("Навигация: выберите навигатора."); return; }
-    const base = this._jSkillTotal(actor, this.journey.navSkill) ?? -20;
+    const base = this._warpNavBase(actor); if (base == null) return;
     // Завеса навигатора: сцена + аура Раны в Реальности, накрывающая его (Sahara task-df48).
     const { total, aura, mod } = navigationVeil(actor);
     // Общий сбор модификаторов (wdbc-ct65.3): тест Навигации шёл мимо реестра
@@ -1265,7 +1277,7 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
   }
   async _directShip() {
     const a = this._journeyNav(); if (!a) { ui.notifications?.warn("Навигация: нет Проводника."); return; }
-    const base = this._jSkillTotal(a, this.journey.navSkill) ?? -20;
+    const base = this._warpNavBase(a); if (base == null) return;
     const mod = this._occNavMod();
     // Тот же общий сбор, что у _rollNavigation выше (wdbc-ct65.3).
     const ruleMods = collectTestMods(a, { kind: "skill", group: "navigation", char: "int" });
@@ -1533,7 +1545,7 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
   }
   async _exitWarp() {
     const a = this._journeyNav(); if (!a) { ui.notifications?.warn("Навигация: нет Проводника."); return; }
-    const base = this._jSkillTotal(a, this.journey.navSkill) ?? -20;
+    const base = this._warpNavBase(a); if (base == null) return;
     // Демон/одержимый-в-демоническом-режиме — доп. −30 к Выходу поверх
     // обычного −20 Шага 5 (раздел «Проводники», wdbc-r0w9).
     const guideMod = guideExitPenalty(guideKindFor(a), this.journey.possessedHumanCoNav);

@@ -1,0 +1,21 @@
+{
+  "name": "Дисциплина Зверолюдей",
+  "type": "Item",
+  "folder": "15cZ7U3VaLyEKsfJ",
+  "sorting": "a",
+  "_id": "oW4fVgm0C4VJHzHO",
+  "description": "",
+  "sort": 0,
+  "color": null,
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!folders!oW4fVgm0C4VJHzHO"
+}

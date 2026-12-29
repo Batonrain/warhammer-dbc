@@ -162,3 +162,18 @@ describe("Вмешательство", async () => {
     } finally { game.user = prevUser; game.users = prevUsers; }
   });
 });
+
+describe("sceneActors: кастующий не засекает сам себя (отчёт игроков 25.12)", () => {
+  it("другой объект того же актора, копия несвязанного токена и спрятанный токен — не в списке", async () => {
+    const { sceneActors } = await import("../../module/combat/psy-detect.mjs");
+    const caster = { uuid: "Actor.c", id: "c", isToken: false };
+    const sameByUuid = { uuid: "Actor.c" };
+    const copy = { uuid: "Scene.s.Token.t2.Actor.c" };
+    const other = { uuid: "Actor.o" };
+    const scene = { tokens: [
+      { actor: sameByUuid, actorId: "c" }, { actor: copy, actorId: "c" },
+      { actor: other, actorId: "o" }, { actor: { uuid: "Actor.h" }, actorId: "h", hidden: true }
+    ] };
+    expect(sceneActors(caster, scene)).toEqual([other]);
+  });
+});

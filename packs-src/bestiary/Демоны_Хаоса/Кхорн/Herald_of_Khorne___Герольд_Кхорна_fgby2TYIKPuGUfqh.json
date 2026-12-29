@@ -464,7 +464,6 @@
       "radiationLevel": 0,
       "hallucinogenic": false,
       "pinned": false,
-      "crippling": false,
       "addicted": false
     },
     "allegiance": "khorne",
@@ -474,7 +473,8 @@
     "trueName": "",
     "trueNameKnown": false,
     "portfolio": "тактик Кровавого Бога",
-    "isDaemon": true
+    "isDaemon": true,
+    "bookSource": "DoomBC — Хаос, стр. 31"
   },
   "items": [
     {

@@ -1,0 +1,47 @@
+{
+  "name": "A Smack On The Back / Хлопок По Спине",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "sCIhzfZksKoeFLzZ",
+  "system": {
+    "description": "<p>Псайкер заряжает свою руку психической энергией, прежде чем ударить ею по противнику. Иногда псайкеры используют эту психосилу в шуточном формате, ударяя своих братьев по оружию по спине с невероятной силой, но в бою эта психосила способна с легкостью переломать кости много кому. Пока психосила поддерживается, все рукопашные атаки псайкера наносят X урон и получают +PR×2 к Dmg. Если атака нанесла более T.b×2 непоглощенного урона цели, она также провоцирует критический эффект 1d5+1 I.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Темпестас",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Bone Talisman",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "half",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание, Сила Фенриса (5). Психотест: W–20. Треб.: PR 5+, Bone Talisman. Псайкер заряжает свою руку психической энергией, прежде чем ударить ею по противнику. Иногда псайкеры используют эту психосилу в шуточном формате, ударяя своих братьев по оружию по спине с невероятной силой, но в бою эта психосила способна с легкостью переломать кости много кому. Пока психосила поддерживается, все рукопашные атаки псайкера наносят X урон и получают +PR×2 к Dmg. Если атака нанесла более T.b×2 непоглощенного урона цели, она также провоцирует критический эффект 1d5+1 I.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ТЕМПЕСТАС», стр. 65"
+  },
+  "_id": "0kWchQgjy9DcsGNT",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!0kWchQgjy9DcsGNT"
+}

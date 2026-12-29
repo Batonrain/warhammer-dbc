@@ -3,6 +3,7 @@ console.log("Warhammer DBC | Загрузка системы...");
 import { getCriticalEffect }          from "./critical-tables.mjs";
 import { VITAL_HAZARDS_SETTING } from "./module/combat/vital-hazards.mjs";
 import { ACTION_POINTS_SETTING } from "./module/combat/action-economy.mjs";
+import { RULE_STRICTNESS_SETTING, RULE_STRICTNESS_CHOICES } from "./module/rules/rule-gate.mjs";
 import { bluntedCorruption } from "./module/rules/blunted.mjs";
 import { releaseFatigueLockFields } from "./module/rules/fatigue-locks.mjs";
 // Источник правил «Адъютант» регистрирует себя сам при загрузке — он
@@ -11,6 +12,8 @@ import { releaseFatigueLockFields } from "./module/rules/fatigue-locks.mjs";
 import "./module/rules/adjutant.mjs";
 // Красное Эхо: источник значения «Завеса от массовых смертей» читает сцену — саморегистрация, как Адъютант.
 import "./module/rules/red-echo-veil.mjs";
+// Зрение токена в темноте по правилам Ночного зрения (решение Сергея 28.12).
+import "./module/combat/token-night-vision.mjs";
 // Источник правил «command» (бонусы Команд к броскам подчинённых, глава
 // «Командование») — тоже саморегистрация, по той же причине, что Адъютант.
 import { RACES, SUBRACES }            from "./module/constants/races.mjs";
@@ -61,12 +64,13 @@ import { onSocketMessage } from "./module/socket-handlers.mjs";
 import { runAutoScripts }             from "./module/apps/item-script.mjs";
 import { applyItemMechanics, syncMechanicsEffects, reconcileCohesionForActor, initEquipmentIndex,
          mechanicsRelevantChange, syncGrantedEquipment, syncIntegralAttacksOnEquip, onItemQualityChanged,
+         syncLiveGrantsOnActiveChange, syncWeightlessGrants, hasLiveSyncedGrants, syncLiveGrants,
          syncNullZoneSuppression, syncArchetypeSuppression, syncGrantedAbilities, hasWhenGatedAbilityGrant,
          getItemMechanics, findMechEntryById, hasPendingWhenEntries, syncAuraFlag,
          syncPsyPowerMechanics, formulaInputsChanged, refreshActorFormulaMechanics, refreshFormulasOnInputChange } from "./module/apps/mechanics.mjs";
 import { psyMechanicsChange } from "./module/rules/psy-grants.mjs";
 import { entryWhenOk } from "./module/rules/mech-when.mjs";
-import { isItemActive, syncOrphanedModEffects, syncWhenGatedEffects } from "./module/apps/effects.mjs";
+import { isItemActive, syncOrphanedModEffects, syncWhenGatedEffects, syncEffectsOnStateChange } from "./module/apps/effects.mjs";
 import { raceKeyOf } from "./module/apps/race-library.mjs"; // + хуки кэша рас (пак читается по готовности мира)
 import { applyRace, applySubrace, SKIP_MECHANICS_HOOK } from "./module/apps/races.mjs";
 import { isIroncladArchetypeItem } from "./module/rules/armour-of-the-gods.mjs";
@@ -124,6 +128,7 @@ import { hasShieldOfRubric } from "./module/rules/rubric-sorcerer.mjs";
 import { refreshEnvWidget } from "./module/apps/environment.mjs";
 import { initHUD, refreshHUD } from "./module/apps/hud.mjs";
 import { initConditionStatusEffects } from "./module/apps/token-conditions.mjs";
+import { registerApTokenBadge } from "./module/apps/ap-token-badge.mjs";
 import { addCallout, clearAllCallouts, registerCalloutHooks } from "./module/apps/callouts.mjs";
 import { initTokenVariants } from "./module/apps/token-variants.mjs";
 import { DifficultTerrainBehaviorType, DIFFICULT_TERRAIN_TYPE } from "./module/regions/difficult-terrain.mjs";
@@ -149,7 +154,7 @@ import { initOverwatchHooks } from "./module/combat/overwatch.mjs";
 import { initFirePointHooks } from "./module/combat/fire-point.mjs";
 import { initShieldAnchorHooks } from "./module/combat/weapon-mod-guard.mjs";
 import { initHeatsinkHooks } from "./module/combat/plasma-heatsink.mjs";
-import { checkAuras, clearAuraGrants } from "./module/regions/auras.mjs";
+import { checkAuras, clearAuraGrants, enqueueSweep } from "./module/regions/auras.mjs";
 import { onWoundRelevantItemChange, onWoundRelevantActorChange } from "./module/combat/wound-in-reality.mjs";
 import { onPsyPowerPreUpdate } from "./module/combat/wild-psyker.mjs";
 import { redrawAuraRings } from "./module/regions/aura-rings.mjs";
@@ -393,6 +398,8 @@ Hooks.once("init", () => {
   // СОСТОЯНИЯ листа ↔ статус-иконки токена (module/apps/token-conditions.mjs):
   // общий набор CONFIG.statusEffects + хуки двусторонней синхронизации.
   initConditionStatusEffects();
+  // Метка «0 ОД» на фишке участника боя (module/apps/ap-token-badge.mjs, М8А).
+  registerApTokenBadge();
 
   CONFIG.Combat.initiative = {
     formula: "1d10 + @initiative + @initiativeMod",
@@ -681,6 +688,18 @@ Hooks.once("init", () => {
       + "Оглушение, Реакции и лимит Атак за Ход работают в обоих случаях.",
     scope: "world", config: true, type: Boolean, default: true,
     // Кнопки «−1/−2» и Движения гаснут по ОД при отрисовке листа.
+    onChange: () => { for (const app of foundry.applications.instances.values()) if (app.document?.documentName === "Actor") app.render(false); }
+  });
+
+  // Настройка «Строгость правил» (фидбек игроков 27.12, п. 4; решение Сергея 27.12.2026), rules/rule-gate.mjs.
+  game.settings.register("warhammer-dbc", RULE_STRICTNESS_SETTING, {
+    name: "Строгость правил",
+    hint: "Что делать, когда правило запрещает действие (не хватает ОД, Реакция потрачена, Оглушён, лимит Атак за Ход). "
+      + "Строго — действие не проходит, как в книге. Предупреждать — спросить «Всё равно?». Только подсказка — "
+      + "действие идёт сразу. Обход правила всегда оставляет строку «⚠️ Сделано вопреки правилу» в чате. "
+      + "Ресурсы всё равно тратятся (до нуля), броски не меняются.",
+    scope: "world", config: true, type: String, choices: RULE_STRICTNESS_CHOICES, default: "strict",
+    // Кнопки ОД/Реакций на листе гаснут или оживают по режиму при отрисовке.
     onChange: () => { for (const app of foundry.applications.instances.values()) if (app.document?.documentName === "Actor") app.render(false); }
   });
 
@@ -1483,8 +1502,15 @@ Hooks.once("init", () => initDialogOpensAtTop());
 // ── Виджет «Окружающая Среда» (левый-нижний угол, видят все) ──────────────────
 Hooks.once("ready",     () => refreshEnvWidget());
 Hooks.on("canvasReady", () => refreshEnvWidget());
+// Окружение группы сцен (мир-настройка) или смена сцены — та же сверка «невесомости».
+Hooks.on("canvasReady", () => { if (game.users?.activeGM?.isSelf) syncWeightlessGrants(canvas?.scene).catch(e => console.error("Warhammer DBC | невесомость:", e)); });
+Hooks.on("updateSetting", (setting) => {
+  if (game.users?.activeGM?.isSelf && setting?.key === "warhammer-dbc.sceneGroups") syncWeightlessGrants(canvas?.scene).catch(e => console.error("Warhammer DBC | невесомость:", e));
+});
 Hooks.on("updateScene", (scene) => {
   refreshEnvWidget();                                   // виджет — у всех
+  // Гравитация сцены — условие «невесомость» у Черт модов брони (Сопла: Flyer (2)).
+  if (game.users?.activeGM?.isSelf) syncWeightlessGrants(scene).catch(e => console.error("Warhammer DBC | невесомость:", e));
   // Окно ГМа — теперь единственное: объединённая страница «Сцена» (wdbc-59if).
   if (scene?.id === (canvas?.scene?.id)) refreshSceneSettings();
 });
@@ -1559,10 +1585,11 @@ Hooks.once("ready", () => tidyLegacyPackFolders()
 // Авто-обновление окна обзора при изменении систем/планет (экстракциумы, улучшения и т.п.)
 Hooks.on("updateItem", (item) => { if (item?.type === "celestialBody") refreshSystemsOverview(); });
 // Снаряжение С-2: надели/сняли, включили/выключили — Черты предмета следуют живьём (apps/mechanics.mjs::syncLiveGrants).
+// Препарат: принят, начался пост-эффект, кончился — так же (Шквал, Unnatural S/T).
 Hooks.on("updateItem", async (item, changes, options, userId) => {
-  if (userId !== game.user.id || (item?.type !== "gear" && item?.type !== "tool")) return;
+  if (userId !== game.user.id || !["gear", "tool", "drug"].includes(item?.type)) return;
   const s = changes?.system ?? {};
-  if (!("equipped" in s) && !("active" in s) && !("activatable" in s)) return;
+  if (!("equipped" in s) && !("active" in s) && !("activatable" in s) && !("activeEffect" in s)) return;
   const { syncLiveGrants } = await import("./module/apps/mechanics.mjs");
   await syncLiveGrants(item);
 });
@@ -2363,6 +2390,11 @@ Hooks.on("updateItem", async (item, changed, options, userId) => {
   }
   // Интегральная атака надеваемого предмета — пока он надет.
   if (changed?.system?.equipped !== undefined && !mechanicsRelevantChange(changed)) await syncIntegralAttacksOnEquip(item);
+  // Надели броню/включили/вставили мод — живые Черты модификаций брони (Сопла — Flyer).
+  if (!mechanicsRelevantChange(changed)) await syncLiveGrantsOnActiveChange(item, changed);
+  // Надели/включили/вставили не кнопкой листа (та сверяет сама) — эффекты предмета и модов
+  // носителя следом (Бугрящиеся Наручи S +10, Магнетические Подошвы A −10; QA 28.12).
+  if (item.parent instanceof Actor) await syncEffectsOnStateChange(item, changed);
   // Аура психосилы: радиус от эPR каста (core-6 п.3) — новый каст пересчитывает радиус.
   if (item.type === "psychicPower" && changed?.system?.sustainedEpr !== undefined && item.parent instanceof Actor
       && !mechanicsRelevantChange(changed)) return syncAuraFlag(item);
@@ -2525,10 +2557,23 @@ Hooks.on("updateActor", async (actor, changed, options, userId) => {
 // считает, но сохранённый флаг ActiveEffect.disabled сам не пересчитывается:
 // update пришёл удалённому носителю, а не моду. Тот же вызов, что при снятии
 // носителя (sheets/tabs/gear.mjs::setEquipped).
+/** Живые Черты модов брони актора после появления/ухода предмета (сам он — своим путём). */
+async function syncArmourModGrants(actor, changedItem) {
+  if (changedItem.type !== "armor" && changedItem.type !== "armorMod") return;
+  for (const mod of actor.items.filter(m => m.type === "armorMod" && m.id !== changedItem.id))
+    if (hasLiveSyncedGrants(mod)) await syncLiveGrants(mod);
+}
 Hooks.on("deleteItem", async (item, options, userId) => {
   if (game.user.id !== userId) return;
   if (!(item.parent instanceof Actor)) return;
   await syncOrphanedModEffects(item.parent, item.id);
+  // Черты осиротевших модов (Сопла — Flyer) уходят вместе с бронёй; сняли мод —
+  // пересверить соседей (Сопла: Flyer (4) только при Стабилизаторе Анвилус, QA 28.12).
+  await syncArmourModGrants(item.parent, item);
+});
+Hooks.on("createItem", async (item, options, userId) => {
+  if (game.user.id !== userId || item.type !== "armorMod" || !(item.parent instanceof Actor)) return;
+  await syncArmourModGrants(item.parent, item);
 });
 
 // Мутация «Рука Смерти» (wdbc-hftn): удаление ЛЮБОЙ из двух сторон слияния
@@ -2725,6 +2770,9 @@ registerSceneLiveRecalc({
     filter: item => !item.getFlag("warhammer-dbc", "auraSource"),
   },
 });
+// Сменилась активная сцена: связанным акторам ауры выдаёт активная (auras.mjs, фидбек 27.12) —
+// прогнать обе, каждую своей очередью (checkAuras помнит только последнюю сцену).
+Hooks.on("updateScene", (scene, changes) => { if (game.user.isGM && "active" in changes) enqueueSweep(scene); });
 
 // Зоны психосил (combat/psy-fields.mjs): поставлена, сдвинута, исчезла — пересчёт выданного.
 for (const hook of ["createRegion", "updateRegion", "deleteRegion"]) Hooks.on(hook, region => {

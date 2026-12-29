@@ -114,6 +114,28 @@ describe("атака Орды по нескольким целям", () => {
     expect(cards[1]).toContain('data-force-target="Actor.Б"');
   });
 
+  // Стр. 54: «может стрелять до (Магнитуда/10) − …» — это число выстрелов, а не разных целей.
+  it("стрельба по одной цели — столько бросков, сколько выстрелов", async () => {
+    setTargets([target("А")]);
+    captured.dice = [30, 5, 30, 5, 30, 5];
+    const before = captured.chat.length;
+    const gun = weaponFor({ weaponClass: "basic", damage: "1d10", penetration: 0, weaponProps: [] }, { name: "Стаббер" });
+    await WarhammerHordeSheet.prototype._executeHordeAttack.call({ actor: hordeFor() }, gun, "bs", 50, false, 3);
+    const cards = captured.chat.slice(before).map(c => c.content);
+    expect(cards).toHaveLength(3);
+    expect(cards.every(c => c.includes('data-force-target="Actor.А"'))).toBe(true);
+  });
+
+  it("стрельба: выстрелы поровну по кругу между целями", async () => {
+    setTargets([target("А"), target("Б")]);
+    captured.dice = [30, 5, 30, 5, 30, 5];
+    const before = captured.chat.length;
+    const gun = weaponFor({ weaponClass: "basic", damage: "1d10", penetration: 0, weaponProps: [] }, { name: "Стаббер" });
+    await WarhammerHordeSheet.prototype._executeHordeAttack.call({ actor: hordeFor() }, gun, "bs", 50, false, 3);
+    const cards = captured.chat.slice(before).map(c => c.content);
+    expect(cards.map(c => c.match(/data-force-target="Actor\.(.)"/)?.[1])).toEqual(["А", "Б", "А"]);
+  });
+
   it("одна цель — как раньше: одна карточка, цель выбирается кнопкой", async () => {
     setTargets([target("А")]);
     captured.dice = [30, 5];

@@ -65,7 +65,8 @@
     "damageStates": [],
     "notes": "<p><b>Адептус Механикус.</b> Лёгкий танк на шасси Скорпиус — мобильная огневая поддержка штурмовых волн Скитариев.</p>",
     "gmNotes": "",
-    "availability": 2
+    "availability": 2,
+    "bookSource": "DoomBC — Машины, стр. 75"
   },
   "items": [
     {
@@ -134,7 +135,6 @@
           "vArc": "−6°..+6°",
           "standard": true,
           "reloads": 10,
-          "slotId": "UrP4n4oSeIjZr6db",
           "options": [
             "Disruptor Missile Launcher / Ракетная Установка Подрыватель"
           ]
@@ -233,7 +233,6 @@
           "vArc": "−25°..+65°",
           "standard": true,
           "reloads": 10,
-          "slotId": "N6hZFD3YmBj0dlUS",
           "options": [
             "Ferrumite Cannon / Феррумитовая Пушка",
             "Beleros Energy Cannon / Энергетическая Пушка Белерос"
@@ -323,7 +322,6 @@
           "vArc": "−25°..+65°",
           "standard": false,
           "reloads": 10,
-          "slotId": "zLSrK7vgkFONYu7K",
           "options": [
             "Heavy Stubber / Тяжёлый Стаббер"
           ]

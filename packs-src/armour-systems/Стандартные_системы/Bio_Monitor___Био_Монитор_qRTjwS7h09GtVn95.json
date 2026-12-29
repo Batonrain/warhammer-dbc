@@ -5,7 +5,7 @@
   "folder": "PJGdkJLkUXdx2JTp",
   "system": {
     "description": "Отслеживает жизненные показатели (передача на ретинальные дисплеи через вокс-линк). В конце Хода электрошоком выводит носителя из Оглушения (не Ступора). 6 инжекторов под любые инъекции — своб. действием или по условию.",
-    "notes": "Авто-снятие Оглушения электрошоком + инжекторный запас — триггер по состоянию/расходник, не тестовый модификатор.",
+    "notes": "Механизировано: в конце Хода снимает Оглушение (не Ступор) — combat/condition-ticks.mjs. Инжекторы — за столом.",
     "category": "powerSystem",
     "modGroup": "torso",
     "requirement": "Установка: Tech-Use+0 или Trade (Armourer)+20 (если не с бронёй).",
@@ -38,7 +38,26 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "as2812",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "as2812e0",
+              "group": null,
+              "kind": "capability",
+              "capabilityKey": "armour.bioMonitor.wakeFromStun",
+              "label": "Био-Монитор: электрошок снимает Оглушение в конце Хода",
+              "when": {}
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

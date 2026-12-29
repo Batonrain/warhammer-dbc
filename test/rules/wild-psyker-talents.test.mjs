@@ -81,3 +81,15 @@ describe("Таланты", () => {
     expect(hasHeartFire({ items: [{ type: "talent", name: "Heart Fire / Пламя Сердца" }] })).toBe(true);
   });
 });
+
+describe("Телекинетический Щит складывается с Щитом Цепей (отчёт игроков 25.12)", () => {
+  it("AP Телекинетического Щита прибавляется к AP Цепей и не удваивается Иссушающим Зарядом", async () => {
+    const { chainShieldHit, telekineticShieldAp } = await import("../../module/rules/wild-psyker-talents.mjs");
+    const tk = (isSustained, sustainedEpr) => ({ type: "psychicPower", name: "Telekinetic Shield / Телекинетический Щит", system: { isSustained, sustainedEpr } });
+    expect(telekineticShieldAp({ items: [tk(true, 6)], system: { psyker: { rating: 4 } } })).toBe(6);
+    expect(telekineticShieldAp({ items: [tk(false, 6)], system: { psyker: { rating: 4 } } })).toBe(0);
+    const h = chainShieldHit({ damage: 20, penetration: 2, pr: 4, wb: 3, pool: 12, extraAp: 6 });
+    expect(h.ap).toBe(10); expect(h.effAp).toBe(8); expect(h.net).toBe(9);
+    expect(chainShieldHit({ damage: 20, pr: 4, wb: 3, pool: 12, boosted: true, extraAp: 6 }).ap).toBe(14);
+  });
+});

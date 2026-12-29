@@ -63,7 +63,8 @@
       "reloads": 10,
       "sourceSize": 3
     },
-    "damageSubtype": "laser"
+    "damageSubtype": "laser",
+    "bookSource": "DoomBC — Основная книга, стр. 171"
   },
   "_id": "hmODSg5WZbtnw0tY",
   "effects": [],

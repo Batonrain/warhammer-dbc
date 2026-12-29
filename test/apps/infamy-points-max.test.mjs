@@ -6,7 +6,7 @@
 // багом, не альтернативной механикой).
 
 import { describe, it, expect } from "vitest";
-import { actorInfamyMax } from "../../module/apps/infamy-points.mjs";
+import { actorInfamyMax, changeActorInfamy } from "../../module/apps/infamy-points.mjs";
 
 describe("actorInfamyMax", () => {
   it("Хаосит (alignment heretic) — Inf.b, не fate.max", () => {
@@ -45,5 +45,26 @@ describe("actorInfamyMax — Рядовой", () => {
       rankAndFile: true, alignment: "loyalist", fate: { max: 3 } } })).toBe(0);
     expect(actorInfamyMax({ type: "character", system: {
       rankAndFile: true, alignment: "heretic", characteristics: { inf: { bonus: 4 } } } })).toBe(0);
+  });
+});
+
+describe("changeActorInfamy — пул сверх максимума (QA 26.12)", () => {
+  const heretic = (value, inf = 0) => {
+    const a = { type: "character", system: { alignment: "heretic", fate: { value }, characteristics: { inf: { bonus: inf } } },
+      async update(u) { a.system.fate.value = u["system.fate.value"]; } };
+    return a;
+  };
+  it("начисление не режет уже накопленное сверх максимума, но и не растит его", async () => {
+    const a = heretic(2, 0);
+    expect((await changeActorInfamy(a, 1)).after).toBe(2);
+    expect((await changeActorInfamy(heretic(1, 3), 5)).after).toBe(3);
+  });
+  it("возврат потраченного Очка (refund) потолком не режется", async () => {
+    const a = heretic(2, 0);
+    expect((await changeActorInfamy(a, 1, { refund: true })).after).toBe(3);
+  });
+  it("списание как было", async () => {
+    expect((await changeActorInfamy(heretic(2, 0), -1)).after).toBe(1);
+    expect((await changeActorInfamy(heretic(0, 2), -1)).after).toBe(0);
   });
 });

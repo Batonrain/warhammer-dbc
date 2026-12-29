@@ -92,6 +92,7 @@ export async function refreshPackCaches() {
       CACHE.set(tag, index.contents.map(e => ({
         key:  e.system?.key || e._id,
         name: e.name,
+        type: e.type || "",
         roll: e.system?.roll || "",
         table: e.system?.table || "",
         n: e.system?.n ?? null,

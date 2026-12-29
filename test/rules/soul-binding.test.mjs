@@ -4,7 +4,7 @@
 import "../support/foundry-stub.mjs";
 import { describe, it, expect } from "vitest";
 import {
-  soulBindingThresholds, splitSoulBondDamage, soulBondPartners, withPartner, isSoulBindingRitual, soulBondRangeKm, SOUL_BOND_FLAG
+  soulBindingThresholds, splitSoulBondDamage, soulBondPartners, withPartner, isSoulBindingRitual, soulBondRangeKm, soulBondSurpriseWarning, SOUL_BOND_FLAG
 } from "../../module/rules/soul-binding.mjs";
 import { soulBindingButtonHtml, shareSoulBondDamage } from "../../module/combat/soul-binding.mjs";
 
@@ -61,5 +61,19 @@ describe("деление урона поровну", () => {
     expect(res.net).toBe(5);
     expect(res.note).toContain("Миньон −4");
     expect(partner.updates[0]["system.wounds.value"]).toBe(8);
+  });
+});
+
+// Ответ Сергея 26.12 (13Б): Врасплох связанной душе — только предупреждение.
+describe("soulBondSurpriseWarning", () => {
+  const minion = (surprised) => ({ name: "Миньон", system: { conditions: { surprised } } });
+  const sorcerer = { name: "Колдун", flags: { "warhammer-dbc": { [SOUL_BOND_FLAG]: ["A.m"] } } };
+  it("партнёр не Врасплох — напоминание с его именем", () => {
+    expect(soulBondSurpriseWarning(sorcerer, () => minion(false))).toBe("Колдун связан душой с Миньон — Врасплох лишь обоих сразу.");
+  });
+  it("партнёр уже Врасплох, партнёра нет или связи нет — молчим", () => {
+    expect(soulBondSurpriseWarning(sorcerer, () => minion(true))).toBe("");
+    expect(soulBondSurpriseWarning(sorcerer, () => null)).toBe("");
+    expect(soulBondSurpriseWarning({ name: "X", flags: {} }, () => minion(false))).toBe("");
   });
 });

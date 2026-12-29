@@ -1,0 +1,47 @@
+{
+  "name": "Cacadaemonic Curse / Какодемоническое Проклятие",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "iKWEsddmvnKZH3tt",
+  "system": {
+    "description": "<p>Псайкер вызывает орду демонов из варпа и проводит ускоренный ритуал вселения демонов в оружие, создавая непокорное и агрессивное оружие. Оружия целей этой психосилы становится демоническим на время поддержания, имеющим 3 W.b и свойства Неделимого. Однако, из–за особенности вызова, оружие всегда становится непокорным и действует в начале каждого хода владельца.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 350,
+    "discipline": "tzeentch",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Empyragheist",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×20м",
+    "sustainable": true,
+    "sustainAction": "full",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение (PR). Психотест: W–30 vs W–10. Треб.: PR 6+, Empyragheist. Псайкер вызывает орду демонов из варпа и проводит ускоренный ритуал вселения демонов в оружие, создавая непокорное и агрессивное оружие. Оружия целей этой психосилы становится демоническим на время поддержания, имеющим 3 W.b и свойства Неделимого. Однако, из–за особенности вызова, оружие всегда становится непокорным и действует в начале каждого хода владельца.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Тзинча», стр. 98"
+  },
+  "_id": "Kl62RpIMCzfLVTkY",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!Kl62RpIMCzfLVTkY"
+}

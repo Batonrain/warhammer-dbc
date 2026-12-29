@@ -93,7 +93,8 @@
     "damageStates": [],
     "notes": "<p><b>Адептус Механикус (Тагмата).</b> Боевой танк/противопехотная артиллерия на шасси Триароса: батарея радиологических ракет + молниевые бластеры.</p>",
     "gmNotes": "",
-    "availability": 3
+    "availability": 3,
+    "bookSource": "DoomBC — Машины, стр. 78"
   },
   "items": [
     {
@@ -182,7 +183,6 @@
           "vArc": "−15°..+60°",
           "standard": true,
           "reloads": 10,
-          "slotId": "W11a5zTV2R8tD6d8",
           "options": [
             "Karachnos Missile Battery / Ракетная Батарея Карахнос"
           ]
@@ -283,7 +283,6 @@
           "vArc": "−32°..+42°",
           "standard": true,
           "reloads": 10,
-          "slotId": "oNkMSCmATuj3iZWb",
           "options": [
             "Lightning Blaster / Молниевый Бластер"
           ]
@@ -384,7 +383,6 @@
           "vArc": "−32°..+42°",
           "standard": true,
           "reloads": 10,
-          "slotId": "rJiUAo4RwgJM5mi1",
           "options": [
             "Lightning Blaster / Молниевый Бластер"
           ]

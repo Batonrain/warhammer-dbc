@@ -8,6 +8,7 @@
 //  актора, сам ничего не пишет.
 // ════════════════════════════════════════════════════════════════════════════
 
+import { earthCurseDossier } from "../rules/earth-curse.mjs";
 import { archetypeEntries } from "../apps/archetypes.mjs";
 import { aptitudeLine } from "../apps/aptitude-picker.mjs";
 import { patronLine } from "../apps/patron-picker.mjs";
@@ -124,6 +125,7 @@ export function dossierContext(actor, ctx) {
     god: patronLine({ god: actor.system.patronGod, stereotype: actor.system.patronStereotype }),
     aptLine: aptitudeLine(aptitudesOf(actor)),
     origin: originRows(actor, ctx),
-    aspirations: (ctx.aspirationSlots ?? []).map(a => ({ ...a, ...splitBiName(a.name), modsHtml: modsHtml(a.mods) }))
+    aspirations: (ctx.aspirationSlots ?? []).map(a => ({ ...a, ...splitBiName(a.name), modsHtml: modsHtml(a.mods) })),
+    homeCurse: earthCurseDossier(actor, globalThis.game?.time?.worldTime ?? 0)
   };
 }

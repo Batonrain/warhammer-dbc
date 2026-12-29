@@ -106,7 +106,7 @@ export async function rollKnowledgeOfAges(actor, { message, temp = false, tempSo
           restriction: tempRestriction || info?.restriction || ""
         });
       } else {
-        await changeActorInfamy(actor, 1);
+        await changeActorInfamy(actor, 1, { refund: true });
       }
       outcome = `<span class="roll-success">Очко Бесчестия не потрачено — вернулось${temp ? " во временный запас" : ""}</span>`;
     } else if (stupor) {

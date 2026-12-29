@@ -1,0 +1,21 @@
+{
+  "name": "ДОМИНУС И САНКТИК",
+  "type": "Item",
+  "folder": "u8X4qPyi9sPZAty7",
+  "sorting": "a",
+  "_id": "JsRAhcVWBFWdO93Q",
+  "description": "",
+  "sort": 0,
+  "color": null,
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!folders!JsRAhcVWBFWdO93Q"
+}

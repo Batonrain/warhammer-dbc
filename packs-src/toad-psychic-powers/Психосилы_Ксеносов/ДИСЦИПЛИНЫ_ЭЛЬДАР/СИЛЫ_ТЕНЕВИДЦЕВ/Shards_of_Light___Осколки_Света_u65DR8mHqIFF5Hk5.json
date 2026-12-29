@@ -1,0 +1,47 @@
+{
+  "name": "Shards of Light / Осколки Света",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "clAYdfcYCOCF2RCu",
+  "system": {
+    "description": "<p>Псайкер создает невероятно реалистичную и больную иллюзию, которая с такой же реалистичностью наносит ужасающие, дезориентирующие психосоматические ранения.</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 800,
+    "discipline": "Силы теневидцев",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "storm",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 7,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "half",
+    "range": "PR×20м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "1d10+PR",
+    "damageType": "rending",
+    "penetration": "0",
+    "effect": "Атака, Психический Шторм, Стрельба. Психотест: W–30. Треб.: PR 7+. Псайкер создает невероятно реалистичную и больную иллюзию, которая с такой же реалистичностью наносит ужасающие, дезориентирующие психосоматические ранения.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «СИЛЫ ТЕНЕВИДЦЕВ», стр. 44"
+  },
+  "_id": "u65DR8mHqIFF5Hk5",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!u65DR8mHqIFF5Hk5"
+}

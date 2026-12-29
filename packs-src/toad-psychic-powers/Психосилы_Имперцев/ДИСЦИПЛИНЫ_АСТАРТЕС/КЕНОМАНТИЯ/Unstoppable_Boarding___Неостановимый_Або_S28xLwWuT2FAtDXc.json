@@ -1,0 +1,47 @@
+{
+  "name": "Unstoppable Boarding / Неостановимый Абордаж",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "3pz3MMADPxaPLLHY",
+  "system": {
+    "description": "<p>Псайкер наделяет абордажные щиты своих союзников невероятной прочностью и силой, позволяя им двигаться даже под самым опасным огнем. Любой щит цели получает +PR AP. Пока цель этой психосилы защищена абордажным щитом, она получает неперегружаемый колдовской щит–дефлектор 1–5×PR на попадания по щиту (атаки с типом Blast, Spray и атаки с углов не прикрытых щитом игнорируют силовой щит), а также получает бонус +5×PR на все попытки сдвинуть или сбить с ног.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "Кеномантия",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Darkness Gate",
+    "prRequired": 7,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -40,
+    "action": "full",
+    "range": "PR×20м",
+    "sustainable": true,
+    "sustainAction": "half",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Генное Наследие, Изменение (PR). Психотест: W–40. Треб.: PR 7+, Darkness Gate. Псайкер наделяет абордажные щиты своих союзников невероятной прочностью и силой, позволяя им двигаться даже под самым опасным огнем. Любой щит цели получает +PR AP. Пока цель этой психосилы защищена абордажным щитом, она получает неперегружаемый колдовской щит–дефлектор 1–5×PR на попадания по щиту (атаки с типом Blast, Spray и атаки с углов не прикрытых щитом игнорируют силовой щит), а также получает бонус +5×PR на все попытки сдвинуть или сбить с ног.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «КЕНОМАНТИЯ», стр. 78"
+  },
+  "_id": "S28xLwWuT2FAtDXc",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!S28xLwWuT2FAtDXc"
+}

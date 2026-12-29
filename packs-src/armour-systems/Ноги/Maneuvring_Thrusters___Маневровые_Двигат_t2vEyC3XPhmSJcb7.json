@@ -5,7 +5,7 @@
   "folder": "dkSLGHWWgFKBAlrr",
   "system": {
     "description": "Реактивные двигатели в ногах: +10 на Operate (Aeronautica) и связанные тесты, AP ног −2. +20 на Группирование, Трейт Flyer (2) в невесомости.",
-    "notes": "",
+    "notes": "Механизировано: AP ног −2; +10 на Operate (Aeronautica); +20 на Группирование при падении; Flyer (2) в невесомости.",
     "category": "powerSystem",
     "modGroup": "legs",
     "requirement": "Установка: Tech-Use+0 или Trade (Armourer)+20 (если не с бронёй).",
@@ -38,7 +38,60 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "as2812",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "as2812e0",
+              "group": null,
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 10,
+              "modAuto": true,
+              "label": "Маневровые Двигатели: +10 Operate (Aeronautica)",
+              "when": {
+                "skillSpecialty": {
+                  "operate": [
+                    "aeronaut|аэронав"
+                  ]
+                }
+              },
+              "skillKey": "operate"
+            },
+            {
+              "id": "as2812e1",
+              "group": null,
+              "kind": "capability",
+              "capabilityKey": "fall.tuckPlus20",
+              "label": "Маневровые Двигатели: +20 на Группирование",
+              "when": {}
+            },
+            {
+              "id": "as2812e2",
+              "group": null,
+              "kind": "trait",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.6PG9FuSMS13O6Ou8",
+              "sourceName": "Flyer / Летун (X)",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+              "sourceHasRating": true,
+              "rating": "2",
+              "label": "Маневровые Двигатели: Flyer (2) в невесомости",
+              "when": {
+                "predicates": {
+                  "weightlessScene": true
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

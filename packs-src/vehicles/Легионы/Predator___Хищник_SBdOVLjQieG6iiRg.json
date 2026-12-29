@@ -775,7 +775,6 @@
           "vArc": "−15°..+28°",
           "standard": true,
           "reloads": 10,
-          "slotId": "LFFoap9Q8CFYIAjo",
           "options": [
             "Predator Autocannon / Автопушка Хищник",
             "Twin Lascannon / Спаренная Лазпушка"
@@ -870,7 +869,6 @@
           "vArc": "—",
           "standard": false,
           "reloads": 10,
-          "slotId": "nLbKpmqljhMpDjEW",
           "options": [
             "Heavy Bolter / Тяжёлый Болтер",
             "Heavy Flamer / Тяжёлый Огнемёт",
@@ -966,7 +964,6 @@
           "vArc": "—",
           "standard": false,
           "reloads": 10,
-          "slotId": "DrW6U9D7kqlgWVb3",
           "options": [
             "Heavy Bolter / Тяжёлый Болтер",
             "Heavy Flamer / Тяжёлый Огнемёт",
@@ -1065,7 +1062,6 @@
           "vArc": "−35°..+90°",
           "standard": false,
           "reloads": 10,
-          "slotId": "fJTbsnX8b8FikvjL",
           "options": [
             "Combi-Bolter / Комби-Болтер",
             "Heavy Flamer / Тяжёлый Огнемёт",

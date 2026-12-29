@@ -263,3 +263,30 @@ describe("Инфернальное Знакомство: данные и рее�
     expect(CAPABILITIES[INFERNAL_FAMILIARITY_CAP].reader).toContain("auras.mjs");
   });
 });
+
+// Фидбек 27.12: Пустота Парии (любая аура), увиденная МИ на неактивной сцене, цепляла связанного
+// персонажа, который стоит и на активной сцене, — метка на мировом акторе действует везде.
+describe("sweepAurasOnScene: связанный актор и неактивная сцена", () => {
+  const linked = ({ scene, targetActor }) => {
+    targetActor.id = "hero";
+    scene.tokens.contents[1].actorLink = true;
+    scene.active = false;
+  };
+  afterEach(() => { globalThis.game.scenes = undefined; });
+
+  it("персонаж стоит и на активной сцене — неактивная ему ауру не выдаёт и свою прежнюю снимает", async () => {
+    const w = world({ targetItems: [granted(10, { reduce: 0 })] });
+    linked(w);
+    globalThis.game.scenes = { active: { id: "scene2", tokens: [{ actorLink: true, actorId: "hero" }] } };
+    await sweepAurasOnScene(w.scene);
+    expect(w.log).toEqual({ created: [], deleted: ["dread10"] });
+  });
+
+  it("на активной сцене его нет (бой идёт на этой) — аура выдаётся как раньше", async () => {
+    const w = world();
+    linked(w);
+    globalThis.game.scenes = { active: { id: "scene2", tokens: [] } };
+    await sweepAurasOnScene(w.scene);
+    expect(w.log.created).toHaveLength(1);
+  });
+});

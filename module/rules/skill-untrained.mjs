@@ -48,3 +48,13 @@ export function untrainedSpecChoices(actor, groupKey) {
         total: (Number(sys.characteristics?.[char]?.total) || 0) + bonus };
     });
 }
+
+// ── Навигация (Варп) в Путешествии по Варпу (домашнее правило Сергея 26.12, 5Б) ──
+// Неизученной не бросается: без изученной специализации Варп у Проводника тест не проводится
+// (раньше шёл от −20). value — выбор навыка в окне Путешествия (constants/rituals.mjs::buildRitualSkills).
+export function warpNavigationBlocked(actor, value) {
+  const m = /^group:navigation:(\d+)$/.exec(String(value ?? ""));
+  const e = m ? actor?.system?.groupSkills?.navigation?.[Number(m[1])] : null;
+  if (!e || (e.rank ?? "untrained") === "untrained") return true;
+  return !(e.specKey === "warp" || /warp|варп/i.test(String(e.specialty ?? e.name ?? "")));
+}

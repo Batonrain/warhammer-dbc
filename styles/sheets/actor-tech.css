@@ -208,6 +208,26 @@
   border: 1px solid var(--mc); box-shadow: 0 0 12px -5px var(--mc);
 }
 .warhammer-dbc .tech-tab .tech-activate-btn:hover { box-shadow: 0 0 16px -2px var(--mc); transform: translateY(-1px); }
+/* Славословие: компиляция (макет UI 27.12, п.3 фидбека) */
+.warhammer-dbc .tech-tab .tech-compile-btn {
+  width: auto; padding: 3px 11px; border-radius: 4px; cursor: pointer; font-family: inherit;
+  font-size: 0.82em; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; color: #fff1d6; transition: all 0.14s;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mc-en) 45%, #12131a), color-mix(in srgb, var(--mc-en) 22%, #0c0d12));
+  border: 1px solid var(--mc-en); box-shadow: 0 0 12px -5px var(--mc-en);
+}
+.warhammer-dbc .tech-tab .tech-compile-btn:hover { box-shadow: 0 0 16px -2px var(--mc-en); transform: translateY(-1px); }
+.warhammer-dbc .tech-tab .tech-compiled-chip,
+.warhammer-dbc .tech-tab .tech-uncompiled-chip {
+  display: block; width: fit-content; margin: 3px 0 0; font-family: inherit; font-size: 0.7em; line-height: 1.4;
+  padding: 0 8px !important; border-radius: 10px; white-space: nowrap;
+}
+.warhammer-dbc .tech-tab .tech-compiled-chip {
+  cursor: pointer; color: #c9ffe0; background: color-mix(in srgb, var(--mc-data) 15%, transparent); border: 1px solid var(--mc-data);
+}
+.warhammer-dbc .tech-tab .tech-compiled-chip:hover { box-shadow: 0 0 8px -2px var(--mc-data); }
+.warhammer-dbc .tech-tab .tech-uncompiled-chip {
+  color: #ffd99a; background: color-mix(in srgb, var(--mc-en) 12%, transparent); border: 1px dashed var(--mc-en);
+}
 .warhammer-dbc .tech-tab .tech-empty td { padding: 16px 8px !important; color: #6b7583; font-style: italic; text-align: center; }
 .warhammer-dbc .tech-tab .tech-empty-cog { color: var(--mc2); font-style: normal; margin-right: 4px; display: inline-block; animation: techCog 6s linear infinite; }
 

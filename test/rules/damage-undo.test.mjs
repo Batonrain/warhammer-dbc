@@ -13,7 +13,7 @@ import {
   damageUndoSnapshot, withDamageUndo, damageUndoUpdate, damageUndoPlan, effectsSinceSnapshot, damageUndoSummary,
   damageUndoHasWork, DAMAGE_UNDO_KEEP
 } from "../../module/rules/damage-undo.mjs";
-import { recordDamageUndo, damagedActorsFor, postDamageUndoOffer, rollbackDamageFrom } from "../../module/combat/damage-undo.mjs";
+import { recordDamageUndo, damagedActorsFor, postDamageUndoOffer, postDefenceDamageUndoOffer, rollbackDamageFrom } from "../../module/combat/damage-undo.mjs";
 
 const NS = "warhammer-dbc";
 const sys = (value, critical = 0, fatigue = 0) => ({ wounds: { value, critical, ablative: 0, firstAidUsed: false }, fatigue: { value: fatigue } });
@@ -138,6 +138,57 @@ describe("обвязка: снимок → карточка МИ → откат"
     expect(await rollbackDamageFrom("atk1", { id: "c2", flags: {}, getFlag: () => undefined })).toBe(false);
   });
 
+  // Ответ Сергея 26.12 (8А): удачная защита после нанесённого урона — откат только защитившегося.
+  it("удачная защита: карточка МИ только по защитившемуся, частичная — с подсказкой", async () => {
+    const a = fakeActor("a", sys(12)), b = fakeActor("b", sys(10));
+    game.actors = [a, b];
+    game.scenes = [];
+    game.users = Object.assign([{ id: "gm", isGM: true }], { activeGM: { id: "gm" } });
+    await recordDamageUndo(a, "atk2"); await recordDamageUndo(b, "atk2");
+    a.system.wounds.value = 2; b.system.wounds.value = 1;
+    game.messages = { get: id => (id === "atk2" ? { id, speaker: {} } : null) };
+    expect(await postDefenceDamageUndoOffer(a, "atk2", { negated: 1, total: 2 })).toBeTruthy();
+    const card = captured.chat.at(-1);
+    expect(card.flags[NS].damageUndoPlans.map(p => p.uuid)).toEqual([a.uuid]);
+    expect(card.content).toContain("Удачная защита");
+    expect(card.content).toContain("сняла 1 из 2");
+    expect(await postDefenceDamageUndoOffer(a, "нет", { negated: 1, total: 1 })).toBeNull();
+    delete game.messages;
+  });
+
+  // Ревью 26.12: урон другой атаки после снимка — откат по снимку стёр бы и его.
+  it("удачная защита, но после урона этой атаки били другие — кнопки нет, МИ правит руками", async () => {
+    const a = fakeActor("a", sys(12));
+    game.actors = [a]; game.scenes = [];
+    game.users = Object.assign([{ id: "gm", isGM: true }], { activeGM: { id: "gm" } });
+    await recordDamageUndo(a, "atkA"); a.system.wounds.value = 6;
+    await recordDamageUndo(a, "atkB"); a.system.wounds.value = 2;
+    a.flags[NS].damageUndo.atkB.at = a.flags[NS].damageUndo.atkA.at + 1;
+    game.messages = { get: id => ({ id, speaker: {} }) };
+    expect(await postDefenceDamageUndoOffer(a, "atkA", { negated: 1, total: 1 })).toBeTruthy();
+    const card = captured.chat.at(-1);
+    expect(card.content).not.toContain("wh-damage-undo-btn");
+    expect(card.content).toContain("вручную");
+    delete game.messages;
+  });
+
+  it("две карточки отката по одной атаке — Раны возвращаются один раз", async () => {
+    const t = fakeActor("t", sys(12));
+    game.actors = [t]; game.scenes = [];
+    game.users = Object.assign([{ id: "gm", isGM: true }], { activeGM: { id: "gm" } });
+    await recordDamageUndo(t, "atk3"); t.system.wounds.value = 4;
+    await postDamageUndoOffer({ id: "atk3", speaker: {} });
+    await postDamageUndoOffer({ id: "atk3", speaker: {} });
+    const [c1, c2] = captured.chat.slice(-2);
+    globalThis.fromUuid = async u => (u === t.uuid ? t : null);
+    game.user = { id: "gm", isGM: true };
+    const card = (id, c) => ({ id, isOwner: true, flags: { [NS]: { ...c.flags[NS] } },
+      getFlag(ns, k) { return this.flags[ns]?.[k]; }, async setFlag(ns, k, v) { this.flags[ns][k] = v; } });
+    expect(await rollbackDamageFrom("atk3", card("k1", c1))).toBe(true);
+    expect(await rollbackDamageFrom("atk3", card("k2", c2))).toBe(false);
+    expect(t.system.wounds.value).toBe(12);
+  });
+
   it("урона по карточке не было — карточки МИ нет", async () => {
     game.actors = [fakeActor("x", sys(5))];
     game.scenes = [];
@@ -157,5 +208,11 @@ describe("стыковка", () => {
     expect(bh).toMatch(/postDamageUndoOffer\(message\)/);
     const hooks = fs.readFileSync(path.join(ROOT, "module/hooks.mjs"), "utf8");
     expect(hooks).toMatch(/rollbackDamageFrom\(el\.dataset\.sourceId, message\)/);
+  });
+  it("Уклонение и Парирование предлагают откат после удачной защиты; карточка атаки приходит из кнопки", () => {
+    const def = fs.readFileSync(path.join(ROOT, "module/combat/defense.mjs"), "utf8");
+    expect(def.match(/await offerUndoAfterDefence\(actor, attackMessageId/g)).toHaveLength(2);
+    const hooks = fs.readFileSync(path.join(ROOT, "module/hooks.mjs"), "utf8");
+    expect(hooks.match(/attackMessageId: message\.id/g)?.length).toBeGreaterThanOrEqual(2);
   });
 });

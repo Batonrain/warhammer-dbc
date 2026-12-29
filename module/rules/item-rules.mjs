@@ -421,7 +421,16 @@ function ruleFromEntry(item, entry, groupId = null) {
     // (sustainedEpr), иначе от текущего Пси-Рейтинга силы; сверяется на броске с целью.
     const wbHalfPr = entry.when?.targetWbMaxHalfPr
       ? Math.floor((Number(item.system?.sustainedEpr ?? item.system?.currentRating ?? item.parent?.system?.psyker?.rating) || 0) / 2) : null;
-    return { id, label: entry.label || item.name, when: wbHalfPr != null ? { targetWbMax: wbHalfPr } : {}, effects: [effect],
+    // Условия броска из записи (справка «Системы брони» 28.12): чувство теста
+    // («+10 на зрение и слух» Авточувств) и специализация группового Навыка
+    // («Operate (Aeronautica)» Маневровых Двигателей) — их видит только бросок,
+    // поэтому они едут в when правила, а не в гейт записи (mech-when.mjs).
+    const rollWhen = {
+      ...(wbHalfPr != null ? { targetWbMax: wbHalfPr } : {}),
+      ...(entry.when?.testSense?.length ? { testSense: entry.when.testSense } : {}),
+      ...(entry.when?.skillSpecialty ? { skillSpecialty: entry.when.skillSpecialty } : {})
+    };
+    return { id, label: entry.label || item.name, when: rollWhen, effects: [effect],
       ...(qualityMod ? { qualityMod: { ...qualityMod, itemId: item.id ?? item.name, itemName: item.name } } : {}) };
   }
 

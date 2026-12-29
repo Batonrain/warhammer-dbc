@@ -1,0 +1,47 @@
+{
+  "name": "Temporal Manipulation / Темпоральная Манипуляция",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "iKWEsddmvnKZH3tt",
+  "system": {
+    "description": "<p>Создавая пространство с ускоренным временем, псайкер заставляет все негативные процессы проходить куда быстрее, как и процессы заживления. Псайкер создает сферу диаметром PR метров. Все существа, оказавшиеся в этой сфере, лечатся на PR минут быстрее в ход, а стоимость оказания любых медицинских действий внутри сферы снижается на –1 ОД (Свободное действие ← Полудействие ← Полное действие). Однако, вместе с этим это ускоряет действие наркотиков и их пост–эффектов внутри.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 250,
+    "discipline": "tzeentch",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Time Thief",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -10,
+    "action": "half",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "half",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Призыв. Психотест: W–10. Треб.: PR 4+, Time Thief. Создавая пространство с ускоренным временем, псайкер заставляет все негативные процессы проходить куда быстрее, как и процессы заживления. Псайкер создает сферу диаметром PR метров. Все существа, оказавшиеся в этой сфере, лечатся на PR минут быстрее в ход, а стоимость оказания любых медицинских действий внутри сферы снижается на –1 ОД (Свободное действие ← Полудействие ← Полное действие). Однако, вместе с этим это ускоряет действие наркотиков и их пост–эффектов внутри.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Тзинча», стр. 96"
+  },
+  "_id": "gQMTFoHxCFPFSQEZ",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!gQMTFoHxCFPFSQEZ"
+}

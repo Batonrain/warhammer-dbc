@@ -1,0 +1,8 @@
+{{!-- Мастерская: сдвинуть Календарь один раз на всех (Сергей 26.12, 12А). Окно у МИ, очередь смен — apps/craft-workshop.mjs.
+      Контекст: shifts [{name, mode, hours}] — mode: «Крафт»/«Исследование»; hours — на сколько сдвинуть. --}}
+<div class="wh-shift-time">
+  {{#each shifts as |s|}}
+  <div class="wh-shift-row"><span class="wh-shift-who">{{s.name}} · {{s.mode}}</span><span class="wh-shift-h">{{s.hours}} ч</span></div>
+  {{/each}}
+  <p class="wh-shift-hint">Календарь сдвинется один раз, на самую длинную смену ({{hours}} ч). Новые смены дописываются в это окно, пока оно открыто.</p>
+</div>

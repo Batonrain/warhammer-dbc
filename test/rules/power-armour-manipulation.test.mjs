@@ -9,7 +9,7 @@
 
 import { describe, it, expect } from "vitest";
 import { resolveTest } from "../../module/rules/resolve-test.mjs";
-import { wearsPowerArmourWithoutBlackCarapace } from "../../module/rules/predicates.mjs";
+import { wearsPowerArmourWithoutBlackCarapace, wearsActivePowerArmour } from "../../module/rules/predicates.mjs";
 
 const actor = ({ items = [], ...system } = {}) => ({
   system: { race: "human", characteristics: {}, ...system }, items
@@ -62,7 +62,8 @@ describe("core.powerArmourFineManipulation — штраф −10 на тонки�
 
   it("навык, не относящийся к тонкой манипуляции (напр. Awareness) — штрафа нет", () => {
     const { mods } = skillTest(actor({ items: [powerArmour()] }), "awareness");
-    expect(mods).toEqual([]);
+    // Галочки света у Awareness (10А, 26.12) — не про броню.
+    expect(mods.filter(m => !String(m.ruleId).startsWith("awareness.light."))).toEqual([]);
   });
 
   it("Чёрный Панцирь снимает штраф", () => {
@@ -78,5 +79,22 @@ describe("core.powerArmourFineManipulation — штраф −10 на тонки�
   it("галочка — askOnly, автоматически не складывается (collectTestMods её не берёт без диалога)", () => {
     const { mods } = skillTest(actor({ items: [powerArmour()] }), "trade");
     expect(mods[0].askOnly).toBe(true);
+  });
+});
+
+// Стр. 233, «Броня смертных»: Лёгкая Силовая, Саббат и Врантин «не увеличивает Размер пользователя и не
+// накладывает штраф на тонкие манипуляции» (фидбек Сергея 28.12: лёгкая давала +1 Размер).
+describe("Лёгкая силовая броня: без Размера и без штрафа на тонкие манипуляции", () => {
+  const LIGHT = ["Light Power Armour / Лёгкая Силовая Броня", "Sabbat Power Armour / Силовая Броня Саббат",
+    "Vrantine Armour / Броня Врантин"];
+  it.each(LIGHT)("%s — ни штрафа, ни Размера", name => {
+    const a = actor({ items: [{ ...powerArmour({ active: true }), name }] });
+    expect(wearsPowerArmourWithoutBlackCarapace(a)).toBe(false);
+    expect(wearsActivePowerArmour(a)).toBe(false);
+  });
+  it("обычная Силовая Броня — по-прежнему и штраф, и Размер", () => {
+    const a = actor({ items: [{ ...powerArmour({ active: true }), name: "Power Armour / Силовая Броня" }] });
+    expect(wearsPowerArmourWithoutBlackCarapace(a)).toBe(true);
+    expect(wearsActivePowerArmour(a)).toBe(true);
   });
 });

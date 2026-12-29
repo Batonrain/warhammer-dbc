@@ -441,7 +441,6 @@
       "radiationLevel": 0,
       "hallucinogenic": false,
       "pinned": false,
-      "crippling": false,
       "addicted": false
     },
     "allegiance": "slaanesh",
@@ -451,7 +450,8 @@
     "trueName": "",
     "trueNameKnown": false,
     "portfolio": "куртизанка Тёмного Принца",
-    "isDaemon": true
+    "isDaemon": true,
+    "bookSource": "DoomBC — Хаос, стр. 29"
   },
   "items": [
     {

@@ -27,6 +27,7 @@ import {
 import {
   MARKED_PREY_FLAG, markedPreyOf, markPrey, markedPreyAdvantage, MARKED_PREY_ADVANTAGE_REROLL
 } from "../../module/combat/marked-prey.mjs";
+import { trophyValue } from "../../module/rules/trophy-points.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 function packDoc(dir, idTail) {
@@ -96,7 +97,7 @@ describe("Трофеи Приговора: возврат Очка по реше
   it("МИ подтвердил: +1 Очко (не выше P.b), в чате карточка", async () => {
     const a = actorWith([JUDGEMENT()], { perBase: 40, value: 1 });
     expect(await restoreJudgementTrophy(a, { decide: yes })).toMatchObject({ restored: true, added: 1 });
-    expect(a.system.trophyPoints.value).toBe(2);
+    expect(trophyValue(a)).toBe(2);
     expect(captured.chat.at(-1).content).toContain("Трофеи Приговора");
   });
 
@@ -105,13 +106,13 @@ describe("Трофеи Приговора: возврат Очка по реше
     let asked = false;
     expect(await restoreJudgementTrophy(a, { decide: async () => { asked = true; return true; } })).toMatchObject({ restored: false, reason: "full" });
     expect(asked).toBe(false);
-    expect(a.system.trophyPoints.value).toBe(4);
+    expect(trophyValue(a)).toBe(4);
   });
 
   it("МИ отказал — ничего не записано", async () => {
     const a = actorWith([JUDGEMENT()], { value: 0 });
     expect(await restoreJudgementTrophy(a, { decide: async () => false })).toMatchObject({ restored: false, reason: "declined" });
-    expect(a.system.trophyPoints.value).toBe(0);
+    expect(trophyValue(a)).toBe(0);
   });
 
   it("не МИ — отказ (возврат по усмотрению МИ): диалога нет, Очко не добавлено", async () => {
@@ -120,7 +121,7 @@ describe("Трофеи Приговора: возврат Очка по реше
     let asked = false;
     expect(await restoreJudgementTrophy(a, { decide: async () => { asked = true; return true; } })).toMatchObject({ restored: false, reason: "notGM" });
     expect(asked).toBe(false);
-    expect(a.system.trophyPoints.value).toBe(0);
+    expect(trophyValue(a)).toBe(0);
   });
 
   it("без Таланта — отказ", async () => {
@@ -162,7 +163,7 @@ describe("Отмеченная Добыча: отметить цель за Оч
   it("МИ: цель достойна — Очко списано, цель отмечена, в чате карточка", async () => {
     const a = actorWith([MARKED()], { value: 2 });
     expect(await markPrey(a, prey(), { targetTokenUuid: "Scene.s.Token.v", decide: yes })).toMatchObject({ marked: true });
-    expect(a.system.trophyPoints.value).toBe(1);
+    expect(trophyValue(a)).toBe(1);
     expect(markedPreyOf(a)).toEqual({ targetUuid: "Actor.v", tokenUuid: "Scene.s.Token.v", name: "Чемпион" });
     expect(captured.chat.at(-1).content).toContain("Отмеченная Добыча");
   });
@@ -170,7 +171,7 @@ describe("Отмеченная Добыча: отметить цель за Оч
   it("«не достойна» — Очко не потрачено, отметки нет", async () => {
     const a = actorWith([MARKED()], { value: 2 });
     expect(await markPrey(a, prey(), { decide: async () => null })).toMatchObject({ marked: false, reason: "declined" });
-    expect(a.system.trophyPoints.value).toBe(2);
+    expect(trophyValue(a)).toBe(2);
     expect(markedPreyOf(a)).toBe(null);
   });
 
@@ -185,9 +186,9 @@ describe("Отмеченная Добыча: отметить цель за Оч
     const a = actorWith([MARKED()], { value: 3 });
     await markPrey(a, prey(), { decide: yes });
     expect(await markPrey(a, prey(), { decide: yes })).toMatchObject({ marked: false, reason: "already" });
-    expect(a.system.trophyPoints.value).toBe(2);
+    expect(trophyValue(a)).toBe(2);
     expect(await markPrey(a, prey({ uuid: "Actor.w", name: "Другой" }), { decide: yes })).toMatchObject({ marked: true });
-    expect(a.system.trophyPoints.value).toBe(1);
+    expect(trophyValue(a)).toBe(1);
     expect(markedPreyOf(a).targetUuid).toBe("Actor.w");
   });
 
@@ -198,7 +199,7 @@ describe("Отмеченная Добыча: отметить цель за Оч
     const me = holder();
     expect(await markPrey(me, me, { decide: yes })).toMatchObject({ reason: "self" });
     expect(await markPrey(holder(), prey({ deceased: true }), { decide: yes })).toMatchObject({ reason: "dead" });
-    expect(holder().system.trophyPoints.value).toBe(2);
+    expect(trophyValue(holder())).toBe(2);
   });
 
   it("диалог МИ не спрашивает Inf (метке он не нужен)", async () => {

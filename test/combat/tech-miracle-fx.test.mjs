@@ -113,3 +113,20 @@ describe("Псалом Недостающей Мозаики", () => {
     expect(a.upd).toEqual([{ "system.armorCorrosion.head": 0, "system.armorCorrosion.body": 0 }]);
   });
 });
+
+// ЭФМ Стремительность (core стр. 379): полудействие на рукопашную/метательную атаку «даже если уже атаковал в Ход».
+import { attackActionLimit } from "../../module/combat/attack-limit.mjs";
+describe("ЭФМ Стремительность", () => {
+  it("каждая активация — +1 ОД и +1 к лимиту Атак, только рукопашной и метательной", async () => {
+    const flags = {};
+    const a = { system: { actionPoints: { value: 0 }, wounds: {} }, items: [],
+      getFlag: (_s, k) => flags[k], setFlag: async (_s, k, v) => { flags[k] = v; },
+      update: async d => { a.system.actionPoints.value = d["system.actionPoints.value"] ?? a.system.actionPoints.value; } };
+    const efm = item("EFM Celerity / ЭФМ Стремительность");
+    await applyTechMiracleFx(a, efm);
+    await applyTechMiracleFx(a, efm);
+    expect(a.system.actionPoints.value).toBe(2);
+    expect(attackActionLimit(a)).toBe(3);
+    expect(attackActionLimit(a, { celerity: false })).toBe(1);
+  });
+});

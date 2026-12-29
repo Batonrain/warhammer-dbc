@@ -1,0 +1,47 @@
+{
+  "name": "The Sanguine Sword / Кровавый Меч",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "bCEyPOWd6vHfDlfi",
+  "system": {
+    "description": "<p>Псайкер наполняет свое оружие частичкой своей праведной ярости, придавая тому багрово–алый оттенок и смертоносность. Эта психосила может быть наложена только на психосиловое оружие. X в Кровавой Жертве равняется R оружия×2+5. Оружие получает бонус к Dmg и Pen на +1 за каждые 2 Кровавой Жертвы у псайкера, но не более +10. Если оружие наносит R урон, то после каждой атаки, нанесший непоглощенный урон, цель должна пройти тест T+20 или получить Кровотечение.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Сангвинария",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Red Harvest",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -10,
+    "action": "half",
+    "range": "Сам",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание, Кровавая Жертва (X), Психический Клинок. Психотест: W–10. Треб.: PR 5+, Red Harvest. Псайкер наполняет свое оружие частичкой своей праведной ярости, придавая тому багрово–алый оттенок и смертоносность. Эта психосила может быть наложена только на психосиловое оружие. X в Кровавой Жертве равняется R оружия×2+5. Оружие получает бонус к Dmg и Pen на +1 за каждые 2 Кровавой Жертвы у псайкера, но не более +10. Если оружие наносит R урон, то после каждой атаки, нанесший непоглощенный урон, цель должна пройти тест T+20 или получить Кровотечение.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «САНГВИНАРИЯ», стр. 58"
+  },
+  "_id": "c46ZGE5YnwXWvuFH",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!c46ZGE5YnwXWvuFH"
+}

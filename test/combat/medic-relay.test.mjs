@@ -52,3 +52,17 @@ describe("Запись медика через МИ", () => {
     expect(checkTargetWrite(op, { initiatorOwned: false }).ok).toBe(false);
   });
 });
+
+// Находка Аудита 25.12: прижигание, ампутация, пришивание, фиксация, Гангрена и уход
+// за чужим пациентом шли мимо МИ — теперь их правила целиком выполняет МИ.
+describe("Хирургия чужого пациента через МИ", () => {
+  const ctx = { initiatorOwned: true, initiator: { uuid: "A.medic" }, target: { uuid: "A.patient" } };
+  it("шесть режимов проходят, прочее и «сам себе» — отказ", () => {
+    for (const mode of ["careAssign", "cauterize", "setLimb", "amputate", "reattach", "gangreneSurgery"])
+      expect(checkTargetWrite({ kind: "medicSurgery", mode, opts: {} }, ctx).ok, mode).toBe(true);
+    expect(checkTargetWrite({ kind: "medicSurgery", mode: "firstAid", opts: {} }, ctx).ok).toBe(false);
+    expect(checkTargetWrite({ kind: "medicSurgery", mode: "amputate" }, ctx).ok).toBe(false);
+    expect(checkTargetWrite({ kind: "medicSurgery", mode: "amputate", opts: {} },
+      { ...ctx, target: { uuid: "A.medic" } }).ok).toBe(false);
+  });
+});

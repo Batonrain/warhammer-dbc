@@ -1,0 +1,47 @@
+{
+  "name": "From The Depths / Из Глубин",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "ex0HsNp9iXqjcU6m",
+  "system": {
+    "description": "<p>Псайкер затуманивает умы противников давящей ментальной тьмой, усиливая их страхи до ступора. В их сознании возникают образы водных глубин, отупляющего холода и извивающихся морских тварей, оставляя противника уязвимым для нападения. Даже Космодесантники поддаются потустороннему ужасу, вызываемому этой техникой. Цели входят в Ступор на Провалы Раундов. После чего, цель психосилы становится иммунна к ней на 24 часа.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Абиссиомантия",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "breath",
+    "extraTypes": [],
+    "requirement": "No Escape",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "half",
+    "range": "PR×5м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Незримое, Психическое Дыхание, Стрельба. Психотест: W–30 vs W+0. Треб.: PR 6+, No Escape. Псайкер затуманивает умы противников давящей ментальной тьмой, усиливая их страхи до ступора. В их сознании возникают образы водных глубин, отупляющего холода и извивающихся морских тварей, оставляя противника уязвимым для нападения. Даже Космодесантники поддаются потустороннему ужасу, вызываемому этой техникой. Цели входят в Ступор на Провалы Раундов. После чего, цель психосилы становится иммунна к ней на 24 часа.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «АБИССИОМАНТИЯ», стр. 74"
+  },
+  "_id": "ZKZ2tlCAxqpAdL4d",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!ZKZ2tlCAxqpAdL4d"
+}

@@ -98,7 +98,9 @@ import { weaponProfiles, attackIsMelee, sysWithProfileFire, sysWithMeleeProfileR
 import { conductiveMeleeOf } from "../rules/conductive.mjs";
 import { isIntegralAttack }                    from "../combat/equipped-melee.mjs";
 import { isPathOneHandedWeapon }               from "../rules/library/paths.mjs";
-import { canDualWield, offHandCandidates, dualWieldMods, PAIR_PENALTY }
+import { offHandWeapons, OFF_HAND_PENDING_FLAG, NS as OFF_HAND_NS } from "../combat/off-hand-attack.mjs";
+import { psalmSecondHandAim } from "../rules/psalm-of-guidance.mjs";
+import { canDualWield, dualWieldMods, PAIR_PENALTY }
   from "../rules/dual-wield.mjs";
 import { targetHasActiveFlies, fliesAttackPenalty, wrathHeatAttackPenalty } from "../rules/wrapped-in-chaos.mjs";
 import { MAGGOT_PARASITE_CAPABILITY } from "../rules/maggot-parasite.mjs";
@@ -127,7 +129,6 @@ import { ordinatorGunRefusal } from "../rules/secutor-talents.mjs";
 import { runicGauntletGrips } from "../rules/shield-gates.mjs";
 import { heartOfStoneKnown, HEART_SHOT_PENALTY } from "../rules/pact-traits.mjs";
 import { shieldBypassOptions, shieldBypassMod, targetOpenHelmet, FACE_AIM } from "../rules/attack-shield-ui.mjs";
-import { hasPsalmOfGuidance, isCognisWeapon } from "../rules/psalm-of-guidance.mjs";
 import { actorsInPlay } from "../rules/psy-casters.mjs";
 import { dupletRecoil } from "../rules/duplet.mjs";
 
@@ -430,7 +431,13 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const qTestMod     = isMelee ? (qualityEffects(item, ironGardenQuality(actor, item)).auto.testMod || 0) : 0;
   // Неосновная рука (rules/off-hand.mjs): оружие не в основной руке — −20 на тест атаки,
   // если нет Амбидекстра и оружие не двуручное.
-  const offHandFit = offHandAttackPenalty(actor, item);
+  // Вторая рука отдельным окном (combat/off-hand-attack.mjs): неосновная рука — по Таланту «Два Оружия»
+  // (−20, Амбидекстр снимает) независимо от того, в какой руке числится оружие; пара — против оружия первой атаки.
+  const offHandMain = techniqueOpts.offHandAttack
+    ? (actor.items.get(actor.getFlag?.(OFF_HAND_NS, OFF_HAND_PENDING_FLAG)?.mainItemId) ?? null) : null;
+  const offHandFit = offHandMain
+    ? { value: dualWieldMods(actor, offHandMain, item).offHand, label: "неосновная рука" }
+    : offHandAttackPenalty(actor, item);
   // Легион (стр. 179) и Огрины (wdbc-flai): оружие не по сложению, штрафы в обе стороны.
   const { legion: legionFit, ogryn: ogrynFit } = bodyFitPenalties(actor, item, { entries: _entries, isMelee, weaponType: sys.weaponType });
   // Арсенал (стр. 62): без Weapon Training на класс оружия — штраф −20.
@@ -1484,53 +1491,32 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     title: key === "length" ? "Стр. 39: у оружия с диапазоном RNG длина атаки выбирается заново каждый раз" : ""
   })).join("");
 
-  // ── Обе руки одним действием (wdbc-3jlm, Талант «Два Оружия») ───────────
-  // Строка появляется только у того, кто это умеет И у кого есть что взять во
-  // вторую руку: пустой выпадающий список хуже отсутствующего.
-  const dualCandidates = canDualWield(actor) ? offHandCandidates(actor, item) : [];
-
-  // Режим огня второй руки (wdbc-pb60, «Огонь из Всех Орудий»): раньше вторая
-  // рука ВСЕГДА стреляла Одиночным — это жёстко стояло в коде (module/sheets/
-  // attack/dialog.mjs), и условие книги «обе руки бьют очередью» не могло
-  // выполниться в принципе. Вариант (а) — молча повторять режим первой руки —
-  // отвергнут: он задним числом менял бы расход патронов и число попаданий у
-  // всех, кто уже играет парой пистолетов Одиночными выстрелами. Вместо этого
-  // — свой, независимый выпадающий список, по умолчанию «Одиночный» (то же
-  // поведение, что и раньше, просто теперь явное и переключаемое).
-  // Список опций — по данным САМОГО оружия во второй руке (rof_semi/rof_full),
-  // тем же способом, каким выше считаются rofModes первой руки, но без бонусов
-  // (та часть штрафов на вторую руку по-прежнему не переносится — см. sheets/
-  // attack/dialog.mjs). Рукопашное оружие своего режима не выбирает вовсе —
-  // execution всегда бьёт им как рукопашным.
-  const offRofOptionsFor = w => {
-    if (!w || w.system?.weaponClass === "melee") return [];
-    // Наследие Ярости (wdbc-1rno.35): вторая рука — то же оружие может нести
-    // Историю не хуже первой.
-    const s = legacyWrathEffectiveRof(w.system || {}, w);
-    // «Одиночный» — только если у оружия он есть: теперь он даёт +10 к порогу второй руки (task-f67c),
-    // и оружию без одиночного режима (rof_single 0) этот бонус не положен. Пустой список — запасной «Одиночный».
-    const opts = [];
-    if ((Number(s.rof_single) || 0) > 0) opts.push({ value: "single", label: "Одиночный" });
-    if ((Number(s.rof_semi) || 0) > 0) opts.push({ value: "semi", label: `Короткая очередь (${s.rof_semi})` });
-    if ((Number(s.rof_full) || 0) > 0) opts.push({ value: "full", label: `Длинная очередь (${s.rof_full})` });
-    return opts.length ? opts : [{ value: "single", label: "Одиночный" }];
-  };
+  // ── Обе руки (wdbc-3jlm, Талант «Два Оружия»; вторая рука — отдельным окном, фидбек 27.12 п. 4.3) ──
+  // Галочка: эта атака — первая рука пары (−20 пары сразу), после броска на карточке кнопка второй руки
+  // (combat/off-hand-attack.mjs). Пара считается с первым кандидатом (другое надетое оружие, иначе Кулак).
+  const dualCandidates = (canDualWield(actor) && !offHandMain) ? offHandWeapons(actor, item) : [];
+  const dualPair = dualCandidates.length ? dualWieldMods(actor, item, dualCandidates[0]) : null;
+  const dualWieldHtml = dualCandidates.length ? chip({
+    attrs: `id="atk-dual-wield" data-off-id="${esc(dualCandidates[0].id)}"`, name: "С двух рук",
+    note: "вторая рука — кнопкой на карточке", num: String(signed(dualPair.pair)),
+    title: "Талант «Два Оружия»: атаки с обеих рук — одно действие (стр. 62), обе получают −20 (Таланты ветки его уменьшают). "
+      + "Вторая рука бьёт своим окном — любым приёмом, своей целью, без ОД — кнопкой на карточке этой атаки до конца Хода."
+  }) : "";
   const rofOptions = list => list.map(o => option({ value: o.value, label: o.label })).join("");
   const rofData = list => `data-rof='${esc(JSON.stringify(list))}'`;
-  const dualWieldHtml = dualCandidates.length ? field("atk-off-hand", "Вторая рука", [
-      option({ value: "", label: "Не атакует" }),
-      ...dualCandidates.map(it => {
-        const { pair, reductions } = dualWieldMods(actor, item, it);
-        return option({ value: it.id, label: it.name, attrs: rofData(offRofOptionsFor(it)), num: pair, tip: partMarks(reductions) });
-      })
-    ].join(""), { size: "wide", title: "Атаки с обеих рук — ОДНА атака, занимающая наибольшее действие из двух (стр. 62). Обе получают −20; Таланты ветки «Два оружия» этот штраф уменьшают." })
-    + field("atk-off-rof", "Режим огня второй руки", rofOptions(offRofOptionsFor(dualCandidates[0])),
-      { title: "Режим огня второй руки — по умолчанию Одиночный, первую руку не копирует (Огонь из Всех Орудий, стр. 62, wdbc-pb60)." })
-    + (currentAiming !== "none" ? field("atk-aim-hand", "Прицеливание получает", [
-      option({ value: "main", label: "Основная рука" }), option({ value: "off", label: "Вторая рука" }),
-      hasPsalmOfGuidance(actor) && isCognisWeapon(item) ? option({ value: "both", label: `Обе, ${currentAiming === "full" ? 2 : 1} Когн.`,
-        tip: { text: `Псалом Наставления: прицеливания можно совершать посреди атаки с нескольких рук — вторая рука (тоже Cognis) получает то же Прицеливание за ${currentAiming === "full" ? 2 : 1} Когниц. при броске.` } }) : ""
-    ].join(""), { title: "Стр. 12, wdbc-x1nz.2.41: несколько атак одним действием — бонус Прицеливания получает только ОДНА из них, по выбору игрока." }) : "") : "";
+  // Псалом Наставления (wdbc-1rno.32): «прицеливания можно совершать посреди атаки с нескольких рук» — вторая
+  // рука (тоже Cognis) получает Прицеливание первой за Когницию. Само Прицеливание сброшено первой атакой — его
+  // уровень записан в метке второй руки.
+  // Фокус на Прицеле сохранил Прицеливание — оно и так в пороге, Псалом не нужен.
+  const offPsalmAim = (offHandMain && currentAiming === "none") ? actor.getFlag?.(OFF_HAND_NS, OFF_HAND_PENDING_FLAG)?.aiming : null;
+  const offPsalmCost = offPsalmAim ? psalmSecondHandAim(actor, offHandMain, item, offPsalmAim) : null;
+  const offPsalm = offPsalmCost == null ? null : { cost: offPsalmCost, bonus: offPsalmAim === "full" ? 20 : 10 };
+  const offPsalmHtml = offPsalm ? chip({ attrs: 'id="atk-off-psalm"', name: "Псалом Наставления", num: signed(offPsalm.bonus),
+    note: `Прицеливание первой руки, ${offPsalm.cost} Когн.`,
+    title: "Псалом Наставления: прицеливания можно совершать посреди атаки с нескольких рук — вторая рука (тоже Cognis) получает то же Прицеливание за Когницию при броске." }) : "";
+  const offHandNoteHtml = offHandMain
+    ? `<p class="wa-note">Вторая рука, пара с «${esc(offHandMain.name)}»: входит в то же действие — ОД не списываются второй раз, место в лимите Атак не занимает.</p>`
+    : "";
 
   // Настройка Мощности (rules/power-setting.mjs): переключатель режима Усиление/Перегрузка. Режим лежит флагом
   // оружия, числа читает getModEffects при открытии окна — поэтому смена режима переоткрывает окно (как выбор прицела).
@@ -1549,7 +1535,8 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   }) : "";
   // Полный Огонь (Талант Стрелка, rules/full-fire.mjs): два ствола одним нажатием. ОД платит основной выстрел,
   // Реакция — второй; оба −10. Не сочетается с «Обе руки» и с бесплатными выстрелами Талантов.
-  const fullFireOpts = (techniqueOpts.freeShot || techniqueOpts.sabreSecondAttack)
+  // Вторая рука пары — тоже нет: «Полный Огонь и Обе руки не выбираются» (первое окно проверяет то же).
+  const fullFireOpts = (techniqueOpts.freeShot || techniqueOpts.sabreSecondAttack || techniqueOpts.offHandAttack)
     ? [] : fullFireOptions(actor, item, { startProfile, isMelee });
   const fullFireHtml = fullFireOpts.length ? field("atk-full-fire-with", "Полный Огонь", [
       option({ value: "", label: "Только этот ствол" }),
@@ -1579,14 +1566,14 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     actor,
     kit: { parts: kitParts.filter(Boolean), propsHtml, gearHtml },
     warnsHtml: warnsHtml(dyn0),
-    staticWarnsHtml: rechargeWarnHtml + contactWarnHtml,
+    staticWarnsHtml: offHandNoteHtml + rechargeWarnHtml + contactWarnHtml,
     fieldsHtml: selectionHtml + rofField + fanningHtml
       + field("atk-aim", "Избирательная атака", aimHtml, { size: isMelee ? "" : "wide", attrs: aimLocked ? "disabled" : "" })
-      + mountHtml + vehicleSideHtml + distanceHtml + bandHtml + dualWieldHtml + fullFireHtml + dendriteHtml + sightHtml + powerModeHtml,
+      + mountHtml + vehicleSideHtml + distanceHtml + bandHtml + fullFireHtml + dendriteHtml + sightHtml + powerModeHtml,
     wideBurst: wideBurstAvailable,
     duplet: !isMelee && dupletRecoil(sys) > 0 ? `Дуплет, оба ствола: Отдача (${dupletRecoil(sys)}) вместо (${Number(wp.recoilRating) || 0})` : "",
     chipsHtml: [offHtml, maximalHtml, twinVolleyHtml, shortRangeHtml, wideBurstHtml, doubleTapHtml, onThisMarkHtml, batpackHtml,
-      rapierIgnoreRngHtml, sabreSecondAttackHtml, legacyCleavingHtml, vehicleRearChip, ammoCondHtml].join(""),
+      rapierIgnoreRngHtml, sabreSecondAttackHtml, dualWieldHtml, offPsalmHtml, legacyCleavingHtml, vehicleRearChip, ammoCondHtml].join(""),
     talentsHtml: talentTogglesHtml(actor, item, { isMelee, wProps, sys }),
     effectsHtml: effectsHtml(dyn0),
     ruleMods: ruleMods.mods,
@@ -1787,7 +1774,8 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       // combat/hidden-joints.mjs) — тот же приём, что Горжет.
       { label: "Скрытые Сочленения цели", value: (isJointAim(f.aimVal) && targetHiddenJointsAt(JOINT_AIM_ARMOR_KEY[f.aimVal])) ? -10 : 0 },
       { label: "Атака всем телом",     value: f.extraBonus, off: "allout" },
-      ...(f.dualWield ? pairParts(actor.items.get(f.offHandId)) : []),
+      ...(f.dualWield ? pairParts(actor.items.get(f.offHandId)) : offHandMain ? pairParts(offHandMain) : []),
+      { label: "Прицеливание (Псалом Наставления)", value: (offPsalm && f.offPsalm) ? offPsalm.bonus : 0 },
       // Полный Огонь (rules/full-fire.mjs): −10 каждому из двух выстрелов.
       { label: "Полный Огонь",         value: (f.fullFire && fullFireOpts.length) ? FULL_FIRE_PENALTY : 0 },
       // Пуля Искатель (Питати, rules/runic-shot.mjs): вплетённый Mind Over Matter гасит выбранные штрафы
@@ -1831,6 +1819,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     // f.aiming/f.aimBonus (той радиокнопки в форме больше нет).
     currentAiming,
     aimingBonus,
+    offPsalm,
     techniqueOpts,
     isMelee,
     forceMelee,

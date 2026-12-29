@@ -166,7 +166,9 @@ img.wr-ico { width: 24px; height: 24px; margin: 0; border: 0; border-radius: 3px
 /* Очередь: попадания в ряд, «Ещё» рядом с каждым */
 .wr .roll-dmg-hit-group:not(:only-of-type) { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: center; }
 .wr .roll-dmg-hit-group:not(:only-of-type) > .wr-more { display: contents; }
-.wr .roll-dmg-hit-group:not(:only-of-type) > .wr-more > summary { margin-top: 5px; }
+.wr .roll-dmg-hit-group:not(:only-of-type) > .wr-more > summary { grid-area: 1 / 2; margin-top: 5px; }
+/* Копии кнопки урона (вторичная цель Очереди, Артиллерия) — во всю ширину под основной, а не во вторую колонку */
+.wr .roll-dmg-hit-group:not(:only-of-type) > .wh-apply-dmg-btn ~ .wh-apply-dmg-btn { grid-column: 1 / -1; }
 
 /* Состояния: нажать, чтобы наложить, или перетащить на лист */
 .wr .wh-crit-pills, .wr .wh-ritual-conditions { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 0; font-size: 14px; }
@@ -249,3 +251,6 @@ img.wr-ico { width: 24px; height: 24px; margin: 0; border: 0; border-radius: 3px
 .wr .roll-item-icon { border: 0; border-radius: 3px; }
 
 @media (prefers-reduced-motion: reduce) { .wr *, .wr *::after { transition: none !important; } }
+
+/* Компиляция Славословия: кнопка в карточке (макет UI 27.12) */
+.wh-roll-result .tech-compile-card-btn { display: block; width: 100%; margin-top: 6px; font-weight: 700; }

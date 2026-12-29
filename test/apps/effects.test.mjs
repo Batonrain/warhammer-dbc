@@ -14,7 +14,7 @@ import { describe, it, expect } from "vitest";
 import fs   from "node:fs";
 import path from "node:path";
 import { isItemActive, createBlankEffect, gearRequiresWearing,
-         syncOrphanedModEffects } from "../../module/apps/effects.mjs";
+         syncOrphanedModEffects, syncEffectsOnStateChange } from "../../module/apps/effects.mjs";
 
 const MODULE = path.resolve(import.meta.dirname, "../../module");
 
@@ -414,6 +414,46 @@ describe("syncOrphanedModEffects: эффекты гаснут вместе с у
     const actor = actorWith(armor("armor-1", true), m);
 
     await syncOrphanedModEffects(actor, "armor-1");
+    expect(calls).toEqual([]);
+  });
+});
+
+// QA 28.12 (Магнетические Подошвы): выключатель мода на листе ПРЕДМЕТА и снятие
+// брони не кнопкой листа меняли поле, но disabled эффекта оставался прежним —
+// −10 A «залипал». Тот же тест на путь: хук updateItem зовёт эту функцию.
+describe("syncEffectsOnStateChange: включение/надетость меняют эффекты следом", () => {
+  function fxItem(base, disabled) {
+    const calls = [];
+    return { item: { ...base, effects: { contents: [{ id: "fx1", disabled }] },
+      updateEmbeddedDocuments: async (type, updates) => { calls.push(updates); } }, calls };
+  }
+
+  it("включили мод на листе предмета — эффект мода включается", async () => {
+    const { item: m, calls } = fxItem(mod("armor-1", { activatable: true, active: true }), true);
+    actorWith(armor("armor-1", true), m);
+    await syncEffectsOnStateChange(m, { system: { active: true } });
+    expect(calls).toEqual([[{ _id: "fx1", disabled: false }]]);
+  });
+
+  it("выключили мод — эффект гаснет", async () => {
+    const { item: m, calls } = fxItem(mod("armor-1", { activatable: true, active: false }), false);
+    actorWith(armor("armor-1", true), m);
+    await syncEffectsOnStateChange(m, { system: { active: false } });
+    expect(calls).toEqual([[{ _id: "fx1", disabled: true }]]);
+  });
+
+  it("сняли броню — гаснут эффекты её модов", async () => {
+    const { item: m, calls } = fxItem(mod("armor-1", { activatable: true, active: true }), false);
+    const a = armor("armor-1", false);
+    actorWith(a, m);
+    await syncEffectsOnStateChange(a, { system: { equipped: false } });
+    expect(calls).toEqual([[{ _id: "fx1", disabled: true }]]);
+  });
+
+  it("правка не о состоянии (имя, вес) — ничего не трогаем", async () => {
+    const { item: m, calls } = fxItem(mod("armor-1", { activatable: true, active: false }), false);
+    actorWith(armor("armor-1", true), m);
+    await syncEffectsOnStateChange(m, { name: "x", system: { weight: 2 } });
     expect(calls).toEqual([]);
   });
 });

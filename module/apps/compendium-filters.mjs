@@ -71,8 +71,10 @@ export const ITEM_FILTERS = {
   weaponProp: (it, want) => (it?.properties || []).some(p => p?.key === want),
   /** Тип брони (system.armorType). */
   armorType: (it, want) => it?.armorType === want,
-  /** Доступность не выше указанной. Предмет без Редкости (isUnrated) потолок не проходит. */
-  maxAvailability: (it, want) => !isUnrated(it) && (Number(it?.availability) || 0) <= Number(want),
+  /** Доступность не выше указанной. Предмет без Редкости (isUnrated) потолок не проходит.
+   *  { max, relief(it) } — поблажка Культуры: Редкость предмета считается на relief ниже (М3В п.1). */
+  maxAvailability: (it, want) => !isUnrated(it)
+    && (Number(it?.availability) || 0) - (Number(want?.relief?.(it)) || 0) <= Number(want?.max ?? want),
   /** Доступность не ниже указанной — для диапазона («Редкость 2-4» — Очки Снаряжения, стр. 24). */
   minAvailability: (it, want) => !isUnrated(it) && (Number(it?.availability) || 0) >= Number(want),
   /** Ступень Таланта: «7 талантов 1 уровня» — это ступень, а не цена. */

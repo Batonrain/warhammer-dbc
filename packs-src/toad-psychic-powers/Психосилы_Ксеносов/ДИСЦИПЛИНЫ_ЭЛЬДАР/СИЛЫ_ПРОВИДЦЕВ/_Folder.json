@@ -1,0 +1,21 @@
+{
+  "name": "СИЛЫ ПРОВИДЦЕВ",
+  "type": "Item",
+  "folder": "l1vTMeVL37VdqiaG",
+  "sorting": "a",
+  "_id": "fzw12MYrDej4MF5G",
+  "description": "",
+  "sort": 0,
+  "color": null,
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!folders!fzw12MYrDej4MF5G"
+}

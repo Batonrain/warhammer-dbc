@@ -1,0 +1,47 @@
+{
+  "name": "Waaagh! / Вааагх!",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "9kuKUPgJ5I9pbUeY",
+  "system": {
+    "description": "<p>Псайкер кричит самый известный боевой клич орков и пробуждает в своих союзниках первобытную орочью силу. Целями психосилы могут быть только союзники. Цели психосилы получают +3×PR к S и Unnatural S (+½ (окр.▲) PR). Даже при провале манифестации цели получают бонус, но на 1 раунд входят в неконтролируемую ярость, и потенциально направляют ее на псайкера. Они прибывают в ярости до тех пор, пока психосила поддерживается.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 450,
+    "discipline": "Вааагх!",
+    "subtype": "",
+    "powerType": "aura",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×5м",
+    "sustainable": true,
+    "sustainAction": "half",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Аура. Психотест: W–30. Треб.: PR 4+. Псайкер кричит самый известный боевой клич орков и пробуждает в своих союзниках первобытную орочью силу. Целями психосилы могут быть только союзники. Цели психосилы получают +3×PR к S и Unnatural S (+½ (окр.▲) PR). Даже при провале манифестации цели получают бонус, но на 1 раунд входят в неконтролируемую ярость, и потенциально направляют ее на псайкера. Они прибывают в ярости до тех пор, пока психосила поддерживается.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ВАААГХ!», стр. 50"
+  },
+  "_id": "HF70B76xYBT4U9VQ",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!HF70B76xYBT4U9VQ"
+}

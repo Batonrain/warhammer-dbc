@@ -160,7 +160,7 @@ describe("источники по умолчанию", () => {
                 // astartesElite (21.11.2026) — дары соратникам Герольда и др., знамя Ни Шагу Назад.
                 "astartesElite",
                 // attackedMods (пачка Ж, тред Кода #13) — Голографическая Вуаль и Саванпсалм: штраф атакующему.
-                "attackedMods", "awarenessTalents", "balefulDirge", "beastmanShaman",
+                "attackedMods", "awarenessLight", "awarenessTalents", "balefulDirge", "beastmanShaman",
                 // blossomStrains (30.11) — штаммы Цветения (rules/blossom-strains.mjs).
                 // bloodWarpHex (597-r6, тред Кода #12) — Взрыв Варпа Замены Крови.
                 // brotherhoodArm (05.12) — Дар «Братство»: галочка «рукой демона» (rules/brotherhood-arms.mjs).

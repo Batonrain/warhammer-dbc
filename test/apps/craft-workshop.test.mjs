@@ -10,7 +10,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import "../support/foundry-stub.mjs";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs";
-import { CraftWorkshop } from "../../module/apps/craft-workshop.mjs";
+import { CraftWorkshop, WORKSHOP_SHIFT_FLAG, workshopTimePlan } from "../../module/apps/craft-workshop.mjs";
 import { POLYMATH_CHAIN_MAX } from "../../module/constants/craft.mjs";
 
 function crafterActor(over = {}) {
@@ -543,5 +543,28 @@ describe("_rollShift: Лаборатория Гемункула (wdbc-6nl9)", ()
     const boostedLimit = Number(captured.chat[0].content.match(/vs Предел (-?\d+)/)[1]);
 
     expect(boostedLimit).toBe(baseLimit + 10);
+  });
+});
+
+// 12А (Сергей 26.12): после смены у МИ окно «Сдвинуть на N ч?» — Календарь один раз на всех.
+describe("Мастерская: время смены для окна МИ", () => {
+  it("карточка смены несёт мастера, вид работы и часы", async () => {
+    const app = newApp("crafter-1");
+    await app._rollShift("p1");
+    expect(captured.chat[0].flags["warhammer-dbc"][WORKSHOP_SHIFT_FLAG])
+      .toEqual({ actorId: "crafter-1", name: "Крейн", mode: "Крафт", hours: 8 });
+  });
+
+  it("сдвиг — по самому занятому мастеру: свои смены подряд складываются, разные мастера идут параллельно", () => {
+    expect(workshopTimePlan([]).hours).toBe(0);
+    const plan = workshopTimePlan([
+      { actorId: "a", name: "А", mode: "Крафт", hours: 8 },
+      { actorId: "b", name: "Б", mode: "Исследование", hours: 4 },
+      { actorId: "b", name: "Б", mode: "Исследование", hours: 4 },
+      { actorId: "a", name: "А", mode: "Крафт", hours: 8 }
+    ]);
+    expect(plan.hours).toBe(16);
+    expect(plan.shifts).toHaveLength(4);
+    expect(workshopTimePlan([{ actorId: "a", hours: 8 }, { actorId: "b", hours: 7.5 }]).hours).toBe(8);
   });
 });

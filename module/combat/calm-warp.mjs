@@ -179,7 +179,7 @@ export async function handleCalmWarpClick(message, btn) {
       if (spendResult.tempSpent > 0) {
         await grantTempInfamy(actor, spendResult.tempSpent, { source: spendResult.tempSource, restriction: spendResult.tempRestriction });
       }
-      if (spendResult.poolSpent > 0) await changeActorInfamy(actor, spendResult.poolSpent);
+      if (spendResult.poolSpent > 0) await changeActorInfamy(actor, spendResult.poolSpent, { refund: true });
       await postTestCard(actor, {
         icon: "🌀", title: `Штиль — переброс отменён — ${esc(actor.name)}`,
         lines: [spendResult.free

@@ -51,8 +51,8 @@ function actorOf({ runeMagic = true, calculators = 0, psyRating = 3,
     // была бы слепой (тот же приём, что у актора вкладки «Развитие»).
     update: async patch => {
       updates.push(patch);
-      const v = patch["system.sigilliteRunes.value"];
-      if (v !== undefined) actor.system.sigilliteRunes.value = v;
+      const v = patch["system.resourcePools.runes"];
+      if (v !== undefined) (actor.system.resourcePools ??= {}).runes = v;
     }
   };
   return actor;
@@ -69,7 +69,7 @@ describe("Руны Сигиллитов — начало боя", () => {
   it("пул выставляется в бPR, а не прибавляется", async () => {
     const a = actorOf({ psyRating: 5, runes: 17 });
     await processSigilliteRunesCombatStart({ combatants: [{ actor: a }] });
-    expect(a.updates).toEqual([{ "system.sigilliteRunes.value": 5 }]);
+    expect(a.updates).toEqual([{ "system.resourcePools.runes": 5 }]);
   });
 
   it("псайкера без Черты не трогает вовсе", async () => {
@@ -90,7 +90,7 @@ describe("Руны Сигиллитов — начало Хода", () => {
     const a = actorOf({ psyRating: 4, runes: 2 });
     const gain = await withCombat("c1", () => processSigilliteRunesTurnStart(a));
     expect(gain).toBe(4);
-    expect(a.updates).toEqual([{ "system.sigilliteRunes.value": 6 }]);
+    expect(a.updates).toEqual([{ "system.resourcePools.runes": 6 }]);
   });
 
   it("«Вычислитель Рун» добавляет I.b — и ровно один раз за бой", async () => {

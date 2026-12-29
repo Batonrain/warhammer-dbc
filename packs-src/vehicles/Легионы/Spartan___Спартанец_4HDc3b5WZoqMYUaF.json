@@ -240,7 +240,8 @@
     "damageStates": [],
     "notes": "<p><b>Легионы / Хаос.</b> Сверхтяжёлый штурмовой транспорт: спонсонные счетверённые лазпушки, десант до 25. <b>Сверхтяжёлая</b>.</p>",
     "gmNotes": "",
-    "availability": 5
+    "availability": 5,
+    "bookSource": "DoomBC — Машины, стр. 54"
   },
   "items": [
     {
@@ -1171,7 +1172,6 @@
           "vArc": "−10°..+18°",
           "standard": true,
           "reloads": 10,
-          "slotId": "YXanNrAGnRt3xbI5",
           "options": [
             "Twin Heavy Bolter / Спаренный Тяжёлый Болтер",
             "Twin Heavy Flamer / Спаренный Тяжёлый Огнемёт"
@@ -1270,7 +1270,6 @@
           "vArc": "—",
           "standard": true,
           "reloads": 10,
-          "slotId": "X6ae6qlim8bK72l2",
           "options": [
             "Quad Lascannon / Счетверённая Лазпушка"
           ]
@@ -1368,7 +1367,6 @@
           "vArc": "—",
           "standard": true,
           "reloads": 10,
-          "slotId": "SwZ2KdgNVPrPlK4Z",
           "options": [
             "Quad Lascannon / Счетверённая Лазпушка"
           ]

@@ -457,7 +457,6 @@
       "radiationLevel": 0,
       "hallucinogenic": false,
       "pinned": false,
-      "crippling": false,
       "addicted": false
     },
     "allegiance": "tzeentch",
@@ -467,7 +466,8 @@
     "trueName": "",
     "trueNameKnown": false,
     "portfolio": "Архитектор Судеб",
-    "isDaemon": true
+    "isDaemon": true,
+    "bookSource": "DoomBC — Хаос, стр. 39"
   },
   "items": [
     {

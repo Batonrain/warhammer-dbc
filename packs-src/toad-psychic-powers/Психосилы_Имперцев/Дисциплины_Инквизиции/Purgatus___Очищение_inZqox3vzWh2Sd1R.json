@@ -1,0 +1,47 @@
+{
+  "name": "Purgatus / Очищение",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "33i7llghDuYWx5cS",
+  "system": {
+    "description": "<p>Псайкер направляет в разум своего врага ужасающую правду о его злодеяниях и откровениях, заставляя того впасть в отчаяние и молить о милосердии Бога–Императора Человечества, делая того беспомощным на некоторое время. Цель этой психосилы впадает в Ступор на Cor.b+Провалы Раундов, плача, пуская слюни или умоляя Императора о прощении. Еретики Астартес получают бонус +40 на тесты против этой психосилы, Ветераны Долгой Войны, Демоны и еретики с Inf 70 и больше иммуны к ней.</p><p>Эта психосила работает по правилам Чистой Демонологии.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Дисциплины Инквизиции",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "For. Lore (Psykers)+20, Schol. Lore (Imperial Creed)+20",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Изменение. Психотест: W–30 vs W+10. Треб.: PR 6+, For. Lore (Psykers)+20, Schol. Lore (Imperial Creed)+20. Псайкер направляет в разум своего врага ужасающую правду о его злодеяниях и откровениях, заставляя того впасть в отчаяние и молить о милосердии Бога–Императора Человечества, делая того беспомощным на некоторое время. Цель этой психосилы впадает в Ступор на Cor.b+Провалы Раундов, плача, пуская слюни или умоляя Императора о прощении. Еретики Астартес получают бонус +40 на тесты против этой психосилы, Ветераны Долгой Войны, Демоны и еретики с Inf 70 и больше иммуны к ней. Эта психосила работает по правилам Чистой Демонологии.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплины Инквизиции», стр. 82"
+  },
+  "_id": "inZqox3vzWh2Sd1R",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!inZqox3vzWh2Sd1R"
+}

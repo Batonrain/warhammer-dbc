@@ -118,7 +118,6 @@
           "vArc": "—",
           "standard": true,
           "reloads": 10,
-          "slotId": "AfQ8uafGze0hTLcB",
           "options": [
             "Dreadnought Fist / Кулак Дредноута",
             "Dreadnought Claw / Клешня Дредноута",
@@ -217,7 +216,6 @@
           "vArc": "—",
           "standard": false,
           "reloads": 10,
-          "slotId": "W28vmDwjOdwnDDti",
           "options": [
             "Combi-Bolter / Комби-Болтер",
             "Heavy Flamer / Тяжёлый Огнемёт",
@@ -318,7 +316,6 @@
           "vArc": "—",
           "standard": true,
           "reloads": 10,
-          "slotId": "YdXCTHWPpWxgucOq",
           "options": [
             "Multimelta / Мультимельта",
             "Twin Autocannon / Спаренная Автопушка",
@@ -419,7 +416,6 @@
           "vArc": "—",
           "standard": false,
           "reloads": 10,
-          "slotId": "X3bCwjihS6fjDFdi",
           "options": [
             "Kick / Пинок Дредноута"
           ]
@@ -1036,7 +1032,6 @@
           "vArc": "—",
           "standard": false,
           "reloads": 10,
-          "slotId": "8Elf1f8pN7LC2njK",
           "options": [
             "Heavy Flamer / Тяжёлый Огнемёт",
             "Combi-Bolter / Комби-Болтер",

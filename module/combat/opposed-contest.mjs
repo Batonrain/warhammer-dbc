@@ -354,13 +354,30 @@ export async function runContestOutcome({ contestId, opponentUuid, initiatorWins
     return false;
   }
   if (entry.done.has(opponentUuid)) return false;
+  // Метка до первого await — второй клик/сокет не применит эффект дважды. Сбой ДО начала эффекта
+  // снимает метку (можно повторить); сбой внутри эффекта — нет: часть уже записана (аудит 25.12).
   entry.done.add(opponentUuid);
+  const state = { started: false };
+  try {
+    return await _applyContestOutcome(entry, { opponentUuid, initiatorWins, margin }, state);
+  } catch (e) {
+    if (!state.started) entry.done.delete(opponentUuid);
+    console.error("Warhammer DBC | эффект встречного теста:", e);
+    ui.notifications.error(state.started
+      ? `Эффект «${entry.techDef?.label ?? "приёма"}» применился не до конца — доведите по тексту карточки.`
+      : `Эффект «${entry.techDef?.label ?? "приёма"}» не применился — можно бросить Сопротивление ещё раз.`);
+    throw e;
+  }
+}
+
+async function _applyContestOutcome(entry, { opponentUuid, initiatorWins, margin }, state) {
   if (!initiatorWins) {
     // Необязательный колбэк на проигрыш (Удушение: Заломить наносит Усталость и
     // при проигрыше, combat/grapple-talents.mjs). Остальные приёмы его не несут.
     if (typeof entry.techDef.onFail === "function") {
       const loser = await fromUuid(entry.actorUuid).catch(() => null);
       const foe = await fromUuid(opponentUuid).catch(() => null);
+      state.started = true;
       if (loser) await entry.techDef.onFail(loser, { target: foe, margin });
     }
     return false;
@@ -368,6 +385,7 @@ export async function runContestOutcome({ contestId, opponentUuid, initiatorWins
   const actor = await fromUuid(entry.actorUuid).catch(() => null);
   const target = await fromUuid(opponentUuid).catch(() => null);
   if (!actor) return false;
+  state.started = true;
   if (typeof entry.techDef.onSuccess === "function") {
     // Победа меньшим провалом (оба провалили) — Успехов у инициатора нет:
     // deg провала не должен давать «сдвиг на deg м» / бонус 5+ (приёмка #516).

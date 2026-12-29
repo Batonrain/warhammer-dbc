@@ -1,0 +1,47 @@
+{
+  "name": "Feel Pain / Почувствуй Боль",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "zeNxCT3WBNkCLsgW",
+  "system": {
+    "description": "<p>Получая ранения и ощущая беспомощность, псайкер способен развить в своих рукопашных ударах ужасающую силу, способную привести противника к погибели. Когда персонаж считается Тяжело Раненным, он получает +1 к нанесению всех критических эффектов по противнику, и получает еще +1 когда он Критически Ранен. Пока персонаж Критически Ранен, он получает Преимущество на одну рукопашную атаку в раунд против целей, против которых у него есть талант Hatred.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Флагелломантия",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Bloody Fist",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "half",
+    "range": "Сам",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание. Психотест: W–30. Треб.: PR 5+, Bloody Fist. Получая ранения и ощущая беспомощность, псайкер способен развить в своих рукопашных ударах ужасающую силу, способную привести противника к погибели. Когда персонаж считается Тяжело Раненным, он получает +1 к нанесению всех критических эффектов по противнику, и получает еще +1 когда он Критически Ранен. Пока персонаж Критически Ранен, он получает Преимущество на одну рукопашную атаку в раунд против целей, против которых у него есть талант Hatred.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ФЛАГЕЛЛОМАНТИЯ», стр. 75"
+  },
+  "_id": "gqkHToPSORz1fFxM",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!gqkHToPSORz1fFxM"
+}

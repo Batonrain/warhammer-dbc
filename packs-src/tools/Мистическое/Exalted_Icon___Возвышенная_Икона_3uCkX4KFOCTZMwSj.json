@@ -44,6 +44,15 @@
               "capabilityCostPool": "",
               "capabilityCostAmount": 0,
               "scriptThrottleUnit": ""
+            },
+            {
+              "id": "exaltedIconFlm1",
+              "kind": "script",
+              "label": "Икона Тзинча: кто несёт варп-пламя",
+              "code": "return await pickTzeentchFlameBearer(item.parent);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
             }
           ]
         }

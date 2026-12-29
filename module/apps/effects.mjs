@@ -99,6 +99,10 @@ function isItemActiveBase(item) {
     case "tool": return sys.activatable ? !!sys.active : true;
     case "armorMod": case "weaponMod": {
       if (!sys.installedOn || (sys.activatable && !sys.active)) return false;
+      // Снятый шлем гасит системы шлема (кроме вокс-линка) — то же правило, что
+      // combat/armor-mods.mjs::getInstalledArmorMods; нужно живым запросам (Авточувства).
+      if (item.type === "armorMod" && sys.modGroup === "helmet" && item.parent?.system?.helmetOff
+          && !/вокс|vox/i.test(item.name || "") && helmetlessRuleOn()) return false;
       // Носитель в рюкзаке механику не даёт: так считал старый расчёт
       // модификаций брони (getInstalledArmorMods в combat/armor-mods.mjs), и
       // эффекты, забравшие эту механику, обязаны считать так же.
@@ -253,6 +257,25 @@ export async function syncOrphanedModEffects(actor, hostId) {
   }
 }
 
+// Типы, у которых isItemActive решают только их собственные поля надетости/включения/установки.
+const STATE_SYNC_TYPES = new Set(["armor", "weapon", "armorMod", "weaponMod", "gear", "tool"]);
+
+/**
+ * Надетость/включение/установку сменили НЕ кнопкой листа актора (лист предмета,
+ * макрос, правка ГМа) — disabled эффектов предмета и модов его носителя следом.
+ * QA 28.12: выключатель Магнетических Подошв на листе мода менял поле, а −10 A
+ * оставался прежним. Вызывается из хука updateItem; сверка идемпотентна, кнопки
+ * листа, которые сверяют сами, лишних обновлений не получат.
+ */
+export async function syncEffectsOnStateChange(item, changed) {
+  const s = changed?.system;
+  if (!s || !STATE_SYNC_TYPES.has(item?.type) || !item.parent) return;
+  if (s.equipped === undefined && s.active === undefined && s.installedOn === undefined
+      && s.activatable === undefined) return;
+  await syncItemEffectsDisabled(item);
+  if (s.equipped !== undefined) await syncOrphanedModEffects(item.parent, item.id);
+}
+
 /**
  * Эффект записи Конструктора с условием «Когда» (Чемпион-Терминатор: +5 к WS
  * только в Терминаторской броне, sahara 5-5134) включён, лишь пока условие
@@ -336,3 +359,9 @@ export async function createBlankEffect(item) {
   return fx;
 }
 
+
+/** Правило мира «шлем снимается» включено (как combat/armor-mods.mjs::helmetIsOff). */
+function helmetlessRuleOn() {
+  try { return globalThis.game?.settings?.get("warhammer-dbc", "helmetless") !== false; }
+  catch { return true; }
+}

@@ -243,3 +243,15 @@ describe("Яды: прошедший спасбросок отменяет эф�
     expect(a.system.wounds.value).toBe(6);
   });
 });
+
+// Шквал (core стр. 282, фидбек 27.12): приём наполняет аблативный пул на 2×T.b.
+describe("аблатив препарата при приёме", () => {
+  it("наркотик с записью poolMax «Аблативные Раны» 2*t — пул +2×T.b", async () => {
+    const item = drug({ system: { quantity: 1, drugCategory: "narcotic", specialEffects: {}, activeEffect: {} } });
+    item.flags = { "warhammer-dbc": { mechanics: [{ id: "g", operator: "AND",
+      entries: [{ id: "e", kind: "poolMax", poolTarget: "ablativeWounds", value: "2*t" }] }] } };
+    const a = actor({ items: [item], t: 40 });
+    await applyDrug(a, item);
+    expect(a.system.wounds.ablative).toBe(8);
+  });
+});

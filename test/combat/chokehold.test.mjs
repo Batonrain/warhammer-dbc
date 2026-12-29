@@ -113,3 +113,31 @@ describe("opposed-contest: onFail зовётся при проигрыше ин�
     expect(seen).toEqual([["lose", "Actor.me", "Actor.foe"]]);
   });
 });
+
+// Аудит 25.12, долг: сбой эффекта встречного теста.
+describe("opposed-contest: сбой эффекта", () => {
+  beforeEach(() => _resetPendingContests());
+  const setup = techDef => {
+    const me = fighter("А", "Actor.me"), foe = fighter("Б", "Actor.foe");
+    globalThis.fromUuid = async uuid => (uuid === me.uuid ? me : uuid === foe.uuid ? foe : null);
+    const html = registerContest(me, techDef, { success: true, deg: 2, threshold: 40, rv: 10, side: {} }, [foe]);
+    return { id: html.match(/data-contest-id="([^"]+)"/)[1], foe };
+  };
+  it("сбой внутри эффекта: метка остаётся — повтор не применит часть дважды", async () => {
+    let calls = 0;
+    const { id, foe } = setup({ label: "Тест", onSuccess: async () => { calls++; throw new Error("x"); } });
+    await expect(runContestOutcome({ contestId: id, opponentUuid: foe.uuid, initiatorWins: true, margin: 1 })).rejects.toThrow("x");
+    expect(await runContestOutcome({ contestId: id, opponentUuid: foe.uuid, initiatorWins: true, margin: 1 })).toBe(false);
+    expect(calls).toBe(1);
+  });
+  it("сбой до эффекта: метка снята — повтор применяет", async () => {
+    let calls = 0;
+    const { id, foe } = setup({ label: "Тест", onSuccess: async () => { calls++; } });
+    const prev = globalThis.fromUuid;
+    globalThis.fromUuid = () => { throw new Error("нет связи"); };
+    await expect(runContestOutcome({ contestId: id, opponentUuid: foe.uuid, initiatorWins: true, margin: 1 })).rejects.toThrow();
+    globalThis.fromUuid = prev;
+    expect(await runContestOutcome({ contestId: id, opponentUuid: foe.uuid, initiatorWins: true, margin: 1 })).toBe(true);
+    expect(calls).toBe(1);
+  });
+});

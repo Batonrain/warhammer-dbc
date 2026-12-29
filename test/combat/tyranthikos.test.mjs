@@ -194,10 +194,12 @@ describe("окно атаки связывает обе руки", () => {
 
   it("окно передаёт кубы Тирантикоса второй руке по попаданию первой", () => {
     const src = fs.readFileSync(path.join(ROOT, "module/sheets/attack/dialog.mjs"), "utf8");
-    expect(src).toMatch(/const mainResult = await withEyeOfEnvy\(/);
+    // Вторая рука — своим окном (combat/off-hand-attack.mjs): попадание первой — по её карточке (номер пары).
     // Обе руки именно СТРЕЛЯЮТ: удар прикладом (рукопашный профиль) не в счёт.
-    expect(src).toMatch(/tyranthikosSecondAttackDice\(\s*actor, item, dualOff, targetActor, !!mainResult\?\.hit && !isMelee && !offMelee\)/);
-    expect(src).toMatch(/allGunsBlazingMod: agbMod,\s*tyranthikosDice,/);
+    expect(src).toMatch(/const offSameTarget = !!offHandPending && \(!offHandPending\.targetUuid \|\| offHandPending\.targetUuid === targetActor\?\.uuid\);/);
+    expect(src).toMatch(/const offShots = !!offMain && !offHandPending\.mainMelee && !isMelee && offSameTarget;/);
+    expect(src).toMatch(/tyranthikosSecondAttackDice\(actor, offMain, item, targetActor,\s*offShots && firstHandHitNow\(game\.messages, dualPairId\) === true\)/);
+    expect(src).toMatch(/allGunsBlazingMod: offSameTarget \? allGunsBlazingMod\(actor, offHandPending\.mainRof, offRof\) : null/);
   });
 });
 

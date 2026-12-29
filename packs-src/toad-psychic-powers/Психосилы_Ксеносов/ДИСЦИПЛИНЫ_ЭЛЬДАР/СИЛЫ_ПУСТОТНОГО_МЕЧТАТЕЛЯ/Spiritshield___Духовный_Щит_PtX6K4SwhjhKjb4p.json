@@ -1,0 +1,47 @@
+{
+  "name": "Spiritshield / Духовный Щит",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "kh4TnN9nMXC2OZBX",
+  "system": {
+    "description": "<p>Псайкер создает на себе барьер из сырой энергии варпа, запрещая ей изменяться и модифицироваться и не позволяя потусторонним психосилам вмешиваться в дела псайкера. Псайкер получает колдовской щит–купол 1–7×PR/–, но только против всех враждебных психосил и атак существ из варпа и атак со свойством Warp–Weapon. Даже если на него пытается воздействовать союзная психосила, он вынужден использовать свой щит при</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "voidDreamer",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Варп",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "half",
+    "range": "Сам",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание. Психотест: W–30. Треб.: PR 5+, Варп. Псайкер создает на себе барьер из сырой энергии варпа, запрещая ей изменяться и модифицироваться и не позволяя потусторонним психосилам вмешиваться в дела псайкера. Псайкер получает колдовской щит–купол 1–7×PR/–, но только против всех враждебных психосил и атак существ из варпа и атак со свойством Warp–Weapon. Даже если на него пытается воздействовать союзная психосила, он вынужден использовать свой щит при",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «СИЛЫ ПУСТОТНОГО МЕЧТАТЕЛЯ», стр. 44"
+  },
+  "_id": "PtX6K4SwhjhKjb4p",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!PtX6K4SwhjhKjb4p"
+}

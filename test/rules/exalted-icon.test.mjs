@@ -2,7 +2,7 @@
 import { describe, it, expect } from "vitest";
 import {
   exaltedIconGod, exaltedIconGiftGod, exaltedIconRules, slaaneshIconSoak, nurgleIconHealNeeded, nurgleIconHealCap,
-  khorneIconMeleeBonus, tzeentchFlameEligible, exaltedIconGiftOf, setExaltedIconGiftResolver
+  khorneIconMeleeBonus, tzeentchFlameEligible, tzeentchFlameBearers, exaltedIconGiftOf, setExaltedIconGiftResolver
 } from "../../module/rules/exalted-icon.mjs";
 
 const NS = "warhammer-dbc";
@@ -71,12 +71,26 @@ describe("Возвышенная Икона: дары", () => {
     expect(khorneIconMeleeBonus("khorne", { system: { inRage: true } }, false)).toBe(0);
     expect(khorneIconMeleeBonus("nurgle", { system: { inRage: true } }, true)).toBe(0);
   });
-  it("Тзинч: командир или чемпион, раз за бой", () => {
-    expect(tzeentchFlameEligible("tzeentch", { system: { rankAndFile: true } }, { subordinates: 3 })).toBe(true);
-    expect(tzeentchFlameEligible("tzeentch", { system: { rankAndFile: false } }, { subordinates: 0 })).toBe(true);
-    expect(tzeentchFlameEligible("tzeentch", { system: { rankAndFile: true } }, { subordinates: 0 })).toBe(false);
-    expect(tzeentchFlameEligible("tzeentch", { system: {} }, { firstAvailable: false })).toBe(false);
-    expect(tzeentchFlameEligible("khorne", { system: {} })).toBe(false);
+  // М2А (Сергей 26.12): одно пламя за бой на группу; несёт тот, кого выбрал командир (по умолчанию он сам).
+  it("Тзинч: пламя у выбранного командиром, по умолчанию у командира; израсходовано — ни у кого", () => {
+    const C = { uuid: "C" }, R = { uuid: "R" };
+    expect(tzeentchFlameEligible("tzeentch", C, { commanderUuid: "C" })).toBe(true);
+    expect(tzeentchFlameEligible("tzeentch", R, { commanderUuid: "C" })).toBe(false);
+    expect(tzeentchFlameEligible("tzeentch", R, { commanderUuid: "C", bearerUuid: "R" })).toBe(true);
+    expect(tzeentchFlameEligible("tzeentch", C, { commanderUuid: "C", bearerUuid: "R" })).toBe(false);
+    expect(tzeentchFlameEligible("tzeentch", R, { commanderUuid: "C", bearerUuid: "R", firstAvailable: false })).toBe(false);
+    expect(tzeentchFlameEligible("tzeentch", R, { commanderUuid: "" })).toBe(false);
+    expect(tzeentchFlameEligible("khorne", C, { commanderUuid: "C" })).toBe(false);
+  });
+  it("Тзинч: в окне выбора — командир и его чемпионы (Рядовые нет), отмечен выбранный", () => {
+    const cmd = { uuid: "C", name: "Колдун", img: "c.png", system: {} };
+    const subs = [{ uuid: "R1", name: "Ракс", system: { rankAndFile: false } }, { uuid: "P", name: "Культист", system: { rankAndFile: true } }];
+    expect(tzeentchFlameBearers(cmd, subs, "R1")).toEqual([
+      { uuid: "C", name: "Колдун", img: "c.png", role: "командир", checked: false },
+      { uuid: "R1", name: "Ракс", img: "", role: "чемпион", checked: true }
+    ]);
+    expect(tzeentchFlameBearers(cmd, subs, "")[0].checked).toBe(true);
+    expect(tzeentchFlameBearers(cmd, subs, "ушёл")[0].checked).toBe(true);
   });
   it("решатель дара: без него — пусто, ошибка решателя не роняет", () => {
     expect(exaltedIconGiftOf({})).toBe("");

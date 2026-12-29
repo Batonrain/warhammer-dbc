@@ -1,0 +1,47 @@
+{
+  "name": "Warp Field / Варп Поле",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "M0p4J2TMBPHQcZaz",
+  "system": {
+    "description": "<p>Зоантроп формирует вокруг себя психический щит, своеобразное варп поле, которое защищает его от всех атак, переводя их в никуда. Зоантроп получает колдовской–щит дефлектор 1–PR×5/PR×2. Выстрелы, взрывы и так далее, что попадающие в щит – пропадают в никуда, уходя в варп.</p><p><strong>Перегрузка:</strong> Щит взрывается с профилем 2d10 E, Pen PR, Blast (PR), Warp Weapon. Этот взрыв не наносит урона Тиранидам. После чего психосила развеивается и ее можно будет манифестировать только через 1d3+1 раундов.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 0,
+    "discipline": "Воля коллективного разума",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Зоантроп",
+    "prRequired": 1,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "half",
+    "range": "Сам",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание. Психотест: W–30. Треб.: PR 1+, Зоантроп. Зоантроп формирует вокруг себя психический щит, своеобразное варп поле, которое защищает его от всех атак, переводя их в никуда. Зоантроп получает колдовской–щит дефлектор 1–PR×5/PR×2. Выстрелы, взрывы и так далее, что попадающие в щит – пропадают в никуда, уходя в варп. Перегрузка: Щит взрывается с профилем 2d10 E, Pen PR, Blast (PR), Warp Weapon. Этот взрыв не наносит урона Тиранидам. После чего психосила развеивается и ее можно будет манифестировать только через 1d3+1 раундов.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ВОЛЯ КОЛЛЕКТИВНОГО РАЗУМА», стр. 48"
+  },
+  "_id": "dG3TvuDVZ7Aay6JH",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!dG3TvuDVZ7Aay6JH"
+}

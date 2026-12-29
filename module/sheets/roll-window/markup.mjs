@@ -40,6 +40,10 @@ export const ownItems = (mods, prefix = "") => mods.map((m, i) => menuItem({
 }));
 const OWN_TITLE = "Ваши Черты, Таланты и снаряжение";
 export const ownGroup = (mods, prefix = "") => menuGroup(OWN_TITLE, ownItems(mods, prefix));
+/** Та же группа первого теста; witch — пояснение Ведьмоискателя, если он к месту. */
+const ownMenuItems = (mods, witch) => [...ownItems(mods),
+  ...(witch ? [menuItem({ key: "witchfinder", attrs: 'id="witchfinder-psychic"', name: "Ведьмоискатель", note: witch })] : [])];
+export const ownMenu = (mods, witch) => menuGroup(OWN_TITLE, ownMenuItems(mods, witch));
 
 /** Ассистенты: кто рядом и может помочь. picked — уже помогает, why — почему нельзя. */
 export const helperItems = (list, prefix = "") => `<h4>Ассистенты</h4>${list.map(({ uuid, name, picked, why }) => menuItem({
@@ -127,7 +131,7 @@ export function buildTestContent(v) {
   const { actor, kinds, infamy } = v, wide = kinds.size > 0;
   const kindItems = KINDS.filter(([kind]) => !v.answering || kind !== "opposed").map(([kind, name, note]) =>
     menuItem({ key: `k:${kind}`, attrs: `id="kind-${kind}" data-close`, name, note, checked: kinds.has(kind) }));
-  const own = [...ownItems(v.own), ...(v.witch ? [menuItem({ key: "witchfinder", attrs: 'id="witchfinder-psychic"', name: "Ведьмоискатель", note: v.witch })] : [])];
+  const own = ownMenuItems(v.own, v.witch);
   const fixes = [manualItem("skill-modifier", v.presetModifier),
     ...(infamy ? [menuItem({ key: "x:infamy-boost", attrs: 'data-first="1"', name: "Очки Бесчестия", num: `+${INFAMY_BOOST_STEP}`,
       note: infamy.ban || (infamy.counts.length > 1 ? "за каждое, до броска" : "Очков не осталось"), disabled: !!infamy.ban || infamy.counts.length < 2 })] : [])];
@@ -161,7 +165,7 @@ export function buildTestContent(v) {
       </div>
     </div>
     <div class="wa-menu" id="test-menu" hidden>${own.length > 4 ? find : ""}
-      ${menuGroup(OWN_TITLE, own)}
+      <div id="test-own">${ownMenu(v.own, v.witch)}</div>
       ${menuGroup("Поправки", fixes)}
       <section id="test-helpers"></section>
       ${menuGroup("Особый тест", kindItems)}

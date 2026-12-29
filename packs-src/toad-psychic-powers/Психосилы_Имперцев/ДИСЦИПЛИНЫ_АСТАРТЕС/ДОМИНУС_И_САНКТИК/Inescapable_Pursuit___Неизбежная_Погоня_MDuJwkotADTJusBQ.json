@@ -1,0 +1,47 @@
+{
+  "name": "Inescapable Pursuit / Неизбежная Погоня",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "JsRAhcVWBFWdO93Q",
+  "system": {
+    "description": "<p>Псайкер наделяет себя и своих союзников удивительной способностью к текучести и ловкости, даруя тем возможность проходить даже сквозь непроходимые щели и препятствия. Эта психосила может быть манифестирована лишь на цели с модификацией Second Skin. Цели психосилы могут протискиваться в пространства вдвое уже обычного для их размеров и могут свободно двигаться через проходы размером в четверть их базы, а также они получают +PR SPD.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Доминус и санктик",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Warp Speed",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Генное Наследие, Изменение (PR×2), Секреты Братства (2–ое). Психотест: W–30. Треб.: PR 6+, Warp Speed. Псайкер наделяет себя и своих союзников удивительной способностью к текучести и ловкости, даруя тем возможность проходить даже сквозь непроходимые щели и препятствия. Эта психосила может быть манифестирована лишь на цели с модификацией Second Skin. Цели психосилы могут протискиваться в пространства вдвое уже обычного для их размеров и могут свободно двигаться через проходы размером в четверть их базы, а также они получают +PR SPD.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ДОМИНУС И САНКТИК», стр. 68"
+  },
+  "_id": "MDuJwkotADTJusBQ",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!MDuJwkotADTJusBQ"
+}

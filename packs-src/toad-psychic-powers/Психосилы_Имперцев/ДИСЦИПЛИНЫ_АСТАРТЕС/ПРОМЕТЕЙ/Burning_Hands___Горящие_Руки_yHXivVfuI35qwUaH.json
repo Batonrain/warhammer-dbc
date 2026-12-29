@@ -1,0 +1,47 @@
+{
+  "name": "Burning Hands / Горящие Руки",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "iTsXhwtPoCtRK0AO",
+  "system": {
+    "description": "<p>Псайкер покрывает свои кулаки ужасающим пламенем, что сжигают противников за считанные удары. Рукопашные атаки псайкера в силовой броне и безоружные атаки получают E(Fl) тип урона, а также свойства Blinding (1) и Flame (2d10+PR). Это свойство передается на все перчатки, когти и кулаки персонажа в других видах оружия.</p><p>Это является источником открытого пламени. Психосилы пиромантии с типом Открытое Пламя, манифестированные из сферы Горящих Рук, получает свойство Flame (2d10).</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Прометей",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Manifest Flame",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": 0,
+    "action": "half",
+    "range": "Сам",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание, Цикл (7). Психотест: W+0. Треб.: PR 4+, Manifest Flame. Псайкер покрывает свои кулаки ужасающим пламенем, что сжигают противников за считанные удары. Рукопашные атаки псайкера в силовой броне и безоружные атаки получают E(Fl) тип урона, а также свойства Blinding (1) и Flame (2d10+PR). Это свойство передается на все перчатки, когти и кулаки персонажа в других видах оружия. Это является источником открытого пламени. Психосилы пиромантии с типом Открытое Пламя, манифестированные из сферы Горящих Рук, получает свойство Flame (2d10).",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ПРОМЕТЕЙ», стр. 63"
+  },
+  "_id": "yHXivVfuI35qwUaH",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!yHXivVfuI35qwUaH"
+}

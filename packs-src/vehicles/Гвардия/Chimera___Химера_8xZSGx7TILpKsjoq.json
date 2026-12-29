@@ -537,7 +537,6 @@
           "vArc": "−8°..+25°",
           "standard": true,
           "reloads": 10,
-          "slotId": "47wOnuim1CoFOje3",
           "options": [
             "Multilaser / Мультилазер",
             "Twin Heavy Bolter / Спаренный Тяжёлый Болтер",
@@ -630,7 +629,6 @@
           "vArc": "−35°..+90°",
           "standard": false,
           "reloads": 10,
-          "slotId": "JsP6vy95yUNl6yRG",
           "options": [
             "Heavy Stubber / Тяжёлый Стаббер",
             "Combi-Bolter / Комби-Болтер",
@@ -726,7 +724,6 @@
           "vArc": "−10°..+25°",
           "standard": true,
           "reloads": 10,
-          "slotId": "PsVpkyflYlvtc17k",
           "options": [
             "Heavy Bolter / Тяжёлый Болтер",
             "Heavy Flamer / Тяжёлый Огнемёт"

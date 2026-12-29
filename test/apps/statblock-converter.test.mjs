@@ -284,13 +284,14 @@ describe("на настоящих компендиумах: лист → тек�
     expect(actor.system.wounds).toEqual({ value: 30, max: 20 });
   });
 
-  it("оружие-заготовка «1d10+X» берёт урон из строки; иное расхождение — сообщением", async () => {
+  it("урон и пробитие — из строки врага (ответ 1А), заготовка «1d10+X» тоже; расхождение — сообщением", async () => {
     const build = row => buildActorPlan(parseStatblocks("n А | 5\nc 30 30 40 30 30 30 30 30 30 –\n" + row)[0], lookup);
     const bite = await build("m Bite / Укус | – | Укус | 0 | 2d10+8 R | 3 | – | 0\n");
     expect(bite.items[0].system).toMatchObject({ damage: "2d10+4", penetration: 3 });
     const bolter = await build("g Bolter / Болтер | Основное | 100м | О/3/– | 1d10+1 X | 4 | 24 | Полн. | – | –\n");
-    expect(bolter.items[0].system.damage).toBe(byName("Bolter / Болтер").system.damage);
-    expect(bolter.report.info.join()).toMatch(/взято из компендиума.*в тексте 1d10\+1/);
+    expect(bolter.items[0].system).toMatchObject({ damage: "1d10+1", penetration: 4,
+      weaponClass: byName("Bolter / Болтер").system.weaponClass });
+    expect(bolter.report.info.join()).toMatch(/урон 1d10\+1 и пробитие 4 взяты из текста врага, в компендиуме/);
   });
 
   it("мелочи: урон с буквами, дробные вес и перезарядка, текст Таланта из описания", async () => {

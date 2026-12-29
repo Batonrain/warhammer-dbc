@@ -1,0 +1,47 @@
+{
+  "name": "Fury of Salamander / Гнев Саламандры",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "iTsXhwtPoCtRK0AO",
+  "system": {
+    "description": "<p>Псайкер вызывает пламя и ярость своего родного мира и ужасных ящеров этого мира и направляет их на своих врагов. Это пламя принимает форму ужасающего пламенного ящера, что обрушивает свой гнев на врагов псайкера. При манифестации этой силы в пределах дальности возникает Огненный Дракон:</p><p><strong>Характеристики:</strong> WS, S, T А равны 20+5×PR, а все <strong>остальные Х–ки – 0</strong></p><p><strong>Броня:</strong> PR; <strong>Раны:</strong> 5+2×PR</p><p>Навыки: Athletics+10 (S), Acrobatics+10 (A), Dodge+10 (A)</p><p>Трейты: Fanatic, From Beyond, Natural Armour (PR), Quadruped (0), Regeneration (½PR(окр.▲)), Stuff of Nightmares.</p><p>Помимо этого, Огненный Дракон может выдохнуть пламя из своего рта, считая это атакой из Тяжелого Огнемета Астартес с бесконечным боезапасом.</p><p>Огненный Дракон действует в Инициативу псайкера (пропуская Ход, когда его создали) и пользуется его чувствами, не имея своих собственных. Он управляется псайкером и не имеет своей воли. Когда Раны Дракона опускаются ниже 0 или психосила развеивается, его тело пропадает в вспышке пламени.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Прометей",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Fury of Nocturne, Draconic Aspect",
+    "prRequired": 7,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -40,
+    "action": "full",
+    "range": "PR×20м",
+    "sustainable": true,
+    "sustainAction": "half",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Призыв. Психотест: W–40. Треб.: PR 7+, Fury of Nocturne, Draconic Aspect. Псайкер вызывает пламя и ярость своего родного мира и ужасных ящеров этого мира и направляет их на своих врагов. Это пламя принимает форму ужасающего пламенного ящера, что обрушивает свой гнев на врагов псайкера. При манифестации этой силы в пределах дальности возникает Огненный Дракон: Характеристики: WS, S, T А равны 20+5×PR, а все остальные Х–ки – 0 Броня: PR; Раны: 5+2×PR Навыки: Athletics+10 (S), Acrobatics+10 (A), Dodge+10 (A) Трейты: Fanatic, From Beyond, Natural Armour (PR), Quadruped (0), Regeneration (½PR(окр.▲)), Stuff of Nightmares. Помимо этого, Огненный Дракон может выдохнуть пламя из своего рта, считая это атакой из Тяжелого Огнемета Астартес с бесконечным боезапасом. Огненный Дракон действует в Инициативу псайкера (пропуская Ход, когда его создали) и пользуется его чувствами, не имея своих собственных. Он управляется псайкером и не имеет своей воли. Когда Раны Дракона опускаются ниже 0 или психосила развеивается, его тело пропадает в вспышке пламени.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ПРОМЕТЕЙ», стр. 63"
+  },
+  "_id": "PPU4C8W7gveY0coa",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!PPU4C8W7gveY0coa"
+}

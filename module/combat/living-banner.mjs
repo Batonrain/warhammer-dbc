@@ -4,7 +4,8 @@
 //  «▶ Запустить» Черты зовёт useLivingBanner: −1 Очко Бесчестия, тест
 //  Command(F)+10 или Charm(F)+10 (берётся лучший из двух Навыков), при Успехе
 //  каждый соратник, видящий Герольда (токены той же стороны в его поле зрения),
-//  возвращает одно потраченное Очко. Видит или слышит — rules/perception.mjs
+//  возвращает одно потраченное Очко. Кому — окно с отметками (ответ Сергея 26.12, 9А):
+//  видящих/слышащих система отмечает сама, стол снимает или добавляет. Видит или слышит — rules/perception.mjs
 //  (зрение со стенами/светом/дымом; голос на 30 м, если стена не глушит звук).
 //  Чужим акторам Очко пишет ГМ (gm-relay.mjs, livingBannerBoon).
 // ════════════════════════════════════════════════════════════════════════════
@@ -20,7 +21,8 @@ import { hasLivingBanner, livingBannerSkill, livingBannerRecipients, LIVING_BANN
 import { writeToTarget } from "./gm-relay.mjs";
 import { ancientAfterBanner } from "./gerold-talents.mjs";
 
-function alliesWhoSee(actor) {
+/** Соратники Герольда на сцене со строкой окна: [{ actor, checked, reason }], по актору один раз. */
+function bannerAllies(actor) {
   const token = actor?.getActiveTokens?.(false, true)?.[0] ?? null;
   if (!token || !canvas?.ready) return [];
   const side = token.document?.disposition ?? token.disposition;
@@ -29,9 +31,33 @@ function alliesWhoSee(actor) {
   // Видимость и слышимость считаются по TokenDocument (sight, width/height в клетках) и scene.grid:
   // плейсмент Token этих полей в нужном виде не несёт, и замер молча отвечал «не видит».
   // Стены, свет, дым и стены звука — живая сцена (combat/perception-scene.mjs::liveCtx).
-  const seen = alliesSeeingDocs(token.document ?? token, candidates.map(t => t.document ?? t),
+  const rows = bannerAllyChoices(token.document ?? token, candidates.map(t => t.document ?? t),
     canvas.scene?.grid ?? canvas.grid, liveCtx());
-  return [...new Map(seen.filter(d => d.actor).map(d => [d.actor.uuid, d.actor])).values()];
+  const byActor = new Map();
+  for (const r of rows) {
+    if (!r.doc.actor) continue;
+    const had = byActor.get(r.doc.actor.uuid);
+    if (!had || (r.checked && !had.checked)) byActor.set(r.doc.actor.uuid, { actor: r.doc.actor, checked: r.checked, reason: r.reason });
+  }
+  return [...byActor.values()];
+}
+
+/** Окно соратников: отмеченные по расчёту, игрок или МИ меняет отметки. */
+async function pickBannerAllies(rows) {
+  if (!rows.length) return [];
+  const content = await foundry.applications.handlebars.renderTemplate("systems/warhammer-dbc/templates/apps/living-banner-pick.hbs", {
+    allies: rows.map(r => ({ uuid: r.actor.uuid, name: r.actor.name, img: r.actor.img, checked: r.checked, reason: r.reason, heard: r.checked }))
+  });
+  const picked = await foundry.applications.api.DialogV2.wait({
+    window: { title: "Живой Стяг — кому вернуть Очко" },
+    classes: ["warhammer-dbc", "wh-holo"],
+    content, rejectClose: false,
+    buttons: [{ action: "ok", label: "Вернуть Очки", default: true,
+      callback: (_ev, btn) => [...btn.form.querySelectorAll("input[name=ally]:checked")].map(i => i.value) }]
+  }).catch(() => null);
+  // Закрыли крестиком — остаются отметки системы: Очко Герольда уже потрачено, тест брошен.
+  const keep = Array.isArray(picked) ? r => picked.includes(r.actor.uuid) : r => r.checked;
+  return rows.filter(keep).map(r => r.actor);
 }
 
 /**
@@ -40,8 +66,16 @@ function alliesWhoSee(actor) {
  * без него — дальность и сектор обзора плюс голос на 30 м (чистая функция для тестов).
  */
 export function alliesSeeingDocs(heraldDoc, candidateDocs, grid, ctx = {}) {
-  return (candidateDocs ?? []).filter(d => d && d.id !== heraldDoc?.id
-    && (perceives(d, heraldDoc, grid, ctx).seen || hears(d, heraldDoc, grid, ctx)));
+  return bannerAllyChoices(heraldDoc, candidateDocs, grid, ctx).filter(c => c.checked).map(c => c.doc);
+}
+
+/** Строки окна соратников (ответ Сергея 26.12, 9А): [{ doc, checked, reason }] — отметку ставит расчёт зрения/слуха. */
+export function bannerAllyChoices(heraldDoc, candidateDocs, grid, ctx = {}) {
+  return (candidateDocs ?? []).filter(d => d && d.id !== heraldDoc?.id).map(d => {
+    const seen = perceives(d, heraldDoc, grid, ctx).seen;
+    const heard = !seen && hears(d, heraldDoc, grid, ctx);
+    return { doc: d, checked: seen || heard, reason: seen ? "видит" : heard ? "слышит" : "не видит, не слышит" };
+  });
 }
 
 export async function useLivingBanner(actor) {
@@ -60,7 +94,7 @@ export async function useLivingBanner(actor) {
 
   let outcome;
   if (success) {
-    const allies = livingBannerRecipients(alliesWhoSee(actor), { value: actorInfamyValue, max: actorInfamyMax });
+    const allies = livingBannerRecipients(await pickBannerAllies(bannerAllies(actor)), { value: actorInfamyValue, max: actorInfamyMax });
     const done = [];
     for (const ally of allies) {
       if (await writeToTarget(ally, { kind: "livingBannerBoon" }, actor)) done.push(ally.name);

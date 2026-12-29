@@ -518,3 +518,15 @@ describe("checkTargetWrite: flameEaterAbsorb", () => {
     expect(ok(base, eater({ combatId: "c1", round: 2, spent: true }))).toBe(false);
   });
 });
+
+// Выжигание Души по чужой цели (фидбек 27.12): только псайкер, только число Ран.
+describe("checkTargetWrite: soulBurnDamage", () => {
+  const psy = { ...ME, system: { isPsyker: true } };
+  const ok = (op, initiator = psy) => checkTargetWrite(op, { initiatorOwned: true, initiator, target: { uuid: "Actor.t" } }).ok;
+  it("псайкер и урон 1…200 проходят; чужие поля, 0 и не-псайкер — нет", () => {
+    expect(ok({ kind: "soulBurnDamage", amount: 12 })).toBe(true);
+    expect(ok({ kind: "soulBurnDamage", amount: 0 })).toBe(false);
+    expect(ok({ kind: "soulBurnDamage", amount: 12, extra: 1 })).toBe(false);
+    expect(ok({ kind: "soulBurnDamage", amount: 12 }, ME)).toBe(false);
+  });
+});

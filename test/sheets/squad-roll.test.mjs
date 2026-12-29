@@ -39,7 +39,7 @@ function sheetLike(actor, extra = {}) {
 
 function pers(name, over = {}) {
   return {
-    name, img: `${name}.png`, type: "character",
+    name, img: `${name}.png`, type: "character", isOwner: true,
     system: {
       characteristics: { fel: { total: 45, bonus: 4 }, wp: { total: 40 }, int: { total: 38 }, per: { bonus: 3 } },
       skills: { command: { total: 50 }, logic: { total: 40 } },

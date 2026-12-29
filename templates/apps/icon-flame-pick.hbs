@@ -1,0 +1,10 @@
+{{!-- Возвышенная Икона Тзинча: кто несёт варп-пламя в этом бою (Сергей 26.12, М2А). Логика — у Кода.
+      Контекст: bearers [{uuid, name, img, role, checked}], flame (строка «1d5 + N»), spent (пламя уже сработало).
+      Ответ: input[name=bearer] (uuid). --}}
+<div class="wh-flame-pick">
+  {{#each bearers as |b|}}
+  <label class="wh-flame-opt"><input type="radio" name="bearer" value="{{b.uuid}}" {{#if b.checked}}checked{{/if}} {{#if @root.spent}}disabled{{/if}}/>
+    {{#if b.img}}<img src="{{b.img}}" alt=""/>{{/if}}<span>{{b.name}}{{#if b.role}} <small>({{b.role}})</small>{{/if}}</span></label>
+  {{/each}}
+  <p class="wh-flame-hint">Одно пламя за бой: {{flame}}, нельзя Избежать. {{#if spent}}Пламя уже сработало — сменить нельзя.{{else}}Выбор можно сменить, пока пламя не сработало.{{/if}}</p>
+</div>

@@ -1,0 +1,47 @@
+{
+  "name": "Drakeskin / Драконья Кожа",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "iTsXhwtPoCtRK0AO",
+  "system": {
+    "description": "<p>Псайкер вызывает полупрозрачные чешуйки вокруг своих союзников, что соединяются в чешую драконов ноктюрна, защищая их от атак и особенно от пламени. Цели этой психосилы получают +⅓ PR (окр.▲) к AP. При любой атаке, наносящей E(Fl) урон, AP целей психосилы увеличивается <strong>втрое</strong>.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Прометей",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Burning Hands",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "half",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Генное Наследие, Изменение (PR). Психотест: W–20. Треб.: PR 5+, Burning Hands. Псайкер вызывает полупрозрачные чешуйки вокруг своих союзников, что соединяются в чешую драконов ноктюрна, защищая их от атак и особенно от пламени. Цели этой психосилы получают +⅓ PR (окр.▲) к AP. При любой атаке, наносящей E(Fl) урон, AP целей психосилы увеличивается втрое.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ПРОМЕТЕЙ», стр. 63"
+  },
+  "_id": "zzxwMtCAjQaAMuAX",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!zzxwMtCAjQaAMuAX"
+}

@@ -5,7 +5,7 @@
   "folder": "vAuHo2O7CxjhPObv",
   "system": {
     "description": "Контуры охлаждения: игнор негативных эффектов Горения 1d5 Ходов, если пламя наносит не больше 1d10 урона.",
-    "notes": "Механизировано (wdbc-3pv5): игнор всех негативных эффектов Горения 1d5 Ходов при уроне поджигания ≤1d10 — flags.mechanics, kind:\"burningGrace\" (без полей — сама запись флаг, общая с щитом «Frozen Heart / Морозное Сердце»), живой запрос И автоматика разом (без кнопки — у способности нет цены/риска отказа), читается combat/condition-ticks.mjs::ensureBurningGrace из Паники Горения (начало Хода) и тика Горения (конец Хода). system.conditions.burningSourceDamage — урон поджигания — выставляется в момент наложения Горения (module/hooks.mjs::_applyWeaponPropEffect у свойства Flame, module/combat/crit-effect-parser.mjs::applyCritEffectPill у пилюли «Загорается» крит-таблицы, где явного числа книга не даёт — используется непоглощённый урон самого попадания).",
+    "notes": "Механизировано: тест на Жару окружения не нужен (env.heatImmune); игнор Горения 1d5 Ходов при уроне поджигания ≤1d10 — kind:\"burningGrace\" (combat/condition-ticks.mjs::ensureBurningGrace).",
     "category": "armor",
     "modGroup": "general",
     "requirement": "Полный комплект со свойством Sealed. Установка: Tech-Use+0 или Trade (Armourer)+20 (если не с бронёй).",
@@ -54,6 +54,20 @@
                 "negate": false,
                 "conditions": []
               }
+            }
+          ]
+        },
+        {
+          "id": "as2812",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "as2812e0",
+              "group": null,
+              "kind": "capability",
+              "capabilityKey": "env.heatImmune",
+              "label": "Охладитель: защита от экстремальной жары",
+              "when": {}
             }
           ]
         }

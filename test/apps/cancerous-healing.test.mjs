@@ -73,6 +73,7 @@ describe("useCancerousHealing", () => {
     resetCaptured();
     caster = { name: "Целитель" };
     target = fakeActor({ value: 4, max: 10, conditions: { bleeding: true, bleedingLevel: 2, crippling: true } });
+    target.system.crippledWounds = [{ location: "body", locationLabel: "Торс", rating: 2, damageType: "rending" }];
     mutation = fakeMutation();
     globalThis.game.user.targets = [{ actor: target }];
   });
@@ -98,7 +99,8 @@ describe("useCancerousHealing", () => {
     expect(target.getFlag("warhammer-dbc", "cancerousHealingAblative")).toBe(6);
     expect(target.system.conditions.bleeding).toBe(false);
     expect(target.system.conditions.bleedingLevel).toBe(0);
-    expect(target.system.conditions.crippling).toBe(false);
+    // «Калечение» — зеркало ран с шипами: снимаются сами раны (condition-mirrors.mjs).
+    expect(target.system.crippledWounds).toEqual([]);
 
     const fx = target.effects.find(e => e.getFlag("warhammer-dbc", "cancerousHealingPenalty"));
     expect(fx).toBeTruthy();

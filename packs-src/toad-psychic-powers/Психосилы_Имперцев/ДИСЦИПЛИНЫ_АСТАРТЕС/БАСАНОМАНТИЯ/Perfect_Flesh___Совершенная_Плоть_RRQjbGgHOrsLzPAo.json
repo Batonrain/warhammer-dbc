@@ -1,0 +1,47 @@
+{
+  "name": "Perfect Flesh / Совершенная Плоть",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "gJGwfASZAIpqxbnf",
+  "system": {
+    "description": "<p>Псайкер приказывает ущербной физиологии своего врага подчиниться тому и попытаться уподобиться истинной, чистой физиологии, лишая врага даров плоти. Эта психосила имеет разные эффекты на разных существ:</p><p><strong>Существа с Имплантами</strong> лишаются возможности пользоваться их бонусами, кроме тех, у кого есть свойство Machine.</p><p><strong>Существа с Cor 21 и выше</strong> получают Cor.b непоглощаемого X урона в торс.</p><p><strong>Существа с Мутациями</strong> лишаются всех бонусов и преимуществ своих физических мутаций на Провалы раундов.</p><p><strong>Существа с Daemonic в Вселении или Хосте</strong> лишаются всех бонусов трейта на Провалы раундов.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "Басаномантия",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Bone Breaker",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Изменение. Психотест: W–30 vs W+0. Треб.: PR 6+, Bone Breaker. Псайкер приказывает ущербной физиологии своего врага подчиниться тому и попытаться уподобиться истинной, чистой физиологии, лишая врага даров плоти. Эта психосила имеет разные эффекты на разных существ: Существа с Имплантами лишаются возможности пользоваться их бонусами, кроме тех, у кого есть свойство Machine. Существа с Cor 21 и выше получают Cor.b непоглощаемого X урона в торс. Существа с Мутациями лишаются всех бонусов и преимуществ своих физических мутаций на Провалы раундов. Существа с Daemonic в Вселении или Хосте лишаются всех бонусов трейта на Провалы раундов.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «БАСАНОМАНТИЯ», стр. 81"
+  },
+  "_id": "RRQjbGgHOrsLzPAo",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!RRQjbGgHOrsLzPAo"
+}

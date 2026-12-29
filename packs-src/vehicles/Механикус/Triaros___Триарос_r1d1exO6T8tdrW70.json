@@ -198,7 +198,8 @@
     "damageStates": [],
     "notes": "<p><b>Адептус Механикус (Тагмата).</b> Бронетранспортёр техножреца (до 20 боевых сервиторов/автоматов). <b>Тяжёлый Вспышковый Щит</b> 1–45/10 (не сработав против взрыва/спрея — +10 AP). <b>Шоковый Таран</b> (+1d10 Dmg, Concussive 4, +10 лоб.AP).</p>",
     "gmNotes": "",
-    "availability": 3
+    "availability": 3,
+    "bookSource": "DoomBC — Машины, стр. 78"
   },
   "items": [
     {
@@ -272,7 +273,6 @@
           "vArc": "−15°..+60°",
           "standard": true,
           "reloads": 10,
-          "slotId": "wWMnsKnQNMVmQ1VS",
           "options": [
             "Twin Mauler Bolt Cannon / Спаренная Болт-Пушка Дробитель"
           ]
@@ -369,7 +369,6 @@
           "vArc": "−15°..+90°",
           "standard": true,
           "reloads": 10,
-          "slotId": "2S10SjdU7bUIfs1s",
           "options": [
             "Volkite Charger / Волькитовый Разрядник"
           ]
@@ -466,7 +465,6 @@
           "vArc": "−15°..+90°",
           "standard": true,
           "reloads": 10,
-          "slotId": "VHX4VvDd2XNmhPmG",
           "options": [
             "Volkite Charger / Волькитовый Разрядник"
           ]

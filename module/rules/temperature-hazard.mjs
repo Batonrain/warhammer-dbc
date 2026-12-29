@@ -25,6 +25,8 @@ export const BURNING_BODY_CAPABILITY = "mutation.burningBody";
 export const COLD_IMMUNE_CAPABILITY = "env.coldImmune";
 /** Иммунитет к экстремальному холоду и жаре (Клеточный Контроль, стр. 332). */
 export const TEMPERATURE_IMMUNE_CAPABILITY = "env.temperatureImmune";
+/** Иммунитет только к экстремальной жаре (Охладитель, стр. 231). */
+export const HEAT_IMMUNE_CAPABILITY = "env.heatImmune";
 
 /** Частота теста (constants/environment.mjs::tempEffect().freq) → секунды кулдауна. */
 const FREQ_SECONDS = {

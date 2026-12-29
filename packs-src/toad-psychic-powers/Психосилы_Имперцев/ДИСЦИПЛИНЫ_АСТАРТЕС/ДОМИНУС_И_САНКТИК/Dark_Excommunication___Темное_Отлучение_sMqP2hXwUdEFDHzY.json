@@ -1,0 +1,47 @@
+{
+  "name": "Dark Excommunication / Темное Отлучение",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "JsRAhcVWBFWdO93Q",
+  "system": {
+    "description": "<p>Псайкер взмахивает <strong>психосиловым оружием</strong> и посылает волну священной силы Бога–Императора, отрезая противников от связи с Богами Хаоса и лишая их демонических даров. Цели психосилы на Провалы раундов не могут получать бонусы от Темной Демонологии, Колдовства, Божественных Дисциплин Хаоса, Высшего Колдовства, а также Сверхъестественных Мутаций и Даров Богов. Демоны, ставшие целью этой психосилы, вместо вышеописанных эффектов должны пройти тест на Warp–Instability со штрафом –10×Провалы.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Доминус и санктик",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Banishment",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Изменение (PR×2). Психотест: W–30 vs W+10. Треб.: PR 6+, Banishment. Псайкер взмахивает психосиловым оружием и посылает волну священной силы Бога–Императора, отрезая противников от связи с Богами Хаоса и лишая их демонических даров. Цели психосилы на Провалы раундов не могут получать бонусы от Темной Демонологии, Колдовства, Божественных Дисциплин Хаоса, Высшего Колдовства, а также Сверхъестественных Мутаций и Даров Богов. Демоны, ставшие целью этой психосилы, вместо вышеописанных эффектов должны пройти тест на Warp–Instability со штрафом –10×Провалы.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ДОМИНУС И САНКТИК», стр. 68"
+  },
+  "_id": "sMqP2hXwUdEFDHzY",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!sMqP2hXwUdEFDHzY"
+}

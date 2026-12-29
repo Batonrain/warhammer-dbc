@@ -24,7 +24,6 @@ import { charAdvanceCat, advanceCatSource }     from "../rules/advance-category.
 
 import { fateTerm }                              from "../helpers/utils.mjs";
 import { hasRuneMagic }                          from "../rules/sigillite-runes.mjs";
-import { hasTrophyPoints, hasTrophiesOfJudgement, hasMarkedPrey } from "../rules/trophy-points.mjs";
 import { resourcePoolsView } from "../rules/resource-pools.mjs";
 import { ignoresWeight }                         from "../rules/encumbrance.mjs";
 import { raceEntries, raceDef, subracesOf,
@@ -57,6 +56,14 @@ import { homeworldSheetContext }                 from "../apps/homeworlds.mjs";
 import { itemHasName, hasEliteArchetype, isPossessed } from "../rules/predicates.mjs";
 import { hasAbility } from "../rules/ability-by-key.mjs";
 import { raceMatches } from "../rules/race.mjs";
+
+/** Счётчик стойки (М1Б): до 10 — ромбы, больше — полоса в процентах; без максимума — ничего. */
+export function counterView(value, max) {
+  const v = Math.max(0, Number(value) || 0), m = Math.max(0, Number(max) || 0);
+  if (!m) return {};
+  if (m <= 10) return { pips: Array.from({ length: m }, (_, i) => ({ on: i < v })) };
+  return { bar: true, pct: Math.min(100, Math.round(v / m * 100)) };
+}
 
 /**
  * Текст всплывашки «Итого» (title, поддерживает перенос строки \n) — из чего
@@ -486,15 +493,9 @@ export function characterContext(actor) {
   // не расовый (Элитный Архетип доступен любой расе), а возможность из
   // реестра — тот же приём, что hasRuleFlag вместо system.race === "…".
   context.hasSigilliteRunes = hasRuneMagic(actor);
-  // Очки Трофеев (Мастер Казней, Sahara task-bbe1) — ячейка шапки только носителю.
-  context.hasTrophyPoints = hasTrophyPoints(actor);
-  // Пулы ресурсов элитных архетипов (Жажда, Вдохновение, Месть — rules/resource-pools.mjs):
-  // ячейка шапки на каждый пул, который дают Черты/Таланты актора.
-  context.resourcePools = resourcePoolsView(actor);
-  // Кнопки ячейки: ⚖ Трофеи Приговора (возврат Очка, решает ГМ) и 🎯 Отмеченная Добыча (combat/marked-prey.mjs).
-  context.hasTrophiesOfJudgement = hasTrophiesOfJudgement(actor);
-  context.hasMarkedPrey = hasMarkedPrey(actor);
-  context.markedPreyName = context.hasMarkedPrey ? (actor.getFlag?.("warhammer-dbc", "markedPrey")?.name ?? "") : "";
+  // Пулы ресурсов (Жажда, Вдохновение, Месть, а с М1Б и Трофеи с Рунами — rules/resource-pools.mjs):
+  // ячейка шапки на каждый пул актора; кнопки пула (⚖, 🎯 у Трофеев) — view.actions.
+  context.resourcePools = resourcePoolsView(actor).map(p => ({ ...p, view: p.unbounded ? {} : counterView(p.value, p.max) }));
   // Фактор Прибыли (Вольный Торговец): бонус = ФП ÷ 10 (как у характеристик)
   context.profitFactorBonus = Math.floor((Number(system.aspirations?.profitFactor) || 0) / 10);
   // Иннари: выбор «Прошлого» (бывшей расы) и её бонусы + Черты Иннари.

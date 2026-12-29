@@ -118,7 +118,6 @@
           "vArc": "—",
           "standard": true,
           "reloads": 10,
-          "slotId": "1M6KaxDVKgu2Cd0O",
           "options": [
             "Dreadnought Fist / Кулак Дредноута",
             "Dreadnought Claw / Клешня Дредноута",
@@ -218,7 +217,6 @@
           "vArc": "—",
           "standard": false,
           "reloads": 10,
-          "slotId": "Nl8aIrHAZUKtWJJc",
           "options": [
             "Combi-Bolter / Комби-Болтер",
             "Heavy Flamer / Тяжёлый Огнемёт",
@@ -324,7 +322,6 @@
           "vArc": "—",
           "standard": true,
           "reloads": 10,
-          "slotId": "ZnQcLwj4Diq5FJqO",
           "options": [
             "Assault Cannon / Штурмовая Пушка",
             "Multimelta / Мультимельта",
@@ -422,7 +419,6 @@
           "vArc": "—",
           "standard": false,
           "reloads": 10,
-          "slotId": "GGXUyUbfIwygXNxG",
           "options": [
             "Kick / Пинок Дредноута"
           ]
@@ -1105,7 +1101,6 @@
           "vArc": "—",
           "standard": false,
           "reloads": 10,
-          "slotId": "zDwdReTtCBuDFbyw",
           "options": [
             "Havoc Launcher / Гранатомёт Хавок",
             "Cognis Signum / Когнис Сигнум",

@@ -1,0 +1,47 @@
+{
+  "name": "Leech Essence / Эссенция Пиявки",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "M0p4J2TMBPHQcZaz",
+  "system": {
+    "description": "<p>Тиран Улья питается на жизненной силе своих противников, восстанавливая свои ранения от каждой смерти недруга. Эта психосила не работает на бездушных существ. Когда любое не–тиранидское существо погибает в ауре от рук Тирана Улья – он восстанавливает W.b существа ран. Если же существо погибло не от рук Тирана Улья, но от рук другого тиранида – ½ (окр.▲) W.b существа ран.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 0,
+    "discipline": "Воля коллективного разума",
+    "subtype": "",
+    "powerType": "aura",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Тиран Улья, Нейротиран",
+    "prRequired": 1,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "half",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Аура. Психотест: W–30. Треб.: PR 1+, Тиран Улья, Нейротиран. Тиран Улья питается на жизненной силе своих противников, восстанавливая свои ранения от каждой смерти недруга. Эта психосила не работает на бездушных существ. Когда любое не–тиранидское существо погибает в ауре от рук Тирана Улья – он восстанавливает W.b существа ран. Если же существо погибло не от рук Тирана Улья, но от рук другого тиранида – ½ (окр.▲) W.b существа ран.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ВОЛЯ КОЛЛЕКТИВНОГО РАЗУМА», стр. 47"
+  },
+  "_id": "tuYb5XTLhhiyMI4K",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!tuYb5XTLhhiyMI4K"
+}

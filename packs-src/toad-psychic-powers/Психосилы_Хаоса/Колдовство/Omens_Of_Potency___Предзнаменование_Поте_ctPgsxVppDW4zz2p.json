@@ -1,0 +1,47 @@
+{
+  "name": "Omens Of Potency / Предзнаменование Потенциала",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "PkSjayA3suRSJ7ya",
+  "system": {
+    "description": "<p>Псайкер пользуется благословением варпа и порчи в своей душе, чтобы усилить свой психический потенциал в моменты нужды. Следующая психосила получает +Cor.b эPR, но <strong>гарантированно</strong> вызывает феномен и получает +5×Cor.b к феномену дополнительно. Эта психосила автоматически засекается пси–чутьем из–за того, что варп сосредотачивается вокруг персонажа и с радостью подчиняется ему.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 300,
+    "discipline": "sorcery",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Cor 20",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -10,
+    "action": "full",
+    "range": "Сам",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание. Психотест: W–10. Треб.: PR 4+, Cor 20. Псайкер пользуется благословением варпа и порчи в своей душе, чтобы усилить свой психический потенциал в моменты нужды. Следующая психосила получает +Cor.b эPR, но гарантированно вызывает феномен и получает +5×Cor.b к феномену дополнительно. Эта психосила автоматически засекается пси–чутьем из–за того, что варп сосредотачивается вокруг персонажа и с радостью подчиняется ему.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Колдовство», стр. 86"
+  },
+  "_id": "ctPgsxVppDW4zz2p",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!ctPgsxVppDW4zz2p"
+}

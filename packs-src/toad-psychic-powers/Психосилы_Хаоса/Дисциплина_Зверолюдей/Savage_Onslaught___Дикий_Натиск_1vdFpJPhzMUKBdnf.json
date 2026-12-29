@@ -1,0 +1,47 @@
+{
+  "name": "Savage Onslaught / Дикий Натиск",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "oW4fVgm0C4VJHzHO",
+  "system": {
+    "description": "<p>Шаман отдается первобытной злобе, позволяя духу зверя захлестнуть разум и направляя этот гнев также и в союзников. Псайкер обязан быть целью этой психосилы. Цели этой психосилы входят в Ярость и получают +PR×3 к S и T, а также трейты Brutal Charge (+PR) и Unnatural S (+2). Когда ярость заканчивается, эта психосила развеивается и наоборот. Все цели этой психосилы при развеивании получают +2 Усталости и теряют все Реакции на 2 раунда.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 450,
+    "discipline": "Дисциплина Зверолюдей",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": 0,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение (PR+1). Психотест: W+0. Треб.: PR 4+. Шаман отдается первобытной злобе, позволяя духу зверя захлестнуть разум и направляя этот гнев также и в союзников. Псайкер обязан быть целью этой психосилы. Цели этой психосилы входят в Ярость и получают +PR×3 к S и T, а также трейты Brutal Charge (+PR) и Unnatural S (+2). Когда ярость заканчивается, эта психосила развеивается и наоборот. Все цели этой психосилы при развеивании получают +2 Усталости и теряют все Реакции на 2 раунда.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Зверолюдей», стр. 91"
+  },
+  "_id": "1vdFpJPhzMUKBdnf",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!1vdFpJPhzMUKBdnf"
+}

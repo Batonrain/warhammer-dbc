@@ -77,7 +77,8 @@ describe("Pheromone Glands / Феромонные Железы", () => {
   });
 
   it("несоциальный тест — ничего", () => {
-    expect(valuesFor({ kind: "skill", skill: "awareness", char: "per" })).toEqual([]);
+    // Обычный тест Внимательности: без Феромонов, только галочки света (10А, 26.12).
+    expect(valuesFor({ kind: "skill", skill: "awareness", char: "per", sense: "smell" })).toEqual([]);
   });
 
   it("галочки не автоматические: их ставит игрок", () => {

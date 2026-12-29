@@ -112,6 +112,50 @@ export function processOffButtons(actor, powers, shortfall = 0, costOf = process
   }).join("")}</div></div>`;
 }
 
+/** Славословие — основным типом или в «Доп. типах» (wdbc-lp7r). Тот же признак читает isItemActive (apps/effects.mjs). */
+export function isSlavoslovieItem(item) {
+  const sys = item?.system ?? {};
+  return sys.miracleType === "slavoslovie" || (sys.extraTypes || []).some(e => e.type === "slavoslovie");
+}
+
+/** X Славословия для компиляции (X×5 минут): свой X типа + Фрейм Технопровидца (rules/frames.mjs). */
+export function slavoCompileX(actor, item) {
+  const sys = item.system ?? {};
+  const extra = (sys.extraTypes || []).find(e => e.type === "slavoslovie");
+  return (sys.miracleType === "slavoslovie" ? (sys.rating || 1) : (extra?.x || 1)) + frameLitanyRatingMod(actor, item);
+}
+
+/**
+ * Кнопка «⚙ Компилировать» на вкладке ТЕХ и в карточке компиляции (макет UI 27.12, п. 3 фидбека; core стр. 367).
+ * Есть Вотивная Месса / Рекомпиляция и хватает ⚙ — то же окно выбора, что при активации; иначе (или «Обычная
+ * компиляция») — Славословие сразу помечается, X×5 минут ведёт стол (как и галочка на листе чуда — в бою тоже).
+ * Метку снимает успешная активация (activateTechMiracle).
+ * @returns {Promise<boolean>} true — скомпилировано
+ */
+export async function compileSlavoslovie(actor, item) {
+  if (!actor || !item || !isSlavoslovieItem(item) || item.system?.compiled) return false;
+  if (itemHasName(item, "Xanite Gate")) {
+    ui.notifications.warn(`«${item.name}»: компилируется в ритуале призыва, где вы Ритуалист или ассистент, — после Успеха выберите «Запереть».`);
+    return false;
+  }
+  const key = item.uuid ?? item.id;
+  if (compiling.has(key)) return false; // двойной клик — одно окно и одна строка в чате
+  compiling.add(key);
+  try {
+    const x = slavoCompileX(actor, item);
+    const fast = await offerFastCompile(actor, item, x);
+    if (fast) return true;
+    if (fast === null) return false; // окно выбора закрыто крестиком — передумал
+    await item.update({ "system.compiled": true });
+    await techNote(actor, `Скомпилировано: ${item.name}`,
+      `Компиляция Славословия: <b>${x}×5 = ${x * 5}</b> минут. Держится как Процесс с Ценой ½X = <b>${Math.ceil(x / 2)}</b> Когниции; снимается после успешной активации.`);
+    return true;
+  } finally {
+    compiling.delete(key);
+  }
+}
+const compiling = new Set();
+
 /**
  * Быстрая компиляция Славословия за ⚙ (Sahara 3-2501).
  *
@@ -122,7 +166,7 @@ export function processOffButtons(actor, powers, shortfall = 0, costOf = process
  *
  * Показывается только если Талант есть и ⚙ хватает. Время действия (полное/
  * полудействие) система не списывает — Ментальное действие ведёт стол.
- * @returns {Promise<boolean>} true — Славословие скомпилировано здесь
+ * @returns {Promise<boolean|null>} true — Славословие скомпилировано здесь; null — окно закрыто крестиком
  */
 async function offerFastCompile(actor, item, x) {
   const have = Number(actor.system.cognition?.value) || 0;
@@ -142,6 +186,7 @@ async function offerFastCompile(actor, item, x) {
     buttons: buttons.map(b => ({ ...b, callback: () => b.action })),
     rejectClose: false
   });
+  if (choice == null) return null;
 
   if (choice === "votive") {
     await actor.update({ "system.cognition.value": Math.max(0, have - votiveCost) });
@@ -436,16 +481,14 @@ export async function activateTechMiracle(actor, item, { logisTargetUuid = "" } 
   // — wdbc-lp7r) — тогда X свой, из самого extraType, а sys.rating занят под
   // основной тип. isItemActive (module/apps/effects.mjs) уже читает оба
   // случая тем же способом — держим гейт активации в согласии с ним.
-  const slavoExtra = (sys.extraTypes || []).find(e => e.type === "slavoslovie");
-  const isSlavo = sys.miracleType === "slavoslovie" || !!slavoExtra;
+  const isSlavo = isSlavoslovieItem(item);
   if (isSlavo && !sys.compiled) {
     // Ксанитские Врата: компилируются только в конце успешного ритуала призыва (apps/delayed-summon.mjs).
     if (itemHasName(item, "Xanite Gate")) {
       ui.notifications.warn(`«${item.name}»: компилируется в ритуале призыва, где вы Ритуалист или ассистент, — после Успеха выберите «Запереть».`);
       return;
     }
-    // Фрейм Технопровидца: рейтинг Славословий (кроме Кибертеургии) +1 (rules/frames.mjs).
-    const x = (sys.miracleType === "slavoslovie" ? (sys.rating || 1) : (slavoExtra?.x || 1)) + frameLitanyRatingMod(actor, item);
+    const x = slavoCompileX(actor, item);
     // Вотивная Месса и Рекомпиляция (rules/technomystic-talents.mjs, Sahara 3-2501):
     // быстрые способы компиляции за ⚙ вместо X×5 минут. Предлагаются, только если
     // Талант есть и ⚙ хватает; отказ — обычная компиляция ниже.
@@ -459,7 +502,8 @@ export async function activateTechMiracle(actor, item, { logisTargetUuid = "" } 
           <div class="wh-roll-result">
             <div class="roll-header">${rollIcon("chart","#8fd0ff")}Компиляция Славословия: ${esc(item.name)}</div>
             <div class="roll-threshold">Требуется компиляция <b>${x}×5 = ${x * 5}</b> минут. Держится как Процесс с Ценой ½X = <b>${Math.ceil(x / 2)}</b> Когниции.</div>
-            <div class="roll-outcome"><span class="roll-success">Отметьте «Скомпилировано» на листе техночуда, затем активируйте.</span></div>
+            <div class="roll-outcome"><span class="roll-success">Отметьте «Скомпилировано» (кнопка ниже или «⚙ Компилировать» на вкладке ТЕХ), затем активируйте.</span></div>
+            <button type="button" class="tech-compile-card-btn" data-actor-uuid="${esc(actor.uuid)}" data-item-id="${esc(item.id)}">✓ Скомпилировано — отметить</button>
           </div>`
     }, game.settings.get("core", "rollMode")));
     return;
@@ -1548,6 +1592,17 @@ export function activateTechListeners(html, actor, { rollSkill } = {}) {
   html.find(".tech-activate-btn").click(ev => {
     const item = actor.items.get(ev.currentTarget.dataset.itemId);
     if (item) activateTechMiracle(actor, item);
+  });
+  // Славословие: «⚙ Компилировать» вместо «Активировать», пока не скомпилировано; клик по «✓ скомпилировано» снимает метку.
+  html.find(".tech-compile-btn").click(async ev => {
+    ev.preventDefault();
+    const item = actor.items.get(ev.currentTarget.dataset.itemId);
+    if (item) await compileSlavoslovie(actor, item);
+  });
+  html.find(".tech-compiled-chip").click(async ev => {
+    ev.preventDefault();
+    const item = actor.items.get(ev.currentTarget.dataset.itemId);
+    if (item?.system?.compiled) await item.update({ "system.compiled": false });
   });
   html.find(".cognition-input").change(ev => {
     actor.update({ "system.cognition.value": parseInt(ev.currentTarget.value) || 0 });

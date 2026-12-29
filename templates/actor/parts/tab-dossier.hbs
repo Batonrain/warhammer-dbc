@@ -92,6 +92,13 @@
       {{#if (and @root.devMode o.field.legion)}}<button type="button" class="dos-btn" data-action="legionOpen" title="Легион и орден: геносемя и культура">{{#if o.value}}Сменить{{else}}Выбрать{{/if}}</button>{{/if}}
     </div>
     {{/each}}
+    {{!-- Проклятье Земли (Сергей 26.12, М3В): dossier.homeCurse {world, away, note} — заполняет Код; кнопку .dos-home-visit подключает он же. --}}
+    {{#if dossier.homeCurse}}
+    <div class="dos-row dos-home-curse"><small>Родной мир</small>
+      <div>{{dossier.homeCurse.world}} · не был {{dossier.homeCurse.away}}{{#if dossier.homeCurse.note}}<p>{{dossier.homeCurse.note}}</p>{{/if}}</div>
+      <button type="button" class="dos-btn dos-home-visit" data-action="earthHomeVisit" title="Побывал на родном мире: отсчёт Проклятья Земли начнётся заново с сегодняшней даты">🏠 Побывал дома</button>
+    </div>
+    {{/if}}
   </section>
   {{/if}}
 

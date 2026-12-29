@@ -1,0 +1,47 @@
+{
+  "name": "Infernal Gates / Адские Врата",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "iKWEsddmvnKZH3tt",
+  "system": {
+    "description": "<p>Псайкер отворяет ворота в царство Тзинча, заставляя все что оказалось рядом отправиться в Стеклянный Лабиринт его владыки. Все, что попало в радиус шаблона, уничтожается и выбрасывается в Варп. Особо крупные существа, машины, или здания, способные пережить потерю куска своей структуры, уничтоженного порталом, получают урон по усмотрению МИ.</p><p>Эта психосила может быть манифестирована только в Усиленном режиме.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "tzeentch",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "blast",
+    "extraTypes": [],
+    "requirement": "Gate of Infinity, Метка Тзинча",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -50,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Психический Взрыв (PR), Стрельба. Психотест: W–50. Треб.: PR 6+, Gate of Infinity, Метка Тзинча. Псайкер отворяет ворота в царство Тзинча, заставляя все что оказалось рядом отправиться в Стеклянный Лабиринт его владыки. Все, что попало в радиус шаблона, уничтожается и выбрасывается в Варп. Особо крупные существа, машины, или здания, способные пережить потерю куска своей структуры, уничтоженного порталом, получают урон по усмотрению МИ. Эта психосила может быть манифестирована только в Усиленном режиме.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Тзинча», стр. 98"
+  },
+  "_id": "uDFRxVlRlB54V0vU",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!uDFRxVlRlB54V0vU"
+}

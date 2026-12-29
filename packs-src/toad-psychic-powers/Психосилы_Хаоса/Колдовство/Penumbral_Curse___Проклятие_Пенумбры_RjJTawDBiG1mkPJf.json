@@ -1,0 +1,47 @@
+{
+  "name": "Penumbral Curse / Проклятие Пенумбры",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "PkSjayA3suRSJ7ya",
+  "system": {
+    "description": "<p>Псайкер направляет силу варпа в форме теней на оружие врагов, заставляя то превратиться в теневое орудие, что не способно взаимодействовать с реальным миром. Псайкер может выбрать до PR видимых им оружия, чей Размер не больше –1. Пока психосила поддерживается, все атаки этим оружием без свойства Warp–Weapon не могут навредить кому–либо в любой форме.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "sorcery",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Отсутствие Покровительства Богов Хаоса",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×20м",
+    "sustainable": true,
+    "sustainAction": "half",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Изменение (PR). Психотест: W–30 vs W+0. Треб.: PR 5+, Отсутствие Покровительства Богов Хаоса. Псайкер направляет силу варпа в форме теней на оружие врагов, заставляя то превратиться в теневое орудие, что не способно взаимодействовать с реальным миром. Псайкер может выбрать до PR видимых им оружия, чей Размер не больше –1. Пока психосила поддерживается, все атаки этим оружием без свойства Warp–Weapon не могут навредить кому–либо в любой форме.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Колдовство», стр. 89"
+  },
+  "_id": "RjJTawDBiG1mkPJf",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!RjJTawDBiG1mkPJf"
+}

@@ -113,7 +113,6 @@
           "vArc": "−10°..+10°",
           "standard": true,
           "reloads": 10,
-          "slotId": "S7GIEnd7DXU1D0S3",
           "options": [
             "Twin Splinter Rifle / Сдвоенная Осколочная Винтовка",
             "Splinter Cannon / Осколочная Пушка (техн.)",
@@ -220,7 +219,6 @@
           "vArc": "−12°..+5°",
           "standard": true,
           "reloads": 10,
-          "slotId": "x7zbUWrscdtgmbhW",
           "options": [
             "Void Lance / Пустотное Копьё",
             "Dark Scythe / Тёмная Коса"
@@ -326,7 +324,6 @@
           "vArc": "−12°..+5°",
           "standard": true,
           "reloads": 10,
-          "slotId": "hYb58DbUqgztsmWe",
           "options": [
             "Void Lance / Пустотное Копьё",
             "Dark Scythe / Тёмная Коса"
@@ -425,7 +422,6 @@
           "vArc": "−12°..+5°",
           "standard": true,
           "reloads": 10,
-          "slotId": "VHRqbHLOIaYZLlo5",
           "options": [
             "Monoscythe Missile / Ракета «Монокоса»",
             "Necrotoxin Missile / Ракета «Некротоксин»",
@@ -525,7 +521,6 @@
           "vArc": "−12°..+5°",
           "standard": true,
           "reloads": 10,
-          "slotId": "c6GrdHSFhaN8WhKU",
           "options": [
             "Monoscythe Missile / Ракета «Монокоса»",
             "Necrotoxin Missile / Ракета «Некротоксин»",
@@ -625,7 +620,6 @@
           "vArc": "−12°..+5°",
           "standard": true,
           "reloads": 10,
-          "slotId": "25k91XNgzMoxdYzI",
           "options": [
             "Monoscythe Missile / Ракета «Монокоса»",
             "Necrotoxin Missile / Ракета «Некротоксин»",
@@ -725,7 +719,6 @@
           "vArc": "−12°..+5°",
           "standard": true,
           "reloads": 10,
-          "slotId": "EmavRRWQxF4RHcmi",
           "options": [
             "Monoscythe Missile / Ракета «Монокоса»",
             "Necrotoxin Missile / Ракета «Некротоксин»",
@@ -824,7 +817,6 @@
           "vArc": "—",
           "standard": true,
           "reloads": 10,
-          "slotId": "J8pWvQN5CB22l9iV",
           "options": [
             "Void Mine / Пустотная Мина"
           ]

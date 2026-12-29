@@ -5,7 +5,7 @@
 // Дисциплины», и runesFateBattle: «У Рун Судьбы и Битвы нет фокуса»).
 
 import { describe, it, expect } from "vitest";
-import { PSY_DISCIPLINES, NO_FOCUS_DISCIPLINES, canHaveFocusDiscipline } from "../../module/constants/disciplines.mjs";
+import { PSY_DISCIPLINES, NO_FOCUS_DISCIPLINES, canHaveFocusDiscipline, buildDisciplineContext } from "../../module/constants/disciplines.mjs";
 
 describe("canHaveFocusDiscipline", () => {
   it("Регулярные дисциплины и Руны Судьбы/Битвы — Фокуса не бывает", () => {
@@ -33,5 +33,16 @@ describe("canHaveFocusDiscipline", () => {
 
   it("исключение — реальные ключи PSY_DISCIPLINES (защита от опечатки при правке реестра)", () => {
     for (const key of NO_FOCUS_DISCIPLINES) expect(PSY_DISCIPLINES[key]).toBeTruthy();
+  });
+});
+
+describe("список дисциплин на листе силы", () => {
+  // Приёмка #612: у Жабьей Книги Псайкеров 30 своих дисциплин. Без строки в списке форма листа писала «— нет —» поверх.
+  it("дисциплина вне реестра остаётся в списке", () => {
+    const { groups } = buildDisciplineContext(PSY_DISCIPLINES, "Геокинезис");
+    expect(groups.flatMap(g => g.items)).toContainEqual({ key: "Геокинезис", label: "Геокинезис" });
+    const known = buildDisciplineContext(PSY_DISCIPLINES, "sorcery").groups.flatMap(g => g.items).filter(d => d.key === "sorcery");
+    expect(known).toHaveLength(1);
+    expect(buildDisciplineContext(PSY_DISCIPLINES, "").groups.every(g => g.label !== "Из другой книги")).toBe(true);
   });
 });

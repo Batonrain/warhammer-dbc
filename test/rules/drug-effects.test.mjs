@@ -121,3 +121,21 @@ describe("пак Химии по книге", () => {
     expect(m.system.afterEffectTestMods).toBe("basedon:wp=-20");
   });
 });
+
+// Шквал (core стр. 282): «2×T.b аблативных Ран» — пул наполняется в момент приёма, не только максимум.
+import { drugAblativeGrant } from "../../module/rules/drug-effects.mjs";
+describe("аблатив препарата при приёме", () => {
+  const item = value => ({ flags: { "warhammer-dbc": { mechanics: [{ operator: "AND", entries: [
+    { kind: "poolMax", poolTarget: "ablativeWounds", value }, { kind: "poolMax", poolTarget: "fate", value: "1" }] }] } } });
+  it("формула из записей poolMax «Аблативные Раны» по Характеристикам принявшего", () => {
+    expect(drugAblativeGrant(item("2*t"), { t: 4 })).toBe(8);
+    expect(drugAblativeGrant({ flags: {} }, { t: 4 })).toBe(0);
+  });
+  it("Шквал в паке — наркотик, 2×T.b аблатива", () => {
+    const d = packDocuments("chemistry", "drug").map(({ doc }) => doc).find(x => x.name === "Barrage / Шквал");
+    expect(d.system.drugCategory).toBe("narcotic");
+    expect(drugAblativeGrant(d, { t: 5 })).toBe(10);
+    const traits = d.flags["warhammer-dbc"].mechanics.flatMap(g => g.entries).filter(e => e.kind === "trait");
+    expect(traits.map(e => [e.sourceName.split(" / ")[0], e.rating])).toEqual([["Unnatural Strength", 5], ["Unnatural Toughness", 5]]);
+  });
+});

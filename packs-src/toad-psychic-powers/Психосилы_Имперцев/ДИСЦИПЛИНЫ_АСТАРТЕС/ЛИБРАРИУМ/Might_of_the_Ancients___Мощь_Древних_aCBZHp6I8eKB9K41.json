@@ -1,0 +1,47 @@
+{
+  "name": "Might of the Ancients / Мощь Древних",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "caAtZ097brKDYYfL",
+  "system": {
+    "description": "<p>Мощь древних и забытых изливается из псайкера, впитываясь в его боевых братьев, придавая им скорость и ловкость за пределами даже внушительных способностей Астартес, ведь древние мечтают совершить то, что они не сумели в свою жизнь. Все цели этой психосилы получают +1 Реакцию и Unnatural A (PR). Эту психосилу можно поддерживать только PR Раундов и после того, как она развеется, каждая из ее целей не может быть повторно Изменена этой силой в течение следующих 24 часов.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "librarium",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Invictus",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -10,
+    "action": "full",
+    "range": "PR×15м",
+    "sustainable": true,
+    "sustainAction": "half",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Генное Наследие, Изменение (PR). Психотест: W–10. Треб.: PR 5+, Invictus. Мощь древних и забытых изливается из псайкера, впитываясь в его боевых братьев, придавая им скорость и ловкость за пределами даже внушительных способностей Астартес, ведь древние мечтают совершить то, что они не сумели в свою жизнь. Все цели этой психосилы получают +1 Реакцию и Unnatural A (PR). Эту психосилу можно поддерживать только PR Раундов и после того, как она развеется, каждая из ее целей не может быть повторно Изменена этой силой в течение следующих 24 часов.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ЛИБРАРИУМ», стр. 56"
+  },
+  "_id": "aCBZHp6I8eKB9K41",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!aCBZHp6I8eKB9K41"
+}

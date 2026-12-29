@@ -430,7 +430,7 @@ export function buildSyncReport(actors, index) {
           rows.set(key, {
             key, packUuid: packDoc.uuid, packName: packDoc.name,
             itemType: packDoc.type, itemTypeLabel: ITEM_TYPES[packDoc.type] || packDoc.type,
-            path: d.path, packVal: d.packVal, entries: []
+            path: d.path, packVal: d.packVal, packActive: packDoc.system?.active, entries: []
           });
         }
         rows.get(key).entries.push({
@@ -661,6 +661,9 @@ export async function applySyncReport(report, selectedKeys) {
         if (row.path === "weapon" && entry.actorVal?.spent !== undefined) upd["system.weapon"] = { ...upd["system.weapon"], spent: entry.actorVal.spent };
         upd[`flags.${FLAG}.${BASELINE_PATH}.${row.path}`] = withDeletedStaleKeys(entry.baseVal, row.packVal);
         upd[`flags.${FLAG}.contentSync.accepted.${row.path}`] = true;   // своя опора: принято из пака сверкой
+        // У предмета появился выключатель (Авточувства, 28.12): раньше он действовал всегда, а прежнее active:false
+        // значило «выключателя нет». Состояние берётся из пака, иначе предмет молча погас бы.
+        if (row.path === "activatable" && row.packVal === true && !entry.actorVal) upd["system.active"] = !!row.packActive;
       }
       actorUpdates.set(entry.itemId, upd);
     }

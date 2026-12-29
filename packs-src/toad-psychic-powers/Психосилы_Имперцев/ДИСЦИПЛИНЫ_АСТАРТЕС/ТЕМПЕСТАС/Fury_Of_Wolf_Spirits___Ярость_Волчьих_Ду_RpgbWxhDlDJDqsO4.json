@@ -1,0 +1,47 @@
+{
+  "name": "Fury Of Wolf Spirits / Ярость Волчьих Духов",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "sCIhzfZksKoeFLzZ",
+  "system": {
+    "description": "<p>Псайкер взывает к духам двух самых почитаемых громовых волков из подземного мира – Фреки Свирепого и Гери Хитроумного – и направляет их на врага. Их клыки наносят ужасающие раны, а вой повергает противника в безумие. При манифестации этой силы в пределах дальности возникают Фреки Свирепый и Гери Хитроумный, делящие один шаблон на двоих:</p><p><strong>Характеристики:</strong> WS, S, T А равны 25+5×PR, а все <strong>остальные Х–ки – 40</strong></p><p><strong>Броня:</strong> PR; <strong>Раны:</strong> 10+2×PR</p><p>Навыки: Athletics+20 (S), Acrobatics+20 (A), Dodge+20 (A), Survival+20 (P)</p><p>Трейты: Fanatic, From Beyond, Natural Armour (PR), Quadruped (0), Unnatural S (PR), Unnatural T (PR), Unnatural A (PR), Stuff of Nightmares.</p><p>В начале своего хода любой из волков может издать вой, став источником Fear (4).</p><p>Волки действуют в Инициативу псайкера (пропуская Ход, когда их создали) и пользуются его и своими чувствами. Они управляются псайкером и не имеют своей воли. Если псайкер поддерживает контакт с одним из волков, он может потратить Полное действие и излечить волка на +PR ран. Когда Раны одного из волков опускаются ниже 0 или психосила развеивается, оба волка пропадают.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 800,
+    "discipline": "Темпестас",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Jaws Of The World Wolf, Instincts Awoken, Thunderclap",
+    "prRequired": 8,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -60,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Призыв, Сила Фенриса (30). Психотест: W–60. Треб.: PR 8+, Jaws Of The World Wolf, Instincts Awoken, Thunderclap. Псайкер взывает к духам двух самых почитаемых громовых волков из подземного мира – Фреки Свирепого и Гери Хитроумного – и направляет их на врага. Их клыки наносят ужасающие раны, а вой повергает противника в безумие. При манифестации этой силы в пределах дальности возникают Фреки Свирепый и Гери Хитроумный, делящие один шаблон на двоих: Характеристики: WS, S, T А равны 25+5×PR, а все остальные Х–ки – 40 Броня: PR; Раны: 10+2×PR Навыки: Athletics+20 (S), Acrobatics+20 (A), Dodge+20 (A), Survival+20 (P) Трейты: Fanatic, From Beyond, Natural Armour (PR), Quadruped (0), Unnatural S (PR), Unnatural T (PR), Unnatural A (PR), Stuff of Nightmares. В начале своего хода любой из волков может издать вой, став источником Fear (4). Волки действуют в Инициативу псайкера (пропуская Ход, когда их создали) и пользуются его и своими чувствами. Они управляются псайкером и не имеют своей воли. Если псайкер поддерживает контакт с одним из волков, он может потратить Полное действие и излечить волка на +PR ран. Когда Раны одного из волков опускаются ниже 0 или психосила развеивается, оба волка пропадают.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ТЕМПЕСТАС», стр. 65"
+  },
+  "_id": "RpgbWxhDlDJDqsO4",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!RpgbWxhDlDJDqsO4"
+}

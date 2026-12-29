@@ -5,7 +5,7 @@
   "folder": "PJGdkJLkUXdx2JTp",
   "system": {
     "description": "Герметизация и репроцессор кислорода: неограниченный воздух в вакууме и иммунитет к газовым атакам (Sealed, Void).",
-    "notes": "Даёт Sealed/Void и иммунитет к газам — не числовой тестовый эффект; консьюмер потери Sealed при пробитии ещё не построен (см. Герметизирующую Пену той же категории).",
+    "notes": "Механизировано: тест вакуума не нужен, Удушье не тратит запас. Не смоделировано: иммунитет к газовым атакам — решает МИ.",
     "category": "powerSystem",
     "modGroup": "torso",
     "requirement": "Установка: Tech-Use+0 или Trade (Armourer)+20 (если не с бронёй).",
@@ -38,7 +38,34 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "as2812",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "as2812e0",
+              "group": null,
+              "kind": "capability",
+              "capabilityKey": "env.vacuumImmune",
+              "label": "Осмотическая Система: защита от вакуума",
+              "when": {}
+            },
+            {
+              "id": "as2812e1",
+              "group": null,
+              "kind": "capability",
+              "capabilityKey": "env.noBreath",
+              "label": "Осмотическая Система: неограниченный запас воздуха",
+              "when": {}
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

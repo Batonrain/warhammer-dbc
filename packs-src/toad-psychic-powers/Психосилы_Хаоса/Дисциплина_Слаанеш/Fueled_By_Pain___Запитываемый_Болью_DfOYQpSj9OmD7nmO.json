@@ -1,0 +1,47 @@
+{
+  "name": "Fueled By Pain / Запитываемый Болью",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "HZMzXHPH5p2i50Al",
+  "system": {
+    "description": "<p>Псайкер ощущает неимоверный экстаз от ощущения боли и этот экстаз дарует ему невероятное могущество, способное затмить сам варп. Когда уровень ранения персонажа становится Легко Раненный, он получает +1 тPR. Когда уровень ранения персонажа становится Тяжело Раненный, он получает +2 тPR. Когда уровень ранения персонажа становится Критически Раненный, он получает +4 тPR. Бонус не складывается.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 400,
+    "discipline": "slaanesh",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Метка Слаанеш",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "full",
+    "range": "PR×5м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание, Цикл (6). Психотест: W–20. Треб.: PR 4+, Метка Слаанеш. Псайкер ощущает неимоверный экстаз от ощущения боли и этот экстаз дарует ему невероятное могущество, способное затмить сам варп. Когда уровень ранения персонажа становится Легко Раненный, он получает +1 тPR. Когда уровень ранения персонажа становится Тяжело Раненный, он получает +2 тPR. Когда уровень ранения персонажа становится Критически Раненный, он получает +4 тPR. Бонус не складывается.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Слаанеш», стр. 93"
+  },
+  "_id": "DfOYQpSj9OmD7nmO",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!DfOYQpSj9OmD7nmO"
+}

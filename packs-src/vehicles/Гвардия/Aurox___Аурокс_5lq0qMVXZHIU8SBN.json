@@ -114,7 +114,8 @@
     "damageStates": [],
     "notes": "<p><b>Гвардия / Хаос.</b> Основной БТР Великого Крестового Похода и Ереси, вытеснен Химерой; делит дизайн с Носорогом. <b>Огневой люк</b>. Опции: Керамитовая Броня, Двигатель Антиох (Fast, −10 Ман., ×2 штрафы SPD).</p>",
     "gmNotes": "",
-    "availability": 2
+    "availability": 2,
+    "bookSource": "DoomBC — Машины, стр. 24"
   },
   "items": [
     {
@@ -588,7 +589,6 @@
           "vArc": "−35°..+90°",
           "standard": true,
           "reloads": 10,
-          "slotId": "NloBMGCV9QuhIKpi",
           "options": [
             "Heavy Stubber / Тяжёлый Стаббер",
             "Heavy Flamer / Тяжёлый Огнемёт",

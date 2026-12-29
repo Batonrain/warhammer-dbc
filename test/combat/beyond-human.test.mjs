@@ -258,3 +258,32 @@ describe("Характеристика переброшенной карточк
     expect(captured.chat.at(-1).flags?.[NS]?.[TEST_CHAR_FLAG]).toBe("int");
   });
 });
+
+describe("Вера и Пламя (Огненные Ангелы, М3В): отмена траты Очка Бесчестия раз за сцену", () => {
+  const angel = () => {
+    const a = fakeActor({ talent: null });
+    const flags = {};
+    a.system.race = "astartes";
+    a.system.geneSeed = { legion: "XIII", chapter: "fireangels", cultureLegion: "", cultureChapter: "" };
+    a.flags = { [NS]: flags };
+    a.getFlag = (_s, k) => flags[k];   // ключи usageLimits.* — плоско: заглушка Foundry не разбирает пути
+    a.setFlag = async (_s, k, v) => { flags[k] = v; };
+    return a;
+  };
+  it("переброс за своё Очко — данные с меткой faith; за чужое или без Культуры — нет", () => {
+    const d = beyondHumanRerollData(angel(), { charKey: "ws", firstRv: 23, threshold: 50, spend: { poolValue: 1 } });
+    expect(d).toMatchObject({ faith: true, own: true, firstRv: 23 });
+    expect(keepFirstButtonHtml(d)).toMatch(/Вера и Пламя: отменить трату/);
+    expect(beyondHumanRerollData(angel(), { charKey: "ws", firstRv: 23, threshold: 50, spend: null })).toBeNull();
+    expect(beyondHumanRerollData(fakeActor({ talent: null }), { charKey: "ws", firstRv: 23, threshold: 50, spend: { poolValue: 1 } })).toBeNull();
+  });
+  it("отмена возвращает Очко и тратит лимит сцены: вторая отмена в сцене — нельзя", async () => {
+    const a = angel();
+    globalThis.fromUuid = async () => a;
+    const data = beyondHumanRerollData(a, { charKey: "ws", firstRv: 23, threshold: 50, spend: { poolValue: 1 } });
+    expect(await keepFirstResult(fakeMessage({ [BEYOND_HUMAN_FLAG]: data }))).toBe(true);
+    expect(a.updates.length).toBeGreaterThan(0);
+    expect(beyondHumanRerollData(a, { charKey: "ws", firstRv: 23, threshold: 50, spend: { poolValue: 1 } })).toBeNull();
+    expect(await keepFirstResult(fakeMessage({ [BEYOND_HUMAN_FLAG]: data }))).toBe(false);
+  });
+});

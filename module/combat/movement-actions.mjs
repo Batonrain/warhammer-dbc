@@ -1605,6 +1605,9 @@ export function showSwimDialog(actor) {
 }
 
 export async function _resolveSwim(actor, ath, heavy, ext, mod, sb) {
+  // Плот (стр. 232): включённые буи — плавучесть, штраф тяжёлой брони к Плаванию снят.
+  const raft = heavy && hasRuleFlag(actor, "swim.buoyant");
+  if (raft) heavy = false;
   // Плавание НЕ каталогизировано книгой как отдельное действие со своей
   // ценой ОД (стр. 30 говорит только «требует тест», в отличие от явного
   // «Действие: Полное действие» у Карабканья/Прыжка) — ОД здесь намеренно
@@ -1634,7 +1637,7 @@ export async function _resolveSwim(actor, ath, heavy, ext, mod, sb) {
     <div class="roll-header">${rollIcon("run","#6fe6ff")}Плавание — ${esc(actor.name)}</div>
     ${rollStatLine({
       label: "Athletics", base: ath,
-      parts: [heavy ? "− 30 (тяж.)" : "", mod ? sgn(mod) : "", ...bodyMods.parts],
+      parts: [heavy ? "− 30 (тяж.)" : "", raft ? "Плот: без −30" : "", mod ? sgn(mod) : "", ...bodyMods.parts],
       threshold, rv
     })}
     ${staminaLine}
@@ -1652,6 +1655,7 @@ export async function _resolveSwim(actor, ath, heavy, ext, mod, sb) {
  * ОЧЕНЬ большой высоты становится БОЛЬШЕ, не меньше — Мутация, не только
  * благо.
  */
+const GRAV_SPRINGS_M = 20;
 export async function _resolveFallDamage(actor, height, { tuck = false } = {}) {
   // Гравишют (core стр. 243): Operate (Aeronautica)+30 — посадка без урона, провал — высота = Провалы.
   const chute = await (await import("./body-gear.mjs")).gravchuteLanding(actor, height);
@@ -1662,8 +1666,21 @@ export async function _resolveFallDamage(actor, height, { tuck = false } = {}) {
       <div class="roll-outcome"><span class="roll-success">Приземлился без урона.</span></div></div>`);
     return;
   }
-  const chuteLine = chute?.line ?? "";
+  let chuteLine = chute?.line ?? "";
   if (chute) height = chute.height;
+  // Грав Рессоры (стр. 239): в сознании и не Оглушён — высота −20 м, до 20 м — на ноги без вреда.
+  const conds = actor.system?.conditions ?? {};
+  if (hasRuleFlag(actor, "fall.gravSprings") && !conds.unconscious && !conds.stunned) {
+    if (height <= GRAV_SPRINGS_M) {
+      await _postCard(actor, `<div class="wh-roll-result">
+      <div class="roll-header">${rollIcon("run","#6fe6ff")}Падение — ${esc(actor.name)}</div>
+      <div class="roll-threshold">Высота <b>${height}</b>м · Грав Рессоры гасят до ${GRAV_SPRINGS_M} м</div>${chuteLine}
+      <div class="roll-outcome"><span class="roll-success">Приземлился на ноги без урона.</span></div></div>`);
+      return;
+    }
+    chuteLine += `<div class="roll-threshold">Грав Рессоры: высота ${height} → ${height - GRAV_SPRINGS_M} м</div>`;
+    height -= GRAV_SPRINGS_M;
+  }
   const capped = !hasRuleFlag(actor, "mutation.breeze");
   // Кошачье Приземление (глава 3): высота в расчёте урона −A.b, +20 на
   // Группирование, приземляется на ноги и весь урон идёт в ногу.
@@ -1675,7 +1692,9 @@ export async function _resolveFallDamage(actor, height, { tuck = false } = {}) {
   if (tuck) {
     // Двусоставный (X): +5×X на Группирование (rules/digitigrade.mjs, wdbc-ird9n).
     const digi = digitigradeGroupingBonus(actor);
-    const acro = skillTotal(actor, "acrobatics") + digi + (catfall ? CATFALL_TUCK_BONUS : 0);
+    // Маневровые Двигатели (стр. 239): «+20 на Группирование».
+    const thrust = hasRuleFlag(actor, "fall.tuckPlus20") ? 20 : 0;
+    const acro = skillTotal(actor, "acrobatics") + digi + (catfall ? CATFALL_TUCK_BONUS : 0) + thrust;
     const { rv, passed, deg, unnatLine } = await _d100(acro, null, { charKey: "ag", unnaturalOf: actor });
     reduction = passed ? deg : 0;
     // Стр. 30: «Если на Группировании набрано больше Успехов, чем высота
@@ -1684,7 +1703,7 @@ export async function _resolveFallDamage(actor, height, { tuck = false } = {}) {
     // просто вычесть deg из 1d10+высоты (бросок мог бы всё равно дать урон),
     // а обнулить его целиком.
     perfectLanding = passed && deg > height;
-    tuckLine = `<div class="roll-threshold">Группирование (Acrobatics ${acro}${digi ? `, Двусоставный +${digi}` : ""}${catfall ? `, Кошачье Приземление +${CATFALL_TUCK_BONUS}` : ""}) · 1d100: <b>${rv}</b> — ${
+    tuckLine = `<div class="roll-threshold">Группирование (Acrobatics ${acro}${digi ? `, Двусоставный +${digi}` : ""}${catfall ? `, Кошачье Приземление +${CATFALL_TUCK_BONUS}` : ""}${thrust ? ", Маневровые Двигатели +20" : ""}) · 1d100: <b>${rv}</b> — ${
       passed
         ? (perfectLanding ? `Успех, ${deg} усп. > высоты — приземлился на ноги без урона!` : `Успех, −${deg} урона`)
         : "Провал, без смягчения"}</div>${unnatLine}`;

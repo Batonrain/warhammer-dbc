@@ -41,3 +41,21 @@ describe("poisonResistPart", () => {
     expect(poisonResistPart(undefined)).toEqual({ charKey: "t", mod: 0 });
   });
 });
+
+// М4А (Сергей 26.12): у Душащего Газа и Смертельного Яда Качество задаёт Toxic (стр. 285) —
+// штраф −10 за единицу Toxic, общая таблица Качества сверху не добавляется.
+describe("Качество через Toxic", () => {
+  const gas = { name: "Choking Gas / Душащий Газ" }, venom = { name: "Deadly Venom / Смертельный Яд" };
+  it("Душащий Газ: −10 / −20 / −30", () => {
+    expect(poisonResistPart({ poisonTestMod: 0, quality: "common" }, gas).mod).toBe(-10);
+    expect(poisonResistPart({ poisonTestMod: 0, quality: "good" }, gas).mod).toBe(-20);
+    expect(poisonResistPart({ poisonTestMod: 0, quality: "best" }, gas).mod).toBe(-30);
+  });
+  it("Смертельный Яд: Poor — Toxic (0), без штрафа", () => {
+    expect(poisonResistPart({ poisonTestMod: 0, quality: "poor" }, venom).mod).toBe(0);
+    expect(poisonResistPart({ poisonTestMod: 0, quality: "best" }, venom).mod).toBe(-30);
+  });
+  it("прочие яды — по общей таблице, как раньше", () => {
+    expect(poisonResistPart({ poisonTestMod: -10, quality: "good" }, { name: "Deadly Poison / Смертельная Отрава" }).mod).toBe(-20);
+  });
+});

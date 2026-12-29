@@ -1,0 +1,47 @@
+{
+  "name": "Gift Of Contigation / Дар Заражения",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "1DjShxZ1TiOUysoT",
+  "system": {
+    "description": "<p>Псайкер взмахивает руками и открывает свою пасть, высвобождая ужасающий поток мух и болезней, что вызывают дары Нургла. Псайкер может манифестировать эту силу только когда он поддерживает Гниль Нургла. Цели, что попали под действие этой психосилы, заболевают Гнилью Нургла.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "nurgle",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "breath",
+    "extraTypes": [],
+    "requirement": "Nurgle's Rot",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "half",
+    "range": "PR×7м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Психическое Дыхание, Стрельба. Психотест: W–20. Треб.: PR 4+, Nurgle's Rot. Псайкер взмахивает руками и открывает свою пасть, высвобождая ужасающий поток мух и болезней, что вызывают дары Нургла. Псайкер может манифестировать эту силу только когда он поддерживает Гниль Нургла. Цели, что попали под действие этой психосилы, заболевают Гнилью Нургла.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Нургла», стр. 94"
+  },
+  "_id": "CsaIbjh71oWRJuQA",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!CsaIbjh71oWRJuQA"
+}

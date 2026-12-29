@@ -44,7 +44,8 @@
     "damageStates": [],
     "notes": "<p><b>Хаос — демон-движок.</b> Forgefiend: артиллерийская платформа, 2 руки (обязательно одинаковые) + пасть. Пилот-демон (<b>+10 BS</b>, Covering Fire, Storm of Lead). <b>Штурм</b>, <b>Многоногая (4)</b>.</p>",
     "gmNotes": "",
-    "availability": 2
+    "availability": 2,
+    "bookSource": "DoomBC — Машины, стр. 83"
   },
   "items": [
     {
@@ -362,7 +363,6 @@
           "vArc": "—",
           "standard": true,
           "reloads": 10,
-          "slotId": "wD8ZSujgfNOBfwL4",
           "options": [
             "Paw / Лапа (Кузнизверг)"
           ]
@@ -459,7 +459,6 @@
           "vArc": "—",
           "standard": true,
           "reloads": 10,
-          "slotId": "psqie7moJAz8Rb96",
           "options": [
             "Paw / Лапа (Кузнизверг)"
           ]
@@ -558,7 +557,6 @@
           "vArc": "—",
           "standard": true,
           "reloads": 10,
-          "slotId": "2dCcC1yFH6dPdt6p",
           "options": [
             "Hades Autocannon / Автопушка Аид",
             "Ectoplasma Cannon / Эктоплазменная Пушка"
@@ -658,7 +656,6 @@
           "vArc": "—",
           "standard": false,
           "reloads": 10,
-          "slotId": "dQ0k67Bu84y9WODt",
           "options": [
             "Hades Autocannon / Автопушка Аид",
             "Ectoplasma Cannon / Эктоплазменная Пушка"

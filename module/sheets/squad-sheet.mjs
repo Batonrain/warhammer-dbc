@@ -22,9 +22,10 @@ import { tankCommanderFreeCommand } from "../combat/ace-operator.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { rollMoraleTest } from "../rules/morale-test.mjs";
 import { GENERAL_COMMAND_KINDS, generalKindLabel, detailSpentOf } from "../rules/command-effects.mjs";
-import { issueStamp, declareFocusFire, applyBraveryNow, grantTacticTalent, removeTacticGrants, TACTIC_TALENTS, packOf, squadChantOf } from "../combat/command-state.mjs";
-import { hasPlagueShepherd, plagueShepherdGrant, plagueShepherdFreeCommandActive } from "../rules/plague-shepherd.mjs";
-import { hasActionEconomy, apCostForActionType, spendActionPoints, apSpendGate, spendReaction } from "../combat/action-economy.mjs";
+import { issueStamp, declareFocusFire, applyBraveryNow, grantTacticTalent, removeTacticGrants, TACTIC_TALENTS, packOf, squadChantOf,
+         relaySquadWrite, applyPlagueShepherdTo } from "../combat/command-state.mjs";
+import { hasPlagueShepherd, plagueShepherdFreeCommandActive } from "../rules/plague-shepherd.mjs";
+import { hasActionEconomy, apCostForActionType, spendActionPoints, apSpendGate, spendReaction, canSpendReaction, isEncounterActive } from "../combat/action-economy.mjs";
 import { voiceOfGodAvailable, applyVoiceOfGod } from "../combat/voice-of-god.mjs";
 import { tempInfamyInfo, clearTempInfamy } from "../rules/temp-infamy.mjs";
 import { _degWord, esc } from "../helpers/utils.mjs";
@@ -139,7 +140,8 @@ async function clearVoiceOfGodTemp(sheet) {
   const recipientDoc = uuid ? sheet._resolve(uuid) : null;
   const info = recipientDoc ? tempInfamyInfo(recipientDoc) : null;
   if (!info || info.source !== "Voice of God / Глас Божий") return;
-  await clearTempInfamy(recipientDoc);
+  if (recipientDoc.isOwner) await clearTempInfamy(recipientDoc);
+  else if (!await relaySquadWrite(sheet.actor, "voiceClear", { memberUuid: recipientDoc.uuid }, `Глас Божий — ${recipientDoc.name}`)) return;
   // Уведомление о сгорании запаса, а не карточка теста (ни броска, ни Порога)
   // — на общий сборщик helpers/test-card.mjs не переводится (wdbc-kuun).
   await ChatMessage.create(ChatMessage.applyRollMode({
@@ -645,7 +647,16 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
         + ` Лидер (${esc(leaderDoc?.name || "?")}) может за Реакцию пройти Command(W)+0, чтобы отменить потерю. Попробовать?</p>`
     });
     if (!ok || !leaderDoc) return false;
-    if (!await spendReaction(leaderDoc, { physical: false })) return false;
+    if (leaderDoc.isOwner) {
+      if (!await spendReaction(leaderDoc, { physical: false })) return false;
+    } else {
+      // Лидером владеет другой игрок — Реакцию списывает ГМ (QA 27.12); без ГМа — строка в чат, потеря как обычно.
+      if (!canSpendReaction(leaderDoc, { physical: false })) {
+        ui.notifications.warn(`${leaderDoc.name}: нет Реакции на Сплотить.`);
+        return false;
+      }
+      if (!await relaySquadWrite(this.actor, "rally", { memberUuid: leaderDoc.uuid }, `Сплотить — Реакция ${leaderDoc.name}`)) return false;
+    }
 
     const base = Number(leaderDoc.system?.characteristics?.wp?.total) || 0;
     const ruleMods = collectTestMods(leaderDoc, { kind: "skill", skill: "command", char: "wp" });
@@ -971,6 +982,12 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
       // Фрейм Доминус: доп. полудействие в Ход на командование (rules/frames.mjs).
       const dominus = dominusDiscount(rollerDoc, baseCost);
       const cost = dominus.cost;
+      // ОД, Доминус, Танковый Командир, Протеже пишутся в отдающего: в бою Команду за чужого персонажа бросает его
+      // владелец (или МИ). Вне боя писать нечего — бросать за НИП-сержанта можно, как раньше (ревью 27.12).
+      const writesRoller = (cost > 0 && isEncounterActive() && hasActionEconomy(rollerDoc)) || protegeTriggered || dominus.used
+        || this._tankCommanderFree(kind, rollerDoc, recipientUuid);
+      if (rollerDoc && !rollerDoc.isOwner && writesRoller)
+        return ui.notifications.warn(`${roller.name || "Отдающий"}: в бою Команду бросает владелец этого персонажа или МИ — ОД списать некому.`);
       // physical:false — приказ голосом, см. shortApGate выше (wdbc-x1nz.2.88).
       if (!await spendActionPoints(rollerDoc, cost, { physical: false })) {
         ui.notifications.warn(`${roller.name || "Отдающий"}: не хватает ОД на ${actionType} (нужно ${cost}).`);
@@ -1058,8 +1075,12 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
         const commanderDoc = this._resolve(roller.uuid);
         if (voiceOfGodAvailable(commanderDoc, sys.risk)) {
           const recipientDoc = this._resolve(sys.shortCommand?.recipientUuid || "");
-          if (recipientDoc) {
-            await applyVoiceOfGod(commanderDoc, recipientDoc);
+          // Получатель другого игрока — Очко выдаёт ГМ (command-state.mjs::applySquadWriteRelay, QA 27.12).
+          const given = recipientDoc && (recipientDoc.isOwner
+            ? (await applyVoiceOfGod(commanderDoc, recipientDoc), true)
+            : await relaySquadWrite(this.actor, "voiceGrant", { memberUuid: recipientDoc.uuid, commanderUuid: roller.uuid },
+              `Глас Божий — ${recipientDoc.name}`));
+          if (given) {
             effect += `<div class="sq-chat-note">${rollIcon("crown", "#ffd24d")}Глас Божий: <b>${esc(recipientDoc.name)}</b> получает временное Очко Бесчестия (только Переброс/Усиление/Успех этой Команды).</div>`;
           }
         }
@@ -1225,25 +1246,14 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
     const commanderDoc = this._resolve(commanderUuid);
     if (!hasPlagueShepherd(commanderDoc)) return "";
 
-    const FLAG = "warhammer-dbc";
     const recipients = this._commandReachableMemberDocs()
       .filter(doc => doc?.system?.patronGod === "nurgle");
     if (!recipients.length) return "";
 
     const names = [];
-    for (const doc of recipients) {
-      const prevContribution = Number(doc.getFlag(FLAG, "plagueShepherdAblative")) || 0;
-      const { newAblative, newAblativeMax, contribution } = plagueShepherdGrant(doc.system, prevContribution, sux);
-      // ablativeMax двигается вместе с ablative (не только Конструктор-poolMax
-      // даёт максимум) — иначе клэмп rules/character.mjs::prepareCharacterDerived
-      // стёр бы грант на первом же такте расчёта подчинённого.
-      await doc.update({
-        "system.wounds.ablative": newAblative,
-        "system.wounds.ablativeMax": newAblativeMax,
-        [`flags.${FLAG}.plagueShepherdAblative`]: contribution
-      });
-      names.push(doc.name);
-    }
+    // Боец другого игрока — через ГМа (command-state.mjs::applyPlagueShepherdTo, QA 27.12).
+    for (const doc of recipients) if (await applyPlagueShepherdTo(this.actor, doc, sux, commanderUuid)) names.push(doc.name);
+    if (!names.length) return "";
     return `<div class="sq-chat-note">${rollIcon("bolt", "#7a9c3f")}Чумной Пастырь: <b>${esc(names.join(", "))}</b> — аблативные Раны <b>${sux}</b> (не складывается с прошлой командой).</div>`;
   }
 

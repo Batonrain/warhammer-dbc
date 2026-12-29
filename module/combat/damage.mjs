@@ -71,7 +71,7 @@ import { loseCarapaceAp } from "./glacial-carapace.mjs";
 import { conditionLevelField } from "../constants/conditions.mjs";
 import { isFrontArcHit, resolveAttackerToken } from "./facing.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
-import { haywireImplantReduction, cageSharedAmount, CAGE_TAXIARCH_RADIUS_M } from "../rules/haywire-reduction.mjs";
+import { haywireImplantReduction, cageSharedAmount, CAGE_TAXIARCH_RADIUS_M, AURAMITE_FLAG, AURAMITE_HAYWIRE_REDUCTION } from "../rules/haywire-reduction.mjs";
 import { tokensWithinRadius } from "../rules/aoe-target.mjs";
 /** Бионическое Сердце Good.Q/Best.Q: +1 T.b поглощения торсом (constants/capabilities.mjs). */
 export const BODY_TB_BONUS_CAPABILITY = "soak.bodyTbPlusOne";
@@ -382,7 +382,8 @@ export async function _applyHaywire(actor, rating, damage2 = "", presetTotal = n
   const shared = Math.max(0, ...(myToken ? tokensWithinRadius(myToken, CAGE_TAXIARCH_RADIUS_M, { includeHidden: true }) : [])
     .map(t => cageSharedAmount(k => hasRuleFlag(t.actor, k))));
   const cage = haywireImplantReduction(k => hasRuleFlag(actor, k), { shared });
-  const cuts = [...(cocoon ? [[MAGNETO_HAYWIRE_REDUCTION, "Магнитоморфоз"]] : []), ...(cage.amount ? [[cage.amount, cage.label]] : [])];
+  const cuts = [...(cocoon ? [[MAGNETO_HAYWIRE_REDUCTION, "Магнитоморфоз"]] : []), ...(cage.amount ? [[cage.amount, cage.label]] : []),
+    ...(hasRuleFlag(actor, AURAMITE_FLAG) ? [[AURAMITE_HAYWIRE_REDUCTION, "Аурамитовое Экранирование"]] : [])];
   const total = cuts.reduce((t, [n]) => t - n, rolledTotal);
   const cutText = cuts.map(([n, l]) => ` − ${n} (${l})`).join("");
   if (cuts.length && total < 1) return `<div class="dmg-tb-note">🧲 Мощность ЭМИ ${rolledTotal}${cutText} — <b>без эффекта</b>.</div>`;
@@ -2284,6 +2285,9 @@ export async function applyDamageToActor(actor, damageData) {
   }
   // Поксус покровителя: «снижает все критические эффекты на 1 и ещё на 1 за каждые 7 T.b».
   critFlat -= strainGuard.critReduce;
+  // Сбруя Ярости (стр. 232): в Ярости у покровительства Кхорна «Критические Эффекты −20 (мин 0)» — гейт на записи.
+  const rageCrit = gotCritical && hasRuleFlag(actor, "crit.reduce20");
+  if (rageCrit) critFlat -= 20;
   let critEffect = gotCritical && newCritical + critFlat > 0 ? getCriticalEffect(damageType, hitLocation, newCritical + critFlat) : null;
   // Бескостный (wdbc-1rno.9): «игнорирует все Критические Эффекты от
   // переломов» — строка таблицы про сломанные кости не действует целиком
@@ -2481,6 +2485,7 @@ export async function applyDamageToActor(actor, damageData) {
   if (strainAbs.naturalArmour > 0) propNotes.push(`Некросус (покровитель Нургла): Natural Armour ${strainAbs.naturalArmour}`);
   if (strainAbs.noTbMachine) propNotes.push("Некросус: T.b и Machine не поглощают, AP брони −1");
   if (strainGuard.critReduce > 0 && gotCritical) propNotes.push(`Поксус (покровитель Нургла): Критический Эффект −${strainGuard.critReduce}`);
+  if (rageCrit) propNotes.push("Сбруя Ярости: Критический Эффект −20");
   if (bonesImpactTb > 0) propNotes.push(`Трескающиеся Кости: +${bonesImpactTb} T.b против I урона`);
   if (rollingBonus > 0) propNotes.push(`Скользить за Ударами: +${rollingBonus} Поглощения (½A.b против безоружной атаки)`);
   if (ignoreHandShield && absorption.shieldSourceLoc?.[armorKey]) propNotes.push("Омывание: AP ручного щита не считается");

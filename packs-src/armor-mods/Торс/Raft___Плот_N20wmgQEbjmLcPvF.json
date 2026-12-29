@@ -5,7 +5,7 @@
   "folder": "Tq50XREBi9J6CsOa",
   "system": {
     "description": "Надувные буи (полудействие активировать): плавучесть, игнор штрафов к Плаванию от тяжёлой брони.",
-    "notes": "Плавучесть + снятие штрафа Плавания от тяжёлой брони — нет отслеживаемого штрафа «тяжёлая броня → Плавание» в системе (Swim как отдельный навык/штраф не выделен), нечего снимать кодом.",
+    "notes": "Механизировано: включён — в окне Плавания штраф −30 тяжёлой брони снимается.",
     "category": "armor",
     "modGroup": "torso",
     "requirement": "Жёсткий нагрудник. Установка: Tech-Use+0 или Trade (Armourer)+20 (если не с бронёй).",
@@ -41,7 +41,23 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "mechanics": [
+        {
+          "id": "as2812",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "as2812e0",
+              "group": null,
+              "kind": "capability",
+              "capabilityKey": "swim.buoyant",
+              "label": "Плот: плавучесть",
+              "when": {}
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

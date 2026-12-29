@@ -135,7 +135,8 @@
     "damageStates": [],
     "notes": "<p><b>Адептус Механикус.</b> Простой расходный БТР Скитариев на воздушной подушке (скиммер). Каждая пушка наводится вручную; остов легко восстановить.</p>",
     "gmNotes": "",
-    "availability": 1
+    "availability": 1,
+    "bookSource": "DoomBC — Машины, стр. 75"
   },
   "items": [
     {
@@ -206,7 +207,6 @@
           "vArc": "−35°..+90°",
           "standard": true,
           "reloads": 10,
-          "slotId": "UhMVPOiPa7l06Uxo",
           "options": [
             "Twin Heavy Stubber / Спаренный Тяжёлый Стаббер"
           ]
@@ -295,7 +295,6 @@
           "vArc": "−45°..+45°",
           "standard": false,
           "reloads": 10,
-          "slotId": "GKa0onPiftI3MCz2",
           "options": [
             "Heavy Stubber / Тяжёлый Стаббер"
           ]
@@ -384,7 +383,6 @@
           "vArc": "−45°..+45°",
           "standard": false,
           "reloads": 10,
-          "slotId": "C3y3YtWsHXoRnIUX",
           "options": [
             "Heavy Stubber / Тяжёлый Стаббер"
           ]

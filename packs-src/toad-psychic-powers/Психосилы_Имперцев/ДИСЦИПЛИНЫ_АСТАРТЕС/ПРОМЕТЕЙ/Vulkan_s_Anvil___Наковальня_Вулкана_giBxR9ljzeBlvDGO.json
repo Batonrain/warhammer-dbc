@@ -1,0 +1,47 @@
+{
+  "name": "Vulkan's Anvil / Наковальня Вулкана",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "iTsXhwtPoCtRK0AO",
+  "system": {
+    "description": "<p>Псайкер черпает силу из непоколебимой стойкости, которой славятся Саламандры, и становится неприступной скалой для своих врагов. Мало что может сломить или сдвинуть псайкера, пока он поддерживает эту психосилу. Псайкер получает +PR×2 к S и –PR×2 к A. Псайкер получает Unnatural T (+PR), после чего получает +T.b Аблативных Ран, которые в начале каждого хода псайкера восстанавливаются на +2. Также, псайкер получает трейты Auto–Stabilized и Sturdy.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Прометей",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Drakeskin",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "Сам",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание. Психотест: W–30. Треб.: PR 6+, Drakeskin. Псайкер черпает силу из непоколебимой стойкости, которой славятся Саламандры, и становится неприступной скалой для своих врагов. Мало что может сломить или сдвинуть псайкера, пока он поддерживает эту психосилу. Псайкер получает +PR×2 к S и –PR×2 к A. Псайкер получает Unnatural T (+PR), после чего получает +T.b Аблативных Ран, которые в начале каждого хода псайкера восстанавливаются на +2. Также, псайкер получает трейты Auto–Stabilized и Sturdy.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ПРОМЕТЕЙ», стр. 63"
+  },
+  "_id": "giBxR9ljzeBlvDGO",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!giBxR9ljzeBlvDGO"
+}

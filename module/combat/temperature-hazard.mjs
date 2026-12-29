@@ -37,7 +37,7 @@
 import { isWorldTimeCooldownReady } from "../rules/cooldown.mjs";
 import { tempEffect } from "../constants/environment.mjs";
 import { readEnvForScene, currentScene } from "../constants/scene-nexus.mjs";
-import { tempHazardIntervalSeconds, BREEZE_CAPABILITY, BURNING_BODY_CAPABILITY, COLD_IMMUNE_CAPABILITY, TEMPERATURE_IMMUNE_CAPABILITY } from "../rules/temperature-hazard.mjs";
+import { tempHazardIntervalSeconds, BREEZE_CAPABILITY, BURNING_BODY_CAPABILITY, COLD_IMMUNE_CAPABILITY, TEMPERATURE_IMMUNE_CAPABILITY, HEAT_IMMUNE_CAPABILITY } from "../rules/temperature-hazard.mjs";
 import { bloodReplacementSub } from "../rules/blood-replacement.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { hasTalentCapability } from "../rules/ability-by-key.mjs";
@@ -62,6 +62,8 @@ export function temperatureImmunity(actor, kind = null) {
   if (hasRuleFlag(actor, BREEZE_CAPABILITY)) return "Бриз держит вокруг комфортную температуру";
   // Холодная Кровь (стр. 351) и подобное: иммунитет только к экстремальному холоду.
   if (kind === "cold" && hasRuleFlag(actor, COLD_IMMUNE_CAPABILITY)) return "иммунитет к экстремальному холоду";
+  // Охладитель (стр. 231): «защита от экстремально высоких температур».
+  if (kind === "hot" && hasRuleFlag(actor, HEAT_IMMUNE_CAPABILITY)) return "иммунитет к экстремальной жаре";
   if (hasRuleFlag(actor, TEMPERATURE_IMMUNE_CAPABILITY)) return "иммунитет к экстремальному холоду и жаре";
   // Подавленное тестом W+0 пламя (combat/burning-body.mjs) гасит мутацию через
   // isItemActive — иммунитет тогда сам пропадает из hasRuleFlag.

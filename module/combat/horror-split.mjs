@@ -87,6 +87,15 @@ export async function spawnHorrorSplit(actorUuid, count, into) {
   return { ok: true, count: created.length };
 }
 
+/** Сокет у ГМа: во что и на сколько делится Ужас, ГМ считает сам — от игрока только сам Ужас ниже 0 Ран. */
+export async function applyHorrorSplitRelay(data) {
+  const doc = await fromUuid(String(data?.actorUuid ?? "")).catch(() => null);
+  const orig = doc?.actor ?? doc;
+  const into = horrorSplitInto(orig);
+  if (!into || !(Number(orig.system?.wounds?.critical) > 0)) return { ok: false, reason: "это не Ужас с Ранами ниже 0." };
+  return spawnHorrorSplit(orig.uuid, horrorSplitCount(underTransmogrification(orig)), into);
+}
+
 /** Кнопка: ГМ — напрямую, игрок — сокет-релей. */
 export async function requestHorrorSplit(actorUuid, count, into) {
   if (game.user?.isGM) {
@@ -95,6 +104,6 @@ export async function requestHorrorSplit(actorUuid, count, into) {
     return res;
   }
   if (!game.users?.activeGM) { ui.notifications?.warn("Нет активного МИ — Ужасов разместит МИ."); return { ok: false }; }
-  sendToGM("horrorSplit", { actorUuid, count, into });
+  sendToGM("horrorSplit", { actorUuid });
   return { ok: true, pending: true };
 }

@@ -1,0 +1,47 @@
+{
+  "name": "Empyric Lodestone / Эмпирический Магнетизм",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "JsRAhcVWBFWdO93Q",
+  "system": {
+    "description": "<p>Псайкер создает эмпирические магнитные зоны, а затем прикрепляет их к противникам, помогая союзной технике стрелять по ним. Все атаки Техники и Транспорта по целям этой психосилы получают бонус +3×PR и игнорируют скорость цели.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Доминус и санктик",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Tech–Use+10",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение (PR×2). Психотест: W–20. Треб.: PR 6+, Tech–Use+10. Псайкер создает эмпирические магнитные зоны, а затем прикрепляет их к противникам, помогая союзной технике стрелять по ним. Все атаки Техники и Транспорта по целям этой психосилы получают бонус +3×PR и игнорируют скорость цели.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ДОМИНУС И САНКТИК», стр. 68"
+  },
+  "_id": "ZjD2ikfAOW56RgCV",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!ZjD2ikfAOW56RgCV"
+}

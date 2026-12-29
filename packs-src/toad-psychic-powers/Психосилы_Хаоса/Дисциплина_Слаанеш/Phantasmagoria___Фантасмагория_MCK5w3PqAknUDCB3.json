@@ -1,0 +1,47 @@
+{
+  "name": "Phantasmagoria / Фантасмагория",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "HZMzXHPH5p2i50Al",
+  "system": {
+    "description": "<p>Псайкер вливает в разум цели видения страха, ужаса, наслаждения, экстаза. Цель разрывается между двумя гранями и либо погибает от сенсорный перегрузки, либо сходит с ума. Цель получает штраф к тесту –15 если у нее нет следующих талантов: Resistance (Fear) или Fearless и Cold Hearted. Если цель провалила тест, псайкер выбирает что с ней случится:</p><p>1. Цель входит в Ярость на Провалы Раундов и атакует только саму себя своими сильнейшими атаками.</p><p>2. Цель получает 1d10 непоглощаемого X урона в голову за каждый провал.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 400,
+    "discipline": "slaanesh",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×20м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Изменение. Психотест: W–30 vs W+0. Треб.: PR 4+. Псайкер вливает в разум цели видения страха, ужаса, наслаждения, экстаза. Цель разрывается между двумя гранями и либо погибает от сенсорный перегрузки, либо сходит с ума. Цель получает штраф к тесту –15 если у нее нет следующих талантов: Resistance (Fear) или Fearless и Cold Hearted. Если цель провалила тест, псайкер выбирает что с ней случится: 1. Цель входит в Ярость на Провалы Раундов и атакует только саму себя своими сильнейшими атаками. 2. Цель получает 1d10 непоглощаемого X урона в голову за каждый провал.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Слаанеш», стр. 93"
+  },
+  "_id": "MCK5w3PqAknUDCB3",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!MCK5w3PqAknUDCB3"
+}

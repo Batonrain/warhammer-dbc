@@ -42,7 +42,7 @@ function packFiles(pack) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) { walk(full); continue; }
-      if (!entry.name.endsWith(".json") || entry.name.startsWith("_")) continue;
+      if (!entry.name.endsWith(".json") || entry.name === "_Folder.json") continue;
       out.push(full);
     }
   };

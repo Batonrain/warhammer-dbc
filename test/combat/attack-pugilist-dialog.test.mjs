@@ -93,7 +93,7 @@ describe("Тяжёлый Хук: отказ от второй руки", () => {
   it("Хук вместе с «Обе руки» — отказ, атаки нет, метка не ставится", async () => {
     const { a, fist } = boxer([byName(HAY), { id: "fist2", name: "Fist 2", type: "weapon", system: { weaponClass: "melee", equipped: true } }]);
     const p = showAttackDialog(a, fist, {});
-    await captured.press("roll", form(["haymaker"], { "#atk-dual-wield": true, "#atk-off-hand": "fist2" }));
+    await captured.press("roll", form(["haymaker"], { "#atk-dual-wield": { checked: true, value: "on", dataset: { offId: "fist2" }, addEventListener: () => {} } }));
     expect(captured.chat.filter(m => /roll-technique-block/.test(m.content ?? ""))).toHaveLength(0);
     expect(a.getFlag(NS, HAYMAKER_FORFEIT_FLAG)).toBeUndefined();
     captured.dismiss();
@@ -104,7 +104,7 @@ describe("Тяжёлый Хук: отказ от второй руки", () => {
     const { a, fist } = boxer([byName(HAY), { id: "fist2", name: "Fist 2", type: "weapon", system: { weaponClass: "melee", equipped: true } }],
       { flags: { [`${NS}.${HAYMAKER_FORFEIT_FLAG}`]: true } });
     const p = showAttackDialog(a, fist, {});
-    await captured.press("roll", form([], { "#atk-dual-wield": true, "#atk-off-hand": "fist2" }));
+    await captured.press("roll", form([], { "#atk-dual-wield": { checked: true, value: "on", dataset: { offId: "fist2" }, addEventListener: () => {} } }));
     expect(captured.chat.filter(m => /roll-technique-block/.test(m.content ?? ""))).toHaveLength(0);
     captured.dismiss();
     await p;

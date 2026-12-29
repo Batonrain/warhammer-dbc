@@ -47,12 +47,12 @@
            {{#if system.breached}}checked{{/if}}
            style="margin:0 6px;"/>
 
-    <label class="wr-label" style="margin-left:10px;">Макс. Ловкость</label>
+    <span class="wr-pair"><label class="wr-label" style="margin-left:10px;">Макс. Ловкость</label>
     <input type="number" name="system.maxAgility"
-           value="{{system.maxAgility}}" min="0" class="wr-input-xs"/>
+           value="{{system.maxAgility}}" min="0" class="wr-input-xs"/></span>
 
     {{#if (eq system.armorType "power")}}
-    <label class="wr-label drug-fx-cb-label" style="margin-left:10px;"
+    <label class="wr-label drug-fx-cb-label armor-power-toggle" style="margin-left:10px;"
            title="Выключенная силовая броня получает Max.A 35 и больше не нейтрализует свой вес в расчёте переносимого веса (стр. 233).">
       <input type="checkbox" name="system.active" {{#if system.active}}checked{{/if}}/>
       Включена
@@ -156,8 +156,8 @@
     <div class="armor-power-note">
       Имеет свойства <b>Hard</b>, <b>Heavy</b> и <b>Sealed</b>.
       Не имеет Max.A (встроенные приводы). Бонус S по профилю брони.
-      Не учитывается в весе переносимого. Размер +1 (мин. 4).
-      Штраф −10 на тонкие манипуляции.
+      Не учитывается в весе переносимого. Размер не ниже 1.
+      Штраф −10 на тонкие манипуляции (у Лёгкой, Саббат и Врантин нет ни этого штрафа, ни Размера).
     </div>
     <div class="weapon-row">
       <label class="wr-label">Бонус S</label>

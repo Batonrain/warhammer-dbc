@@ -146,8 +146,8 @@ describe("проводка: окно, хук, реестр", () => {
   it("окно метит обе карточки пары общим dualPairId и руками", () => {
     const src = read("module/sheets/attack/dialog.mjs");
     expect(src).toMatch(/dualPairId/);
-    expect(src).toMatch(/dualHand: DUAL_HAND_MAIN/);
-    expect(src).toMatch(/dualHand: DUAL_HAND_OFF/);
+    // Вторая рука — своим окном (combat/off-hand-attack.mjs): одна строка метит руку по режиму окна.
+    expect(src).toMatch(/dualHand: offHandPending \? DUAL_HAND_OFF : DUAL_HAND_MAIN/);
     expect(src).toMatch(/tyranthikosEligible/);
   });
 

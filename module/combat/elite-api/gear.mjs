@@ -12,7 +12,7 @@ import { useExtinguisherCharge } from "../extinguisher.mjs";
 import { useCaltrops } from "../caltrops.mjs";
 import { useGlimmerstone } from "../glimmerstone.mjs";
 import { useCleansingSalts } from "../cleansing-salts.mjs";
-import { dedicateExaltedIcon } from "../exalted-icon.mjs";
+import { dedicateExaltedIcon, pickTzeentchFlameBearer } from "../exalted-icon.mjs";
 import { toggleChaosThrone, chaosThroneExtraTurn, feedChaosThrone } from "../chaos-throne.mjs";
 import { armForceRod, dischargeForceRod, ventForceRod } from "../force-rod.mjs";
 import { ejectChempack } from "../chem-ammo.mjs";
@@ -40,6 +40,8 @@ export const API = {
   useCleansingSalts,
   // Возвышенная Икона: посвятить Богу (combat/exalted-icon.mjs, core стр. 262)
   dedicateExaltedIcon,
+  // Икона Тзинча: кто несёт варп-пламя (М2А) — командир выбирает себя или чемпиона.
+  pickTzeentchFlameBearer,
   // Трон Хаоса: у трона, доп. Ход, подпитка щита (combat/chaos-throne.mjs, core стр. 260)
   toggleChaosThrone, chaosThroneExtraTurn, feedChaosThrone,
   // Психосиловой Жезл: взвести, разрядить, спустить (combat/force-rod.mjs, core стр. 262)

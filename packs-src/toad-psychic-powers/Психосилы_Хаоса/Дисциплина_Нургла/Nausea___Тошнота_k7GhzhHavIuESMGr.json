@@ -1,0 +1,47 @@
+{
+  "name": "Nausea / Тошнота",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "1DjShxZ1TiOUysoT",
+  "system": {
+    "description": "<p>Псайкер вызывает дезориентацию и слабость у целей, используя благословение дедушки Нургла. Цели психосилы получает Отравление на Провалы Раундов.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 150,
+    "discipline": "nurgle",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 1,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": 10,
+    "action": "half",
+    "range": "PR×20м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение (PR). Психотест: W+10 vs T+10. Треб.: PR 1+. Псайкер вызывает дезориентацию и слабость у целей, используя благословение дедушки Нургла. Цели психосилы получает Отравление на Провалы Раундов.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Нургла», стр. 94"
+  },
+  "_id": "k7GhzhHavIuESMGr",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!k7GhzhHavIuESMGr"
+}

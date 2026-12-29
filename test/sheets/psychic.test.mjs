@@ -91,6 +91,8 @@ describe("psychic cast attribute resolver", () => {
     const a = actor();
     a.system.skills = { ...(a.system.skills || {}), logic: { total: 47 } };
     expect(resolvePsyCastAttr(a, { discipline: "technomancy", testChar: "int" })).toEqual({ key: "logic", val: 47, abbr: "Логика" });
+    // Техномантия Железных Рук (Жабья Книга Псайкеров) — та же Logic(I).
+    expect(resolvePsyCastAttr(a, { discipline: "Техномантия X–го", testChar: "int" }).key).toBe("logic");
     expect(resolvePsyCastAttr(a, { discipline: "technomancy", testChar: "cor" }).key).toBe("cor");
   });
 

@@ -181,7 +181,9 @@ export async function applyTechMiracleFx(actor, item, { deg = 1, ib = 0, targets
   if (itemHasName(item, "EFM Celerity")) {
     const ap = actor.system?.actionPoints ?? {};
     await actor.update({ "system.actionPoints.value": (Number(ap.value) || 0) + 1 });
-    lines.push("ЭФМ Стремительность: +1 ОД (полудействие) — только на движение, физическую рукопашную или метательную атаку, даже после атак в этот Ход. Не потратили — Реакция на физическое действие (вручную).");
+    // «…даже если он уже совершал атаки в Ход» — лишняя Атака сверх лимита (combat/attack-limit.mjs).
+    await actor.setFlag("warhammer-dbc", "celerityAttacks", (Number(actor.getFlag?.("warhammer-dbc", "celerityAttacks")) || 0) + 1);
+    lines.push("ЭФМ Стремительность: +1 ОД (полудействие) и +1 Атака в этот Ход — только на движение, физическую рукопашную или метательную атаку, даже после атак в этот Ход. Не потратили — Реакция на физическое действие (вручную).");
   }
   // Ксанитские Врата (стр. 391): высвободить запертый ритуал призыва (apps/delayed-summon.mjs).
   if (itemHasName(item, "Xanite Gate")) lines.push(await (await import("../apps/delayed-summon.mjs")).releaseXanite(actor, item));

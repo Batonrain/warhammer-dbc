@@ -16,6 +16,7 @@ import { ACTOR_DATA_MODELS } from "../../module/data/index.mjs";
 import {
   offerTrophyAfterKill, awardTrophy, trophyKillDecision
 } from "../../module/combat/trophy-kill.mjs";
+import { trophyValue } from "../../module/rules/trophy-points.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 function packDoc(dir, idTail) {
@@ -99,28 +100,28 @@ describe("awardTrophy: начисление МИ после его решени�
   it("Собиратель Трофеев: +1; пул растёт, не выше P.b", async () => {
     const killer = actorWith([TROPHY_TAKER()], { perBase: 40, value: 0 }); // P.b 4
     expect(await awardTrophy(killer, { inf: 20, decide: async () => true })).toMatchObject({ awarded: true, amount: 1, added: 1 });
-    expect(killer.system.trophyPoints.value).toBe(1);
-    killer.system.trophyPoints.value = 4;
+    expect(trophyValue(killer)).toBe(1);
+    (killer.system.resourcePools ??= {}).trophy = 4;
     expect(await awardTrophy(killer, { inf: 20, decide: async () => true })).toMatchObject({ awarded: false, reason: "full" });
-    expect(killer.system.trophyPoints.value).toBe(4);
+    expect(trophyValue(killer)).toBe(4);
   });
 
   it("Трофеи Триумфа: Inf 30–59 → 2, 60–79 → 3, 80+ → 4; упирается в максимум P.b (добавлено меньше)", async () => {
     for (const [inf, expected] of [[45, 2], [70, 3], [95, 4]]) {
       const killer = actorWith([TROPHY_TAKER(), TRIUMPH()], { perBase: 90, value: 0 });
       expect(await awardTrophy(killer, { inf, decide: async () => true })).toMatchObject({ awarded: true, amount: expected, added: expected });
-      expect(killer.system.trophyPoints.value).toBe(expected);
+      expect(trophyValue(killer)).toBe(expected);
     }
     const killer = actorWith([TROPHY_TAKER(), TRIUMPH()], { perBase: 40, value: 3 }); // P.b 4, уже 3
     const res = await awardTrophy(killer, { inf: 95, decide: async () => true });
     expect(res).toMatchObject({ amount: 4, added: 1 });
-    expect(killer.system.trophyPoints.value).toBe(4);
+    expect(trophyValue(killer)).toBe(4);
   });
 
   it("МИ решил «не достойна» — ничего не записано", async () => {
     const killer = actorWith([TROPHY_TAKER()], { value: 1 });
     expect(await awardTrophy(killer, { inf: 50, decide: async () => false })).toMatchObject({ awarded: false, reason: "declined" });
-    expect(killer.system.trophyPoints.value).toBe(1);
+    expect(trophyValue(killer)).toBe(1);
   });
 
   it("решению МИ передаются сумма и Inf цели (диалог показывает, что будет)", async () => {

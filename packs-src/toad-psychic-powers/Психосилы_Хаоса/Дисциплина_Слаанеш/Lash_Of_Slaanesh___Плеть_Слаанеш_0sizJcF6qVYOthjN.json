@@ -1,0 +1,47 @@
+{
+  "name": "Lash Of Slaanesh / Плеть Слаанеш",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "HZMzXHPH5p2i50Al",
+  "system": {
+    "description": "<p>Псайкер высвобождает плеть самого Темного Князя, что ранит врагов, разрушает их порядки и наносит ужасающую агонию.</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 350,
+    "discipline": "slaanesh",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "breath",
+    "extraTypes": [],
+    "requirement": "Lashing",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "half",
+    "range": "PR×6м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "1d10+2*PR",
+    "damageType": "rending",
+    "penetration": "0",
+    "effect": "Атака, Психическое Дыхание, Стрельба. Психотест: W–20. Треб.: PR 4+, Lashing. Псайкер высвобождает плеть самого Темного Князя, что ранит врагов, разрушает их порядки и наносит ужасающую агонию.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Слаанеш», стр. 93"
+  },
+  "_id": "0sizJcF6qVYOthjN",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!0sizJcF6qVYOthjN"
+}

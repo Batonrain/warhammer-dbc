@@ -180,6 +180,7 @@
           {{#if g.active}}<span class="poss-gift-dot">⛧</span>{{/if}}
           <span class="poss-gift-name">{{g.name}}</span>
           <span class="poss-gift-cost">{{g.cost}}{{#if g.sym}} · С{{g.sym}}{{/if}}</span>
+          {{#if g.sideLabel}}<span class="poss-gift-side">· {{g.sideLabel}} <button type="button" class="poss-gift-side-btn" data-gift="{{g.name}}" title="Сменить руку Клешни">сменить</button></span>{{/if}}
         </div>
         {{/each}}
       </div>

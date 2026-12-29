@@ -750,7 +750,7 @@ async function tickRoundConditions(actor, updates, lines) {
     // вовсе (условие этого декремента не наступает раньше срока) — метка
     // просто останется висеть без последствий, что и есть книжное «если».
     if (key === "stunned" && blessedFitsRefundDue(actor.getFlag("warhammer-dbc", BLESSED_FITS_PENDING_FLAG), next)) {
-      await changeActorInfamy(actor, 1);
+      await changeActorInfamy(actor, 1, { refund: true });
       updates[`flags.warhammer-dbc.-=${BLESSED_FITS_PENDING_FLAG}`] = null;
       lines.push(`<div class="roll-threshold">🥴 Благословенные Припадки: полный Раунд в Оглушении — Очко Бесчестия вернулось.</div>`);
     }
@@ -875,6 +875,10 @@ export async function processConditionTurnEnd(actor) {
   if (conds.stunned && !conds.hallucinogenic && hasRuleFlag(actor, "sarcophagus.autoWakeFromStun")) {
     await actor.update(conditionRemoveFields("stunned"));
     lines.push(`<div class="roll-threshold">${rollIcon("bolt", "#8fd0ff")}Электрошок саркофага снял Оглушение</div>`);
+  } else if (conds.stunned && hasRuleFlag(actor, "armour.bioMonitor.wakeFromStun")) {
+    // Био-Монитор (стр. 237): «выводя его из Оглушения (но не Ступора)» — без оговорки о Галлюцинациях.
+    await actor.update(conditionRemoveFields("stunned"));
+    lines.push(`<div class="roll-threshold">${rollIcon("bolt", "#8fd0ff")}Электрошок Био-Монитора снял Оглушение</div>`);
   } else if (conds.stunned && hasRuleFlag(actor, "brutePhysiology.shakeOffStun")) {
     // Физиология Громилы (Огрин): «В конце своего Хода Огрин автоматически
     // снимает с себя Оглушение» — без оговорки про Галлюцинации, в отличие

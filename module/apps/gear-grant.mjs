@@ -31,7 +31,7 @@ export const EQUIP_STACKABLE_TYPES = new Set(["weapon", "gear", "ammo", "drug", 
  * надстроек «(+Mono)», «(+Pistol Grip)».
  */
 export const GEAR_INDEX_PACKS = ["weapons", "armor", "gear", "ammunition", "shields", "tools", "armour-systems",
-  "traits", "implants", "weapon-mods", "armor-mods"];
+  "traits", "implants", "weapon-mods", "armor-mods", "chemistry"];
 /**
  * Паки АКТОРОВ, которых выдача кладёт в мир, а не на лист (596-r0: «Hell Stalker
  * (оболочка)» Лорда-Дискорданта — машина из пака vehicles). Ищутся после

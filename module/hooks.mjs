@@ -59,7 +59,7 @@ import { onBeyondHumanCreated }          from "./apps/beyond-human-bind.mjs";
 import { tempInfamyAmount }              from "./rules/temp-infamy.mjs";
 import { inspiringChampionsFor, spendInspiringInfamy } from "./combat/inspiring-presence.mjs";
 import { applyExplosiveActionTurnEnd } from "./combat/explosive-action.mjs";
-import { applyWoundLoss, woundDeathThreshold } from "./rules/wounds.mjs";
+import { applyWoundLoss, woundDeathThreshold, woundLossUpdates } from "./rules/wounds.mjs";
 import { fateBonusOutcome, FATE_BONUS, withoutBoughtSuccess }  from "./rules/fate-bonus.mjs";
 import { attackBoostFor, wrathRerollOpts } from "./rules/focused-wrath.mjs";
 import { focusedWrathOnAttack }            from "./combat/focused-wrath.mjs";
@@ -241,6 +241,7 @@ import { clearLegacyPunisherStacks, markLegacyDeadlyTrapUsed } from "./rules/leg
 import { activateLegacyRegroup, processLegacyRegroupRoundStart } from "./combat/legacy-weapon-regroup.mjs";
 import { processPsychicSprintCombatStart, convertPsychicSprintPending } from "./combat/psychic-sprint.mjs";
 import { activateSabreSecondAttack, clearSabreSecondAttackAtTurnEnd } from "./combat/sabre-second-attack.mjs";
+import { activateOffHandAttack, clearOffHandAttackAtTurnEnd, OFF_HAND_PENDING_FLAG } from "./combat/off-hand-attack.mjs";
 import { rollStunningLegacyCheck } from "./combat/legacy-weapon-stunning.mjs";
 import { rollLegacyReaperTest } from "./combat/legacy-weapon-reaper.mjs";
 import { clearTaintedBladeBuffs } from "./combat/wrapped-in-chaos.mjs";
@@ -544,6 +545,22 @@ export function registerHooks() {
       });
     });
 
+    // Компиляция Славословия (макет UI 27.12): «✓ Скомпилировано — отметить» в карточке
+    // «Компиляция Славословия» — тот же путь, что «⚙ Компилировать» на вкладке ТЕХ.
+    html.querySelectorAll(".tech-compile-card-btn").forEach(btn => {
+      btn.addEventListener("click", async (ev) => {
+        ev.preventDefault();
+        const { actorUuid, itemId } = ev.currentTarget.dataset;
+        const actor = await fromUuid(actorUuid);
+        const item = actor?.items?.get(itemId);
+        if (!item) return ui.notifications?.warn("Техночудо не найдено — возможно, удалено.");
+        if (!actor.isOwner) return ui.notifications?.warn("Отметить компиляцию может только владелец персонажа.");
+        if (item.system?.compiled) return ui.notifications?.info(`«${item.name}» уже скомпилировано.`);
+        const { compileSlavoslovie } = await import("./sheets/tabs/tech.mjs");
+        await compileSlavoslovie(actor, item);
+      });
+    });
+
     // Делегированный тест (wdbc-uez7) — карточка запроса, отправленная
     // requestDelegatedTest (module/rules/delegate-test.mjs): кнопка несёт
     // весь payload в data-payload, никакого поиска по actorId не нужно.
@@ -790,7 +807,7 @@ export function registerHooks() {
           const handled = await showMountedDodgeDialog(actor, extraMod, hitsCount, attackerUuid, attackId, parseInt(ds.evadeCost || "1"));
           if (handled !== null) return;
         }
-        await _performDodge(actor, { extraMod, forcedReroll: ds.forceReroll || "", hitsCount, attackerUuid, isMelee: ds.melee === "1", burst, attackerIsHorde, attackId, itemUuid, grappleAttack: ds.grapple === "1", evadeCost: parseInt(ds.evadeCost || "1") });
+        await _performDodge(actor, { extraMod, forcedReroll: ds.forceReroll || "", hitsCount, attackerUuid, isMelee: ds.melee === "1", burst, attackerIsHorde, attackId, itemUuid, grappleAttack: ds.grapple === "1", evadeCost: parseInt(ds.evadeCost || "1"), attackMessageId: message.id });
       });
     });
 
@@ -948,6 +965,55 @@ export function registerHooks() {
       });
     }
 
+    // Возвышенная Икона Тзинча (М2А): кнопка карточки начала боя — окно выбора носителя пламени.
+    html.querySelectorAll(".wh-flame-pick-btn").forEach(btn => btn.addEventListener("click", async ev => {
+      ev.preventDefault();
+      const doc = await fromUuid(ev.currentTarget.dataset.actorUuid).catch(() => null);
+      const { pickTzeentchFlameBearer } = await import("./combat/exalted-icon.mjs");
+      const err = await pickTzeentchFlameBearer(doc?.actor ?? doc);
+      if (typeof err === "string") ui.notifications.warn(err);
+    }));
+
+    // Тест проклятья перед расстройством (М3В): одна попытка с карточки.
+    html.querySelectorAll(".wh-curse-test-btn").forEach(b => {
+      if (cardOnceUsed(message, "curseTestUsed")) b.disabled = true;
+      b.addEventListener("click", async ev => {
+        ev.preventDefault();
+        const el = ev.currentTarget;
+        const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
+        if (!actor?.isOwner) return;
+        const { rollCurseTest } = await import("./combat/curse-test.mjs");
+        if (await runCardOnce(message, "curseTestUsed", () => rollCurseTest(actor), "Тест проклятья с этой карточки уже брошен.")) el.disabled = true;
+      });
+    });
+
+    // Заразное проклятье Вульфена (М3В): ГМ отмечает Волков, +1 Порчи.
+    html.querySelectorAll(".wh-wulfen-infect-btn").forEach(btn => btn.addEventListener("click", async ev => {
+      ev.preventDefault();
+      const el = ev.currentTarget;
+      el.disabled = true;
+      const { applyWulfenContagion } = await import("./combat/wulfen.mjs");
+      await applyWulfenContagion(message, html);
+    }));
+
+    // Проклятье Земли (М3В): ГМ применяет Порчу или снимает месяцы («был дома / в Стазисе»).
+    html.querySelectorAll(".wh-earth-apply, .wh-earth-skip").forEach(btn => btn.addEventListener("click", async ev => {
+      ev.preventDefault();
+      const el = ev.currentTarget;
+      el.disabled = true;
+      const { resolveEarthCurseCard } = await import("./combat/earth-curse.mjs");
+      await resolveEarthCurseCard(message, el);
+    }));
+
+    // Кадило (М6А): попадание газом из Химии — кнопка применяет яд к цели или к самому атакующему.
+    html.querySelectorAll(".wh-censer-gas-btn").forEach(btn => btn.addEventListener("click", async ev => {
+      ev.preventDefault();
+      const el = ev.currentTarget;
+      const { applyCenserGas } = await import("./combat/censer.mjs");
+      el.disabled = true;
+      await applyCenserGas(el.dataset.modUuid, el.dataset.recipientUuid);
+    }));
+
     // «Откатить урон (ГМ)» (combat/damage-undo.mjs, Sahara 596-r13): закрытая
     // карточка ГМу после аннулированной За Гранью Человека атаки.
     html.querySelectorAll(".wh-damage-undo-btn").forEach(btn => {
@@ -1102,7 +1168,7 @@ export function registerHooks() {
           await postTestCard(killer, {
             icon: rollIcon("skull", "#c9a24a"),
             title: `Трофей засчитан — ${esc(killer.name)}`,
-            lines: [`<div class="roll-threshold">+${outcome.added} Очков Трофеев (${killer.system?.trophyPoints?.value}/${killer.system?.trophyPoints?.max}).</div>`]
+            lines: [`<div class="roll-threshold">+${outcome.added} Очков Трофеев (${outcome.after}/${outcome.max}).</div>`]
           }, { sound: false });
         } else if (outcome?.reason === "full") ui.notifications.warn("⚠️ Пул Очков Трофеев уже полон (максимум P.b).");
         else if (outcome?.reason === "noPool") ui.notifications.warn("⚠️ У убийцы нет Очков Трофеев.");
@@ -1770,7 +1836,7 @@ export function registerHooks() {
             return ui.notifications.warn(`⚠️ ${actor.name}: Помазанник — раз в Раунд, уже было.`);
           await markRoundCapabilityUsed(actor, ANOINTED_PARRY_CAPABILITY);
         }
-        await _performParry(actor, { freeReaction: anointed ? "Помазанник" : "", extraMod, attackerUuid: ds.attackerUuid || "", hitsCount, burst, attackerIsHorde, isMelee, attackerWeaponUuid: ds.attackerWeaponUuid || "", attackId: ds.attackId || "", evadeCost: parseInt(ds.evadeCost || "1"),
+        await _performParry(actor, { freeReaction: anointed ? "Помазанник" : "", extraMod, attackerUuid: ds.attackerUuid || "", hitsCount, burst, attackerIsHorde, isMelee, attackerWeaponUuid: ds.attackerWeaponUuid || "", attackId: ds.attackId || "", attackMessageId: message.id, evadeCost: parseInt(ds.evadeCost || "1"),
           chomper: ds.chomper === "1", forAlly: ds.bodyguardUuid ? (ds.forAlly || "") : "",
           // База атаки с этой карточки — для Пересилить (Берсерк): действует только против Полной Атаки.
           attackBaseKey: message.flags?.["warhammer-dbc"]?.attack?.opts?.baseKey || "" });
@@ -2548,7 +2614,8 @@ export function registerHooks() {
     }
     // Пороги Порчи и Cor 100 (core-10 п.5–7): кнопки карточек.
     for (const [sel, kind] of [[".wh-cor-mutation-btn", "mutation"], [".wh-pure-test-btn", "pure"], [".wh-cor-brink-btn", "brink"],
-                               [".wh-cor-ascend-btn", "ascend"], [".wh-cor-turn-btn", "turn"], [".wh-cor-faith-btn", "faith"]]) {
+                               [".wh-cor-ascend-btn", "ascend"], [".wh-cor-turn-btn", "turn"], [".wh-cor-faith-btn", "faith"],
+                               [".wh-cor-wulfen-btn", "wulfen"], [".wh-wulfen-undo-btn", "wulfenUndo"]]) {
       html.querySelectorAll(sel).forEach(b => {
         // Одно решение на карточку (ревью core-10): старая кнопка после F5 не срабатывает второй раз.
         if (cardOnceUsed(message, "corCardUsed")) b.disabled = true;
@@ -4705,7 +4772,9 @@ export function registerHooks() {
         ev.preventDefault();
         const el = ev.currentTarget;
         el.disabled = true;
-        await resolveResistClick({ ...el.dataset });
+        // Окно закрыто, участник не найден или сбой — кнопка возвращается (аудит 25.12).
+        const res = await resolveResistClick({ ...el.dataset }).catch(e => { console.error(e); return null; });
+        if (!res) el.disabled = false;
       });
     });
 
@@ -4739,6 +4808,21 @@ export function registerHooks() {
         ev.preventDefault();
         const ds = ev.currentTarget.dataset;
         await activateSabreSecondAttack(ds.attackerUuid, ds.itemId);
+      });
+    });
+
+    // Обе руки (combat/off-hand-attack.mjs) — кнопка второй руки на карточке первой. Метка снята
+    // (ударила, Ход кончился) или взведена уже другой парой — кнопка не рисуется.
+    html.querySelectorAll(".wh-off-hand-attack-btn").forEach(btn => {
+      const ds = btn.dataset;
+      const attacker = globalThis.fromUuidSync?.(ds.attackerUuid);
+      if (attacker && attacker.getFlag?.("warhammer-dbc", OFF_HAND_PENDING_FLAG)?.pairId !== ds.pairId) {
+        btn.closest(".wh-off-hand-attack")?.remove();
+        return;
+      }
+      btn.addEventListener("click", async (ev) => {
+        ev.preventDefault();
+        await activateOffHandAttack(ds.attackerUuid);
       });
     });
 
@@ -5746,6 +5830,19 @@ export async function _executeSoulBurn(attacker, target, { weaponId = "", heart 
   const kenetaiBlock = await kenetaiSoulBurnGate(attacker);
   if (kenetaiBlock) return ui.notifications.warn(`⚠️ ${kenetaiBlock}`);
   if (sbTag) await attacker.setFlag?.("warhammer-dbc", SOUL_BURN_WEAPONS_FLAG, markSoulBurn(sbState, sbTag, weaponId));
+  const progress = { dealt: false };
+  try {
+    await _soulBurnRolls(attacker, target, progress);
+  } catch (e) {
+    // Сбой посреди Выжигания до урона (фидбек 27.12) — «1 раз в Раунд» не тратится.
+    if (sbTag && !progress.dealt) await (sbState ? attacker.setFlag?.("warhammer-dbc", SOUL_BURN_WEAPONS_FLAG, sbState)
+      : attacker.unsetFlag?.("warhammer-dbc", SOUL_BURN_WEAPONS_FLAG));
+    throw e;
+  }
+}
+
+/** Броски, урон и карточка Выжигания Души — после всех запретов и метки Раунда. */
+async function _soulBurnRolls(attacker, target, progress = {}) {
   // Божественная Защита цели (wdbc-nzzgn): на 10 по d10 эффект игнорируется.
   if (await tryDivineProtection(target, "Выжигание Души")) return;
   const allRolls = [];
@@ -5812,8 +5909,9 @@ export async function _executeSoulBurn(attacker, target, { weaponId = "", heart 
     const cilice = await (await import("./combat/body-gear.mjs")).ciliceTransfer(target, bond.net);
     const dmg   = cilice.own;
     // Непоглощаемый урон напрямую в Раны (затем в Критические)
-    const { currentWounds, newWounds, newCritical, maxWounds, gotCritical } =
-      await applyWoundLoss(target, dmg);
+    const { currentWounds, newWounds, newCritical, maxWounds, gotCritical, relayFailed } =
+      await soulBurnWoundLoss(target, dmg, attacker);
+    progress.dealt = !relayFailed;
 
     const soulDestroyed = newCritical >= woundDeathThreshold(maxWounds);
     dmgNote = `
@@ -5824,7 +5922,7 @@ export async function _executeSoulBurn(attacker, target, { weaponId = "", heart 
         ${infernalClawsButton(attacker, { destroyed: soulDestroyed, wb: target.system.characteristics?.wp?.bonus })}
         ${soulDestroyed ? `<div class="roll-threshold" style="color:#8b0000;"><b>${rollIcon("skull","#ff6b6b")}Душа разорвана на куски — цель уничтожена!</b></div>` : ""}
         ${cilice.note}
-        ${await _reaperWeave(attacker, target, dmg, maxWounds)}
+        ${await _reaperWeave(attacker, target, relayFailed ? 0 : dmg, maxWounds)}
       </div>`;
   }
 
@@ -5848,6 +5946,23 @@ export async function _executeSoulBurn(attacker, target, { weaponId = "", heart 
       `<details class="roll-dice-details"><summary>Показать кубы</summary>${(await Promise.all(allRolls.map(r => r.render()))).join("")}</details>`
     ]
   }, { rolls: allRolls });
+}
+
+// Цель не своя (обычно NPC МИ): Раны пишет МИ через релей, карточка — по тому же расчёту.
+async function soulBurnWoundLoss(target, dmg, attacker) {
+  if (game.user?.isGM || target.isOwner !== false || !(dmg > 0)) return applyWoundLoss(target, dmg);
+  const w = target.system?.wounds ?? {};
+  const upd = woundLossUpdates(target.system, dmg);
+  const { writeToTarget } = await import("./combat/gm-relay.mjs");
+  const currentCritical = Number(w.critical) || 0;
+  // МИ нет в игре — урон не записан: карточка показывает Раны без изменений.
+  if (!await writeToTarget(target, { kind: "soulBurnDamage", amount: dmg }, attacker)) {
+    return { currentWounds: Number(w.value) || 0, newWounds: Number(w.value) || 0, newCritical: currentCritical,
+      maxWounds: Number(w.effectiveMax ?? w.max) || 0, gotCritical: false, relayFailed: true };
+  }
+  const newCritical = upd["system.wounds.critical"];
+  return { currentWounds: Number(w.value) || 0, newWounds: upd["system.wounds.value"], newCritical,
+    maxWounds: Number(w.effectiveMax ?? w.max) || 0, gotCritical: newCritical > (Number(w.critical) || 0) };
 }
 
 /**
@@ -6776,6 +6891,11 @@ function _attachFateContextMenu(message, html) {
   Hooks.on("updateCombat", (combat, changed) => {
     if (changed?.round !== undefined || changed?.turn !== undefined) refreshRunDownHelpless(combat);
   });
+  // Дар «Клешня» получен — окно выбора руки (ответ Сергея 26.12, 11А). Тот же клиент, что выдал Дар.
+  Hooks.on("createItem", async (item, options, userId) => {
+    if (userId !== game.user?.id || item?.type !== "talent" || !item.parent || !/Дар: Клешня/.test(item.name ?? "")) return;
+    await (await import("./sheets/tabs/possession.mjs")).chooseClawSide(item.parent);
+  });
   // BONE-Head: вошёл в ауру Дискорданта (Haywire 7) — Ступор на 1 Раунд.
   // Только у клиента, выдавшего Черту-метку, — иначе Ступор наложил бы каждый.
   Hooks.on("createItem", async (item, options, userId) => {
@@ -7117,6 +7237,10 @@ function _attachFateContextMenu(message, html) {
       // тест Cor+10 или 1 Порчи, если насыщений было меньше 4 — та же
       // worldTime-плоскость, что и temp-grant выше, просто месячный масштаб.
       if (flags.has(WARP_EATER_FLAG)) await processWarpEaterMonthCheck(actor, now);
+      // Проклятье Земли (VI, М3В): месяцы вдали от Фенриса сверх 20 лет — карточка ГМу.
+      await (await import("./combat/earth-curse.mjs")).processEarthCurse(actor, now, tickDt);
+      // Вульфен (VI, М3В): раз в сутки — карточка ГМу, кого из Волков рядом заразить.
+      await (await import("./combat/wulfen.mjs")).processWulfenContagion(actor, now);
       // Дестабилизация формы демона (wdbc-1rno, Рыцарь Бога): нужен именно
       // dt хука (не пересчитанный самим worldTime) — пока Хозяин верхом,
       // срок сдвигается на РОВНО прошедшее время, а не сбрасывается заново.
@@ -7310,6 +7434,8 @@ function _attachFateContextMenu(message, html) {
     // Смена Позиции (Талант Скорости): карточка «кто может подвигаться на
     // Полудвижение сразу после Инициативы» — тем же GM-гейтом, что соседи.
     if (game.user.isGM) await postRepositionCard(combat);
+    // Возвышенная Икона Тзинча (М2А): командир выбирает носителя варп-пламени — карточка с кнопкой.
+    if (game.user.isGM) await (await import("./combat/exalted-icon.mjs")).offerTzeentchFlamePick(combat);
   });
 
   // Психический Рывок, брошенный вне боя, ждёт на акторе: хук combatStart звучит до обновления боя
@@ -7418,6 +7544,8 @@ function _attachFateContextMenu(message, html) {
         // Сабля (wdbc-f6j9y): несовершённая вторая атака Верховой Атаки
         // сгорает с концом Хода всадника.
         await step("clearSabreSecondAttackAtTurnEnd", () => clearSabreSecondAttackAtTurnEnd(prevActor));
+        // Обе руки: несделанная атака второй рукой сгорает с концом Хода (combat/off-hand-attack.mjs).
+        await step("clearOffHandAttackAtTurnEnd", () => clearOffHandAttackAtTurnEnd(prevActor));
         // Кровотечение/Горение (wdbc-j3yf) — книга бьёт ими «в конце своего
         // Хода», не в начале следующего.
         await step("processConditionTurnEnd", () => processConditionTurnEnd(prevActor));
@@ -8190,6 +8318,11 @@ function _degWord(n) {
 }
 
 // ── Красивое сообщение инициативы ────────────────────────────────────────
+  // 12А: смена Мастерской → окно МИ «Сдвинуть Календарь?» (apps/craft-workshop.mjs).
+  Hooks.on("createChatMessage", (message) => {
+    const shift = message.flags?.["warhammer-dbc"]?.workshopShift;
+    if (shift && game.user?.isGM) import("./apps/craft-workshop.mjs").then(m => m.offerWorkshopTime(shift));
+  });
   Hooks.on("createChatMessage", (message) => {
     // Foundry сам создаёт сообщение при броске инициативы
     // Нам не нужно дублировать — стандартное сообщение достаточно

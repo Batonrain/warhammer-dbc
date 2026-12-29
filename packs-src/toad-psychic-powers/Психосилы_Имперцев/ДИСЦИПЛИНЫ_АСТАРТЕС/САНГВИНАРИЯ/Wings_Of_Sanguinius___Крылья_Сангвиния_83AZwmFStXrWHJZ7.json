@@ -1,0 +1,47 @@
+{
+  "name": "Wings Of Sanguinius / Крылья Сангвиния",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "bCEyPOWd6vHfDlfi",
+  "system": {
+    "description": "<p>Псайкер получает возможность летать за счет кровавых крыльев, что появляются из–за его спины. Псайкер может даровать эти крылья как только самому себе, так и союзникам, но это стоит 5 Кровавой Жертвы за одну пару крыльев. Эти крылья даруют трейт Flyer (PR×3). Если у цели психосилы нету Operate(Aeronautica), то он получает Operate(Aeronautica)+0. Они позволяют за Реакцию безопасно приземляться с любой высоты. Не ограничивает в маневрах и движении, позволяя как зависать в воздухе, так и совершать натиск.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Сангвинария",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "The Sanguine Sword",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -10,
+    "action": "full",
+    "range": "PR×50м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Генное Наследие, Изменение (PR), Кровавая Жертва (5). Психотест: W–10. Треб.: PR 6+, The Sanguine Sword. Псайкер получает возможность летать за счет кровавых крыльев, что появляются из–за его спины. Псайкер может даровать эти крылья как только самому себе, так и союзникам, но это стоит 5 Кровавой Жертвы за одну пару крыльев. Эти крылья даруют трейт Flyer (PR×3). Если у цели психосилы нету Operate(Aeronautica), то он получает Operate(Aeronautica)+0. Они позволяют за Реакцию безопасно приземляться с любой высоты. Не ограничивает в маневрах и движении, позволяя как зависать в воздухе, так и совершать натиск.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «САНГВИНАРИЯ», стр. 58"
+  },
+  "_id": "83AZwmFStXrWHJZ7",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!83AZwmFStXrWHJZ7"
+}

@@ -535,7 +535,7 @@ function tzeentchFlameSection(list, { actorUuid = "" }) {
     </button>`).join("");
   return `
   <div class="roll-apply-dmg-section">
-    <div class="roll-wprop-note">🔥 Возвышенная Икона (Тзинч): первая попавшая атака — добавочное попадание варп-пламенем ${esc(list[0].formula)} (подчинённых: ${list[0].subordinates}), E, Pen 0, Warp Weapon; Избегать нельзя.</div>
+    <div class="roll-wprop-note">🔥 Варп-пламя Тзинча (раз за бой на группу, израсходовано): добавочное попадание варп-пламенем ${esc(list[0].formula)} (подчинённых: ${list[0].subordinates}), E, Pen 0, Warp Weapon; Избегать нельзя.</div>
     ${buttons}
   </div>`;
 }
@@ -1126,6 +1126,8 @@ export function attackCard({
   // Непустой — карточка первой атаки Сабли рисует кнопку второй
   // (combat/sabre-second-attack.mjs::activateSabreSecondAttack, hooks.mjs).
   sabreSecondAttackItemId = "",
+  // Обе руки (combat/off-hand-attack.mjs): { pairId, name } — карточка первой руки рисует кнопку второй.
+  offHandButton = null,
   // Данные для урона по Орде: Rng нужен Распылению, burst — Таланту «Свинцовый
   // Дождь», uuid — чтобы найти Таланты и Размер стрелка, hordeHits — раскладка
   // попаданий правилом «Прячась в Орде» (combat/horde-tokens.mjs).
@@ -1437,6 +1439,9 @@ export function attackCard({
       sabreSecondAttackNote ? `<div class="roll-wprop-effects"><div class="roll-defense-note">${esc(sabreSecondAttackNote)}</div>${sabreSecondAttackItemId
         ? `<button class="wh-sabre-second-attack-btn" type="button" data-attacker-uuid="${attackerUuid}" data-item-id="${esc(sabreSecondAttackItemId)}">⚔ Сабля: вторая атака (без ОД)</button>`
         : ""}</div>` : "",
+      offHandButton ? `<div class="roll-wprop-effects wh-off-hand-attack">
+        <button class="wh-off-hand-attack-btn" type="button" data-attacker-uuid="${attackerUuid}" data-pair-id="${esc(offHandButton.pairId)}">⚔ Вторая рука${offHandButton.name ? `: ${esc(offHandButton.name)}` : ""}…</button>
+        <div class="roll-defense-note">То же действие, ОД не списываются; до конца Хода.</div></div>` : "",
       soulBurnActorId ? `
     <div class="roll-wprop-effects">
       <button class="wh-soulburn-btn" type="button" data-attacker-id="${soulBurnActorId}" data-weapon-id="${esc(soulBurnWeaponId || "")}"${hitLocLabel === HEART_LOCATION ? ' data-heart="1"' : ""}>

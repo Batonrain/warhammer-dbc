@@ -135,7 +135,8 @@
     "damageStates": [],
     "notes": "<p><b>Адептус Механикус (Тагмата).</b> Тяжелобронированный транспорт-исследователь (AP 50 со всех сторон): подбирает вооружение и модули под задачу. <b>Автономная</b> (50/50/50), <b>Командно-Штабная</b>.</p>",
     "gmNotes": "",
-    "availability": 4
+    "availability": 4,
+    "bookSource": "DoomBC — Машины, стр. 78"
   },
   "items": [
     {
@@ -206,7 +207,6 @@
           "vArc": "−15°..+90°",
           "standard": true,
           "reloads": 10,
-          "slotId": "Q5HqQ2N006KzNPVL",
           "options": [
             "Mauler Bolt Cannon / Болт-Пушка Дробитель",
             "Heavy Flamer / Тяжёлый Огнемёт",

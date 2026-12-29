@@ -40,7 +40,7 @@ import { grappleDodgeBlockReason, isBiteWeapon } from "./grapple.mjs";
 import { hasPugilistTalent, fistBalanceBonus } from "../rules/pugilist-talents.mjs";
 import { parryWeaponFor, strikeLocation, locationAcc, rollStrikeOn, ARMED_VS_UNARMED_PARRY_BONUS, UNARMED_RIPOSTE_COST } from "./unarmed-combat.mjs";
 import { withWitchsEdge } from "./witchs-edge.mjs";
-import { spendReaction }  from "./action-economy.mjs";
+import { spendReaction, canSpendReaction }  from "./action-economy.mjs";
 import { avoidanceVerdict } from "./full-attack-lock.mjs";
 import { terminatorDodgeVerdict } from "../rules/terminator-armour.mjs";
 import { addEvasionSurplus } from "./evasion-pool.mjs";
@@ -114,6 +114,16 @@ export const COMPRESSION_CAPABILITY = "mutation.compression";
 // spendReaction ничего не считает и всегда отдаёт true, поэтому вне боя
 // кнопки продолжают работать как раньше, без ограничений.
 /** Командование («Прикрытие») — ленивый импорт: command-state тянет источники правил. */
+/**
+ * Реакция на Избегание: своя → Прикрытие отряда → обход по «Строгости правил» (его спрашивает сам spendReaction).
+ * Законное Прикрытие пробуется раньше, чем вопрос «вопреки правилу» (ревью 27.12, п. 4 фидбека).
+ */
+async function payDefenseReaction(actor, opts, coverOpts) {
+  if (canSpendReaction(actor, opts)) return spendReaction(actor, opts);
+  if (await borrowCoverReaction(actor, coverOpts)) return true;
+  return spendReaction(actor, opts);
+}
+
 async function borrowCoverReaction(actor, opts = {}) {
   try { return await (await import("./command-state.mjs")).borrowCoverReaction(actor, opts); }
   catch (e) { console.warn("Warhammer DBC | Прикрытие:", e); return null; }
@@ -292,6 +302,8 @@ export function dodgeRefusal(actor) {
 export async function _performDodge(actor, {
   extraMod = 0, forcedReroll = "", hitsCount = 1, attackerUuid = "",
   isMelee = false, burst = false, attackerIsHorde = false, attackId = "", itemUuid = "", grappleAttack = false,
+  // Карточка атаки (id сообщения): урон по ней уже нанесён — после удачной защиты МИ получает откат (8А, 26.12).
+  attackMessageId = "",
   // Огневая Клеть (Талант Стрелка): каждое снятое попадание стоит evadeCost Успехов Уклонения (по умолчанию 1)
   evadeCost = 1,
   // Ускользнуть (переброс после провала): это повтор того же Уклонения от Захвата — Реакция второй раз не тратится
@@ -367,8 +379,7 @@ export async function _performDodge(actor, {
   }
   if (sharedSoul) await spendSharedDefense(actor, attackId);
   else if (!slipReroll && !reroll && !seraphFree
-      && !(await spendReaction(actor, { forDefense: true, attackId, against: attackerActor }))
-      && !(await borrowCoverReaction(actor, { dodge: true }))) return _noReactionCard(actor, "Уклонение");
+      && !(await payDefenseReaction(actor, { forDefense: true, attackId, against: attackerActor }, { dodge: true }))) return _noReactionCard(actor, "Уклонение");
   if (slip !== "none") await markThrottleUsed(actor, SLIP_AWAY_FLAG, "round");
   // Переброс после провала ещё возможен (Талант есть, в этом Раунде не использован, +30 не брали).
   const slipRerollAvailable = !slipReroll && !reroll && slip === "none" && grappleAttack && hasDodgeTalent(actor, "slipAway")
@@ -540,9 +551,19 @@ export async function _performDodge(actor, {
         attackerActor, isMelee, passed, rerolled: !!(reroll || slipReroll) }), "dodge")]
   }, { rolls: [roll], flags: defenceTestFlags(actor, "dodge", {
     extraMod, forcedReroll, hitsCount, attackerUuid, isMelee, burst, attackerIsHorde, attackId, itemUuid, grappleAttack, evadeCost,
-    ...(clairvoyance ? { clairvoyance } : {})
+    attackMessageId, ...(clairvoyance ? { clairvoyance } : {})
   }, { speedAw, logisRoutine, pendulum }, { passed, rerolled: !!(reroll || slipReroll),
     undo: passed ? { momentum: momentumGained, evaded: negated > 0 ? attackId || "" : "", banked: banked ? leftover : 0 } : null }) });
+  await offerUndoAfterDefence(actor, attackMessageId, negated, totalHits);
+}
+
+/** Защита сняла попадания карточки, по которой урон уже нанесён — МИ карточка отката (combat/damage-undo.mjs). */
+async function offerUndoAfterDefence(actor, attackMessageId, negated, total) {
+  if (!attackMessageId || !(negated > 0)) return;
+  try {
+    const { postDefenceDamageUndoOffer } = await import("./damage-undo.mjs");
+    await postDefenceDamageUndoOffer(actor, attackMessageId, { negated, total });
+  } catch (e) { console.warn("Warhammer DBC | Защита: карточка отката урона не создана:", e); }
 }
 
 /**
@@ -887,7 +908,7 @@ async function _applyGazeOfInevitabilityFailure(actor) {
 // вызов при правке было легко.
 export async function _performParry(actor, {
   extraMod = 0, attackerUuid = "", hitsCount = 1, burst = false,
-  attackerIsHorde = false, isMelee = true, attackerWeaponUuid = "", attackId = "",
+  attackerIsHorde = false, isMelee = true, attackerWeaponUuid = "", attackId = "", attackMessageId = "",
   chomper = false, forAlly = "",
   // Парирование без траты Реакции по Таланту (Помазанник — подпись Таланта; hooks.mjs .wh-parry-btn[data-anointed]).
   freeReaction = "",
@@ -1131,8 +1152,7 @@ export async function _performParry(actor, {
 
   if (sharedSoul) await spendSharedDefense(actor, attackId);
   else if (!reroll && !freeReaction
-      && !(await spendReaction(actor, { forDefense: true, attackId, parryAgainst: attackerActor }))
-      && !(await borrowCoverReaction(actor))) return _noReactionCard(actor, "Парирование");
+      && !(await payDefenseReaction(actor, { forDefense: true, attackId, parryAgainst: attackerActor }))) return _noReactionCard(actor, "Парирование");
   await consumePendulum(actor, pendulum, reroll);
   if (reroll) modParts.push(`Переброс: ${esc(reroll.label || "")}`);
   if (freeReaction) modParts.push(`${esc(freeReaction)}: без Реакции`);
@@ -1488,9 +1508,11 @@ export async function _performParry(actor, {
       // Перебросы Черт и Талантов (rules/defence-reroll.mjs) — кнопкой после провала, окна у защиты нет.
       defenceRerollSectionHtml(defenceRerollsFor(actor, "parry", { attackerActor, isMelee, passed, rerolled: !!reroll }), "parry")]
   }, { rolls: allRolls, flags: defenceTestFlags(actor, "parry", {
-    extraMod, attackerUuid, hitsCount, burst, attackerIsHorde, isMelee, attackerWeaponUuid, attackId,
+    extraMod, attackerUuid, hitsCount, burst, attackerIsHorde, isMelee, attackerWeaponUuid, attackId, attackMessageId,
     chomper, forAlly, evadeCost, attackBaseKey, ...(clairvoyance ? { clairvoyance } : {})
   }, { speedAw, useCrossblock, logisRoutine, pendulum }, { passed, rerolled: !!reroll }) });
+  // Парирование за союзника — урон лежит на нём, а не на парирующем: откат МИ делает сам.
+  if (!forAlly) await offerUndoAfterDefence(actor, attackMessageId, negated, totalHits);
 }
 
 /**

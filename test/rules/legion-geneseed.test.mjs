@@ -39,3 +39,14 @@ describe("Каталептический Узел Уничтожителей", (
     expect(PREDICATES.geneSeedChapter({ system: { geneSeed: { legion: "V", chapter: "" } } }, {}, ["V/destroyers"])).toBe(false);
   });
 });
+
+describe("строки Хирургеона (М3В)", () => {
+  it("Серебряный Череп — +20 и ×4; Консорциум — Преимущество; прочие — пусто", async () => {
+    const { surgeonOrderPerks } = await import("../../module/rules/legion-geneseed.mjs");
+    const silver = { system: { race: "astartes", geneSeed: { legion: "XIII", chapter: "silverskulls" } }, items: [] };
+    expect(surgeonOrderPerks(silver).map(p => p.value)).toEqual(["+20", "×4 быстрее"]);
+    expect(surgeonOrderPerks({ system: { race: "astartes", geneSeed: { legion: "III", chapter: "consortium" } }, items: [] }, "III/consortium"))
+      .toEqual([{ label: "Консорциум: работа с Геносеменем", value: "Преимущество" }]);
+    expect(surgeonOrderPerks({ system: { race: "human" }, items: [] })).toEqual([]);
+  });
+});

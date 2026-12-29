@@ -60,6 +60,7 @@
 //    • observerGrant — «видеть его глазами» (rules/observer-vision.mjs): игрокам-владельцам инициатора право
 //      «Наблюдатель» на цель; цель — связанный душой партнёр или носитель-псайбер инициатора. Права пишет только ГМ
 //      (writeViaGM), поэтому и владелец цели шлёт запись ГМу.
+//    • soulBurnDamage — урон Выжигания Души чужой цели (число Ран, 1…200); инициатор — псайкер.
 //    • crownOfThorns — Корона Шипов (руническая вязь, core-9): 1…10 непоглощаемого урона псайкеру, проигравшему
 //      встречный W носителю; нужна вязь у инициатора.
 //    • voltagheistChapel — Вольтагейст Капелла (core-7 п.6): щит-купол союзнику; без полезной нагрузки,
@@ -113,6 +114,7 @@ import { resonanceCap } from "../rules/resonance.mjs";
 import { takenMutationNames, DISTRACTING_LEGACY_FLAG, LEGACY_GUARDIAN_FLAG, incrementPunisherLegacyStack } from "../rules/legacy-weapon.mjs";
 import { sizeOf } from "../rules/predicates.mjs";
 import { isPariah, pariahTouchOutcome } from "../rules/null-zones.mjs";
+import { isPsykerActor } from "../rules/psyker-only.mjs";
 import { revenantStage, isSwornEnemy } from "../rules/revenant.mjs";
 import { possessingParasiteUuid } from "../rules/parasite-trait.mjs";
 import { FATE_SAVE_FAILED_FLAG } from "../rules/death-save.mjs";
@@ -236,6 +238,8 @@ export function medicDataError(data) {
       else if (c === "stunnedRounds" && (value === 0 || value === 1)) continue;
       return `Состояние вне лечения: ${key}`;
     }
+    // Калечение — зеркало ран с шипами: снятие = пустой список (rules/condition-mirrors.mjs).
+    if (key === "system.crippledWounds") { if (Array.isArray(value) && !value.length) continue; return `недопустимое значение: ${key}`; }
     if (/^system\.piercingWounds\.\w+$/.test(key) || /^system\.lostLimbs\.\w+\.\w+$/.test(key)
         || key === "system.wounds.value" || key === "system.wounds.critical") {
       if (isOff(value)) continue;
@@ -367,6 +371,14 @@ export function checkTargetWrite(op, ctx = {}) {
     if (!["", "indoctrination"].includes(op.lock)) return { ok: false, reason: "charDamage: замок" };
     return { ok: true };
   }
+  // Хирургия чужого пациента (находка Аудита 25.12): правила целиком выполняет МИ —
+  // игрок присылает только режим и выбор диалога, записи считает код МИ.
+  if (op.kind === "medicSurgery") {
+    if (!MEDIC_SURGERY_MODES.has(op.mode)) return { ok: false, reason: "medicSurgery: режим" };
+    if (!op.opts || typeof op.opts !== "object" || Array.isArray(op.opts)) return { ok: false, reason: "medicSurgery: выбор" };
+    if (ctx.initiator && ctx.target && ctx.initiator.uuid === ctx.target.uuid) return { ok: false, reason: "medicSurgery: сам себе" };
+    return { ok: true };
+  }
   // Лечение медиком-игроком чужого бойца (QA прогон 32): Раны 0…30 (Первая Помощь,
   // Мед. уход, Отдых с «Доп. Ранами»), метки Первой Помощи — только успех/провал;
   // время ставит ГМ. Себя «лечить» через ГМа нельзя.
@@ -458,6 +470,13 @@ export function checkTargetWrite(op, ctx = {}) {
     const tu = ctx.target?.uuid;
     const linked = !!tu && (soulBondPartners(ctx.initiator).includes(tu) || getPsychicVessel(ctx.initiator)?.uuid === tu);
     return linked ? { ok: true } : { ok: false, reason: "цель не связана с инициатором" };
+  }
+  // Выжигание Души по чужой цели (стр. 289, hooks.mjs::_executeSoulBurn): только число Ран, только от псайкера.
+  if (op.kind === "soulBurnDamage") {
+    if (Object.keys(op).some(k => k !== "kind" && k !== "amount")) return { ok: false, reason: "soulBurnDamage: лишние поля" };
+    if (!Number.isInteger(op.amount) || op.amount < 1 || op.amount > 200) return { ok: false, reason: "soulBurnDamage: урон вне 1…200" };
+    if (!isPsykerActor(ctx.initiator)) return { ok: false, reason: "инициатор не псайкер" };
+    return { ok: true };
   }
   // Корона Шипов (руническая вязь, core-9): 1d10 непоглощаемого урона псайкеру, проигравшему носителю встречный W.
   if (op.kind === "crownOfThorns") {
@@ -846,6 +865,8 @@ export async function hatredTemplate() {
  */
 // «Забрать с разгрузки»: две просьбы вперемешку прошли бы проверку до удаления — предмет задвоился бы.
 // Императив: «прочитал прежний → удалил → создал» — два наложения на одну цель вперемешку дали бы два носителя.
+/** Хирургия и уход, которые МИ выполняет за медика целиком (op «medicSurgery»). */
+export const MEDIC_SURGERY_MODES = new Set(["careAssign", "cauterize", "setLimb", "amputate", "reattach", "gangreneSurgery"]);
 const SERIAL_KINDS = new Set(["apDebt", "grantCognition", "grantEnergy", "imperativeApply", "imperativeExtend", "infoParryCancel", "flameEaterAbsorb", "legacyMark", "rigSteal"]);
 const serialWrite = keyedQueue();
 
@@ -957,7 +978,7 @@ async function _performTargetWrite(target, op, initiator) {
     const { changeActorInfamy } = await import("../apps/infamy-points.mjs");
     return changeActorInfamy(target, 1);
   }
-  if (op.kind === "crownOfThorns") {
+  if (op.kind === "crownOfThorns" || op.kind === "soulBurnDamage") {
     const { applyWoundLoss } = await import("../rules/wounds.mjs");
     return applyWoundLoss(target, Number(op.amount));
   }
@@ -1014,6 +1035,10 @@ async function _performTargetWrite(target, op, initiator) {
   if (op.kind === "imperativeApply" || op.kind === "imperativeExtend") {
     const { performImperativeWrite } = await import("./imperative-write.mjs");
     return performImperativeWrite(target, op, initiator);
+  }
+  if (op.kind === "medicSurgery") {
+    const { applyHealing } = await import("../sheets/tabs/healing.mjs");
+    return applyHealing(initiator, target, { ...op.opts, mode: op.mode });
   }
   if (op.kind === "medicHeal") {
     const { performMedicHeal } = await import("../sheets/tabs/healing.mjs");

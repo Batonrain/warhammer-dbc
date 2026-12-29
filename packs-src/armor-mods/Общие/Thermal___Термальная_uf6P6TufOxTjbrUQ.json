@@ -5,7 +5,7 @@
   "folder": "vAuHo2O7CxjhPObv",
   "system": {
     "description": "Теплоизоляция и нагреватели: защита от экстремально низких температур.",
-    "notes": "Защита от экстремальных температур — иммунитет к окружающей среде, не тестовый модификатор.",
+    "notes": "Механизировано: тест на Холод окружения не нужен (combat/temperature-hazard.mjs).",
     "category": "armor",
     "modGroup": "general",
     "requirement": "Полный комплект брони. Установка: Tech-Use+0 или Trade (Armourer)+20 (если не с бронёй).",
@@ -41,7 +41,23 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "mechanics": [
+        {
+          "id": "as2812",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "as2812e0",
+              "group": null,
+              "kind": "capability",
+              "capabilityKey": "env.coldImmune",
+              "label": "Термальная: защита от экстремального холода",
+              "when": {}
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

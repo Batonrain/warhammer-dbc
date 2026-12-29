@@ -86,7 +86,8 @@
     "damageStates": [],
     "notes": "<p><b>Легионы / Хаос.</b> Носорог с башенным спаренным орудием и уменьшенным десантом (Razorback).</p>",
     "gmNotes": "",
-    "availability": 2
+    "availability": 2,
+    "bookSource": "DoomBC — Машины, стр. 45"
   },
   "items": [
     {
@@ -814,7 +815,6 @@
           "vArc": "−5°..+45°",
           "standard": true,
           "reloads": 10,
-          "slotId": "T2cjcFqncg0Jbe1M",
           "options": [
             "Twin Heavy Bolter / Спаренный Тяжёлый Болтер",
             "Twin Heavy Flamer / Спаренный Тяжёлый Огнемёт",

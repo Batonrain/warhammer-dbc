@@ -5,7 +5,7 @@
   "folder": "Tq50XREBi9J6CsOa",
   "system": {
     "description": "Кольчуга из обломков Демон-Оружия: +8 AP против Варп-оружия в торс, +20 против Одержимости, штраф W от демон-присутствия −10.",
-    "notes": "Не смоделировано: книга даёт +8 AP против Варп-оружия ТОЛЬКО в торс — capability armor.apVsWarpFull (полный AP любой локации, как у Гексаграмматических Печатей) сильнее книги, поэтому оставлено текстом до появления per-location поля; +20 против Одержимости и −10 штрафа демон-присутствия тоже не смоделированы.",
+    "notes": "Механизировано: +20 против Атаки Одержимостью; штраф W от Daemonic Presence на 10 меньше. Не смоделировано: +8 AP против Варп-оружия только в торс.",
     "category": "armor",
     "modGroup": "torso",
     "requirement": "Жёсткий нагрудник. Установка: Tech-Use+0 или Trade (Armourer)+20 (если не с бронёй).",
@@ -42,7 +42,33 @@
   "flags": {
     "warhammer-dbc": {
       "migratedEffect": true,
-      "mechanics": []
+      "mechanics": [
+        {
+          "id": "as2812",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "as2812e0",
+              "group": null,
+              "kind": "testMod",
+              "modScope": "possession",
+              "modValueMode": "flat",
+              "value": 20,
+              "modAuto": true,
+              "label": "Руническая Кольчуга: +20 против Одержимости",
+              "when": {}
+            },
+            {
+              "id": "as2812e1",
+              "group": null,
+              "kind": "capability",
+              "capabilityKey": "armour.runicMail.dreadShield",
+              "label": "Руническая Кольчуга: штраф демонического присутствия −10",
+              "when": {}
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

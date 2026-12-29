@@ -14,3 +14,18 @@ describe("Живой Стяг — кто видит Герольда", () => {
     expect(alliesSeeingDocs(herald, [near, far], grid).map(d => d.id)).toEqual(["a"]);
   });
 });
+
+// Ответ Сергея 26.12 (9А): окно соратников — отметка и причина у каждого.
+describe("Живой Стяг — строки окна соратников", () => {
+  it("видящий отмечен «видит», дальний — без отметки; сам Герольд в список не идёт", async () => {
+    const { bannerAllyChoices } = await import("../../module/combat/living-banner.mjs");
+    const herald = doc("h", 0, 0);
+    const rows = bannerAllyChoices(herald, [herald, doc("a", 500, 0), doc("b", 10000, 0)], grid);
+    expect(rows.map(r => [r.doc.id, r.checked, r.reason])).toEqual([["a", true, "видит"], ["b", false, "не видит, не слышит"]]);
+  });
+  it("слышит, но не видит — отмечен «слышит»", async () => {
+    const { bannerAllyChoices } = await import("../../module/combat/living-banner.mjs");
+    const rows = bannerAllyChoices(doc("h", 0, 0), [doc("a", 500, 0)], grid, { sightBlocked: () => true });
+    expect(rows[0]).toMatchObject({ checked: true, reason: "слышит" });
+  });
+});

@@ -41,8 +41,19 @@ import { postTestCard, rollStatLine } from "../helpers/test-card.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { CHARACTERISTICS } from "../constants/characteristics.mjs";
 import { esc, _degWord } from "../helpers/utils.mjs";
+import { cultureKeyOf } from "../rules/legion-culture.mjs";
+import { isThrottleReady, markThrottleUsed } from "../rules/cooldown.mjs";
 
 const NS = "warhammer-dbc";
+
+// «Вера и Пламя» (Огненные Ангелы, Культура XIII/fireangels; М3В, Сергей 26.12):
+// «один раз за сцену или бой отменить трату Очка Бесчестия и эффект от его траты».
+// Та же кнопка, что у За Гранью Человека, на переброс за своё Очко; лимит сцены —
+// свой ключ, не общий с перебросами Культур (rules/legion-culture-reroll.mjs).
+export const FAITH_FLAME_USAGE = "faithAndFlame";
+export function faithFlameReady(actor) {
+  return cultureKeyOf(actor) === "XIII/fireangels" && isThrottleReady(actor, FAITH_FLAME_USAGE, "scene");
+}
 
 /** Ключ флага сообщения с данными о переброске. */
 export const BEYOND_HUMAN_FLAG = "beyondHumanReroll";
@@ -60,9 +71,11 @@ export const BEYOND_HUMAN_FLAG = "beyondHumanReroll";
  * @param {?object} p.championSpend итог spendInspiringInfamy (временный запас Чемпиона)
  */
 export function beyondHumanRerollData(actor, { charKey, firstRv, threshold = null, spend = null, champion = null, championSpend = null } = {}) {
-  if (!actor || !canKeepFirstResult(actor, charKey)) return null;
+  if (!actor) return null;
+  const faith = !canKeepFirstResult(actor, charKey) && !!spend && faithFlameReady(actor);
+  if (!faith && !canKeepFirstResult(actor, charKey)) return null;
   return {
-    actorUuid: actor.uuid, charKey,
+    actorUuid: actor.uuid, charKey, ...(faith ? { faith: true } : {}),
     firstRv: Number(firstRv), threshold: threshold == null ? null : Number(threshold),
     own: !!spend,
     temp: Number(spend?.tempSpent) > 0,
@@ -88,6 +101,9 @@ export function keepFirstButtonHtml(data, { used = false } = {}) {
     : data.championUuid
       ? `Первый результат остаётся в силе, эта карточка аннулируется, Очко возвращается Чемпиону${data.championName ? ` (${data.championName})` : ""}.`
       : "Первый результат остаётся в силе, эта карточка аннулируется.";
+  if (data.faith) return `<div class="roll-threshold"><button type="button" class="wh-beyond-human-keep-btn"
+      ${used ? "disabled" : ""} title="Отменить трату Очка: оно вернётся, в силе останется первый бросок (${data.firstRv})"
+      >🔥 Вера и Пламя: отменить трату</button><div class="dim">Раз за сцену или бой. Очко вернётся, останется первый бросок.</div></div>`;
   return `<div class="roll-threshold"><button type="button" class="wh-beyond-human-keep-btn"
       ${used ? "disabled" : ""} title="${esc(hint)}"
       >↩ За Гранью Человека: оставить первый результат (${data.firstRv})</button></div>`;
@@ -108,13 +124,13 @@ async function refundPoint(actor, data, message) {
     });
     return true;
   }
-  await changeActorInfamy(actor, 1);
+  await changeActorInfamy(actor, 1, { refund: true });
   return true;
 }
 
 /** Содержимое аннулированной карточки: пометка сверху, кнопки отключены. */
-export function voidedContent(content) {
-  const banner = `<div class="roll-crit roll-crit-failure">↩ Аннулировано: оставлен первый результат (За Гранью Человека)</div>`;
+export function voidedContent(content, source = "За Гранью Человека") {
+  const banner = `<div class="roll-crit roll-crit-failure">↩ Аннулировано: оставлен первый результат (${source})</div>`;
   return banner + String(content ?? "").replace(/<button\b/g, "<button disabled");
 }
 
@@ -127,14 +143,20 @@ export async function keepFirstResult(message) {
   const actor = data?.actorUuid ? await fromUuid(data.actorUuid).catch(() => null) : null;
   if (!data || !actor) { ui.notifications?.warn("Персонаж не найден."); return false; }
   if (!actor.isOwner) { ui.notifications?.warn("Оставить первый результат может только владелец персонажа."); return false; }
-  if (!canKeepFirstResult(actor, data.charKey)) {
+  if (data.faith && !faithFlameReady(actor)) {
+    ui.notifications?.warn(`${actor.name}: «Вера и Пламя» в этой сцене уже использована.`);
+    return false;
+  }
+  if (!data.faith && !canKeepFirstResult(actor, data.charKey)) {
     ui.notifications?.warn(`${actor.name}: нет Таланта «За Гранью Человека» на эту Характеристику.`);
     return false;
   }
+  const source = data.faith ? "Вера и Пламя" : "За Гранью Человека";
   // Литерал ключа — белый список сокета (CARD_ONCE_FLAGS, combat/card-once.mjs).
   return runCardOnce(message, "beyondHumanKept", async () => {
+    if (data.faith) await markThrottleUsed(actor, FAITH_FLAME_USAGE, "scene");
     const refunded = await refundPoint(actor, data, message);
-    try { await message.update({ content: voidedContent(message.content) }); }
+    try { await message.update({ content: voidedContent(message.content, source) }); }
     catch (e) { console.warn("Warhammer DBC | За Гранью Человека: не удалось погасить карточку переброса:", e); }
 
     const first = firstResultOutcome({ rv: data.firstRv, threshold: data.threshold });
@@ -146,7 +168,7 @@ export async function keepFirstResult(message) {
         : `<span class="roll-failure">В силе первый результат: Провал — ${first.deg} ${_degWord(first.deg)}</span>`;
     await postTestCard(actor, {
       icon: rollIcon("spark", "#4dffa6"),
-      title: `За Гранью Человека (${esc(abbr)}) — ${esc(actor.name)}`,
+      title: data.faith ? `🔥 Вера и Пламя — ${esc(actor.name)}` : `За Гранью Человека (${esc(abbr)}) — ${esc(actor.name)}`,
       lines: [
         rollStatLine({ label: "Первый бросок", rv: data.firstRv, threshold: data.threshold }),
         `<div class="roll-threshold">Переброс аннулирован.${refunded === "champion"

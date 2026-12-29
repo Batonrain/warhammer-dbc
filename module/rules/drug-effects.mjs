@@ -31,6 +31,7 @@
 
 import { parsePenaltyMods } from "./drug-withdrawal.mjs";
 import { SECONDS_PER_ROUND, plural } from "./condition-duration.mjs";
+import { mechFormulaTotalSafe } from "./mech-formula.mjs";
 
 export { SECONDS_PER_ROUND };
 
@@ -156,4 +157,22 @@ export function testModsLabel(text) {
     const targets = Array.isArray(m.target) ? m.target : [m.target];
     return `${targets.map(scopeWord).join(" и ")} ${m.value > 0 ? "+" : "−"}${Math.abs(m.value)}`;
   }).join(", ");
+}
+
+/**
+ * Сколько аблативных Ран препарат даёт в момент приёма: записи Конструктора poolMax
+ * «Аблативные Раны» поднимают только максимум, пока препарат действует; сам пул
+ * наполняет приём (Шквал, core стр. 282: «2×T.b аблативных Ран»).
+ * @param {object} item     препарат
+ * @param {object} rollData mechRollData(принявший)
+ */
+export function drugAblativeGrant(item, rollData = {}) {
+  let total = 0;
+  for (const g of item?.flags?.["warhammer-dbc"]?.mechanics ?? []) {
+    if (g?.operator === "OR") continue;
+    for (const e of g?.entries ?? []) {
+      if (e?.kind === "poolMax" && e.poolTarget === "ablativeWounds") total += mechFormulaTotalSafe(e.value, rollData);
+    }
+  }
+  return Math.max(0, total);
 }

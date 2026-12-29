@@ -8,6 +8,8 @@
 //    postDamageUndoOffer(message) — карточка атаки аннулирована (За Гранью
 //      Человека оставил первый результат), а урон по ней уже нанесён:
 //      ГМу приходит закрытая карточка с целями и кнопкой «Откатить урон (ГМ)»;
+//    postDefenceDamageUndoOffer(actor, attackMessageId, …) — то же после удачной
+//      защиты, только по защитившемуся (ответ Сергея 26.12);
 //    rollbackDamageFrom(sourceId, card) — кнопка: числа цели возвращаются к
 //      снимку, новые эффекты снимаются, раз на карточку.
 // ════════════════════════════════════════════════════════════════════════
@@ -65,9 +67,10 @@ export function damagedActorsFor(messageId) {
  * применит ровно его — урон других атак и эффекты, появившиеся после этой
  * карточки, не тронет (ревью 30.11).
  */
-export async function postDamageUndoOffer(message) {
+export async function postDamageUndoOffer(message, { onlyUuid = null, title = "Аннулированная атака уже нанесла урон", note = "" } = {}) {
   const plans = [];
   for (const a of damagedActorsFor(message?.id)) {
+    if (onlyUuid && a.uuid !== onlyUuid) continue;
     const snap = a.getFlag(NS, DAMAGE_UNDO_FLAG)[message.id];
     const plan = damageUndoPlan(a.system, snap, effectsSinceSnapshot(a.effects, snap),
       { deceased: !!a.getFlag?.(NS, "deceased") });
@@ -75,14 +78,38 @@ export async function postDamageUndoOffer(message) {
   }
   if (!plans.length) return null;
   const lines = plans.map(p => `<div class="roll-threshold"><b>${esc(p.name)}</b>: ${esc(damageUndoSummary(p))}</div>`);
+  if (note) lines.push(`<div class="roll-threshold">${esc(note)}</div>`);
   lines.push(`<div class="roll-threshold">Повреждения брони, уровень уже висевших Состояний и Критические Эффекты из таблицы МИ откатывает сам.</div>`);
   lines.push(`<div class="roll-threshold"><button type="button" class="wh-damage-undo-btn" data-source-id="${esc(message.id)}"
     >↩ Откатить урон (МИ)</button></div>`);
   const gms = globalThis.game?.users?.filter?.(u => u.isGM).map(u => u.id) ?? [];
   return postTestCard(null, {
-    title: "Аннулированная атака уже нанесла урон",
+    title,
     lines
   }, { sound: false, whisper: gms, speaker: message.speaker, flags: { [NS]: { damageUndoSource: message.id, damageUndoPlans: plans } } });
+}
+
+/**
+ * Удачное Уклонение/Парирование сняло попадания, а урон по карточке атаки уже нанесён
+ * (ответ Сергея 26.12, 8А): та же закрытая карточка МИ, но откат только защитившегося.
+ * Откат возвращает его к состоянию до карточки целиком — при частичной защите МИ
+ * наносит оставшиеся попадания заново (подсказка в карточке).
+ */
+export async function postDefenceDamageUndoOffer(actor, attackMessageId, { negated = 0, total = 0 } = {}) {
+  const message = globalThis.game?.messages?.get?.(attackMessageId);
+  if (!message || !actor?.uuid) return null;
+  const partial = negated < total ? " Остальные попадания после отката нанесите заново." : "";
+  // Защиту бросают не сразу: если после урона этой атаки били другие, откат по снимку
+  // стёр бы и их урон — тогда без кнопки, МИ возвращает Раны руками (ревью 26.12).
+  const map = actor.getFlag?.(NS, DAMAGE_UNDO_FLAG) ?? {};
+  const mine = map[attackMessageId];
+  if (mine && Object.entries(map).some(([k, s]) => k !== attackMessageId && (Number(s?.at) || 0) > (Number(mine.at) || 0))) {
+    return postTestCard(null, { title: "Удачная защита — урон уже нанесён", lines: [
+      `<div class="roll-threshold">${esc(actor.name)}: защита сняла ${negated} из ${total}, но после этой атаки по нему наносили урон другие — откат по снимку снял бы и их. Верните Раны и эффекты этой атаки вручную.</div>`
+    ] }, { sound: false, whisper: globalThis.game?.users?.filter?.(u => u.isGM).map(u => u.id) ?? [], speaker: message.speaker });
+  }
+  return postDamageUndoOffer(message, { onlyUuid: actor.uuid, title: "Удачная защита — урон уже нанесён",
+    note: `${actor.name}: защита сняла ${negated} из ${total}.${partial}` });
 }
 
 /**
@@ -98,7 +125,8 @@ export async function rollbackDamageFrom(sourceId, card) {
     for (const p of plans) {
       const doc = await fromUuid(p.uuid).catch(() => null);
       const a = doc?.actor ?? doc;
-      if (!a) continue;
+      // Снимка уже нет — по этой атаке его откатила другая карточка (защита и За Гранью Человека разом).
+      if (!a?.getFlag?.(NS, DAMAGE_UNDO_FLAG)?.[sourceId]) continue;
       const upd = damageUndoUpdate(a.system, p) ?? {};
       upd[`flags.${NS}.${DAMAGE_UNDO_FLAG}.-=${sourceId}`] = null;
       // Деревенант (rules/ammo-hit.mjs): откат урона снимает и его запрет лечения — иначе Раны не вернулись бы.
@@ -108,7 +136,7 @@ export async function rollbackDamageFrom(sourceId, card) {
       if (ids.length) await a.deleteEmbeddedDocuments("ActiveEffect", ids);
       done.push(`<div class="roll-threshold"><b>${esc(a.name)}</b>: ${esc(damageUndoSummary(p))}</div>`);
     }
-    if (!done.length) { ui.notifications?.warn("Целей этой атаки не нашлось — откатывать нечего."); return false; }
+    if (!done.length) { ui.notifications?.warn("Откатывать нечего: целей нет или урон этой атаки уже откачен другой карточкой."); return false; }
     await postTestCard(null, { title: "↩ Урон аннулированной атаки откачен", lines: done },
       { sound: false, whisper: globalThis.game.users.filter(u => u.isGM).map(u => u.id) });
     return true;

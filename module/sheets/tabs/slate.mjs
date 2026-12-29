@@ -10,6 +10,7 @@
 
 import { CHAR_IMP_STEPS, SKILL_RANK_STEPS, addAdvTalent, setCharImprovement, setGroupEntryField, setSkillRank } from "./advance.mjs";
 import { esc } from "../../helpers/utils.mjs";
+import { resourcePoolValue } from "../../rules/resource-pools.mjs";
 import { searchKey } from "../../rules/psy-schools.mjs";
 import { whenEditable } from "../v2-helpers.mjs";
 import { editAptitudes } from "../../apps/aptitude-picker.mjs";
@@ -88,6 +89,23 @@ export async function advStep(actor, { scope, key, index, dir }) {
   return next !== null && setSkillRank(actor, key, next);
 }
 
+// −/+ у счётчиков стойки (Сергей 26.12, М1Б): поле data-path в пределах 0…data-max (пусто — без потолка).
+export function counterStepValue(cur, delta, max) {
+  const top = max === "" || max == null ? Infinity : Number(max);
+  return Math.max(0, Math.min(top, (Number(cur) || 0) + Number(delta)));
+}
+function onCounterStep(event, target) {
+  const { path, delta, max } = target.dataset;
+  // Пул читаем как лист (М1Б): пустой resourcePools у Трофеев/Рун ещё живёт в старом поле, ввод сверх предела прижат.
+  const pool = path.match(/^system\.resourcePools\.(.+)$/)?.[1];
+  const cur = pool ? resourcePoolValue(this.actor, pool) : foundry.utils.getProperty(this.actor, path);
+  return this.actor.update({ [path]: counterStepValue(cur, delta, max) });
+}
+// Досье, «🏠 Побывал дома» (М3В, Проклятье Земли): отсчёт 20 лет заново.
+async function onEarthHomeVisit() {
+  const { earthCurseHomeVisit } = await import("../../combat/earth-curse.mjs");
+  return earthCurseHomeVisit(this.actor);
+}
 function onAdvStep(event, target) { return advStep(this.actor, target.dataset); }
 function onTalentManualAdd()      { return addAdvTalent(this.actor); }
 
@@ -196,6 +214,8 @@ export const SHARED_ACTIONS = { capsAll: toggle("capsAll"), focusEdit: toggle("f
 /** Только раскладка Персонажа. */
 export const SLATE_ACTIONS = {
   devToggle: onDevToggle,
+  counterStep: whenEditable(onCounterStep),
+  earthHomeVisit: whenEditable(onEarthHomeVisit),
   affordToggle:  toggle("affordToggle"),
   priceCat: onPriceCat,
   infamyToggle:  toggle("infamyToggle"),

@@ -65,7 +65,8 @@
     "damageStates": [],
     "notes": "<p><b>Гвардия.</b> Тяжёлая осадная САУ на шасси Василиска — специалист по крепостям и укреплениям. Меньше дальность, чем у Василиска.</p>",
     "gmNotes": "",
-    "availability": 3
+    "availability": 3,
+    "bookSource": "DoomBC — Машины, стр. 19"
   },
   "items": [
     {
@@ -266,7 +267,6 @@
           "vArc": "0°..+40°",
           "standard": true,
           "reloads": 10,
-          "slotId": "uMY5c35CNgQwrLtK",
           "options": [
             "Medusa Siege Cannon / Осадная Пушка Медуза"
           ]
@@ -360,7 +360,6 @@
           "vArc": "−10°..+25°",
           "standard": false,
           "reloads": 10,
-          "slotId": "o9qDELZODF02Kf8F",
           "options": [
             "Heavy Bolter / Тяжёлый Болтер",
             "Heavy Flamer / Тяжёлый Огнемёт"
@@ -451,7 +450,6 @@
           "vArc": "−35°..+90°",
           "standard": false,
           "reloads": 10,
-          "slotId": "YHK8UJH7Pdn1lXqL",
           "options": [
             "Heavy Stubber / Тяжёлый Стаббер",
             "Combi-Bolter / Комби-Болтер",

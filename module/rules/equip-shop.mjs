@@ -48,7 +48,8 @@ export const EQUIP_SHOP_ROWS = [
 export const EQUIP_SHOP_ROW_BY_KEY = Object.fromEntries(EQUIP_SHOP_ROWS.map(r => [r.key, r]));
 
 /** Категории снаряжения, из которых можно покупать по строкам "buy" — любой физический предмет, не Таланты/Психосилы/Черты. */
-export const EQUIP_SHOP_PACKS = ["weapons", "armor", "gear", "ammunition", "implants", "tools", "shields"];
+// Химия — тоже физический предмет, ограничения в правилах нет (отчёт игроков 25.12).
+export const EQUIP_SHOP_PACKS = ["weapons", "armor", "gear", "ammunition", "implants", "tools", "shields", "chemistry"];
 
 /**
  * Значение `equipCategoryPack` у записи Конструктора «Снаряжение: выбор»,

@@ -128,7 +128,8 @@
     "damageStates": [],
     "notes": "<p><b>Гвардия.</b> Быстрый гусеничный транспорт; уступает Химере в броне и вездеходности, но быстрее. <b>Квад-Траки</b> (переброс тестов Трудного Ландшафта), <b>Бойницы</b> (по 1 в каждом борту, 90°), <b>Зарядники</b> (10 батзарядников в отсеке). Снаряжение по умолчанию: Track Guards.</p>",
     "gmNotes": "",
-    "availability": 1
+    "availability": 1,
+    "bookSource": "DoomBC — Машины, стр. 18"
   },
   "items": [
     {
@@ -476,7 +477,6 @@
           "vArc": "−15°..+15°",
           "standard": true,
           "reloads": 10,
-          "slotId": "hG0G5CHFGODquNox",
           "options": [
             "Twin Autocannon / Спаренная Автопушка"
           ]
@@ -573,7 +573,6 @@
           "vArc": "−35°..+90°",
           "standard": false,
           "reloads": 10,
-          "slotId": "qCXjjU0L2dd2ZSVQ",
           "options": [
             "Combi-Bolter / Комби-Болтер",
             "Storm Bolter / Шторм-Болтер"

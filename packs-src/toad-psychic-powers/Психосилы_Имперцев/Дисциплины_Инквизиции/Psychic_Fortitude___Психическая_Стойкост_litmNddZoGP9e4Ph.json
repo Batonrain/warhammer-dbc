@@ -1,0 +1,47 @@
+{
+  "name": "Psychic Fortitude / Психическая Стойкость",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "33i7llghDuYWx5cS",
+  "system": {
+    "description": "<p>Псайкер направляет свою мощь на защиту своих союзников, предоставляя их телам яркое отражение в варпе, что защищает их и в материальном мире, и в духовном мире. Цели этой психосилы в расчете поглощения и физического, и варп–урона используют формулу T.b+W.b.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 400,
+    "discipline": "Дисциплины Инквизиции",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "For. Lore (Psykers)+20, Cellular Control, Mind Link",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение (PR). Психотест: W–30. Треб.: PR 4+, For. Lore (Psykers)+20, Cellular Control, Mind Link. Псайкер направляет свою мощь на защиту своих союзников, предоставляя их телам яркое отражение в варпе, что защищает их и в материальном мире, и в духовном мире. Цели этой психосилы в расчете поглощения и физического, и варп–урона используют формулу T.b+W.b.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплины Инквизиции», стр. 82"
+  },
+  "_id": "litmNddZoGP9e4Ph",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!litmNddZoGP9e4Ph"
+}

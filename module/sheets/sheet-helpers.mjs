@@ -28,6 +28,7 @@ import { getLegion, getChapter, buildChapterOptions,
          buildCultureLegionOptions, resolveCulture } from "../constants/legions.mjs";
 import { TECH_ACTIONS, NOOSPHERE_ACTIONS } from "../constants/tech.mjs";
 import { techTypeLabel } from "../rules/tech-miracle-data.mjs";
+import { frameLitanyRatingMod } from "../rules/frames.mjs";
 import { COIL_FATIGUE_COST } from "../rules/potentia-coil.mjs";
 import { PSY_DISCIPLINES, TECH_DISCIPLINES, canHaveFocusDiscipline } from "../constants/disciplines.mjs";
 import { effectiveFocusDisciplines, ownFocusDisciplines, grantedFocusDisciplines,
@@ -271,7 +272,8 @@ export function buildShieldData(actor) {
 
   const activeRaw    = allShields.find(s => s.equipped && s.status === "active");
   const activeShield = activeRaw
-    ? { ...activeRaw, overloadMax: activeRaw.currentRating + activeRaw.overloadThreshold }
+    // Перегрузка — бросок ≤ порога (damage.mjs), не Рейтинг+порог: «Бой» показывал 60 у поля 50/10 (отчёт игроков 25.12).
+    ? { ...activeRaw, overloadMax: activeRaw.overloadThreshold }
     : null;
 
   const inactiveShields = allShields.filter(s => s.status === "inactive");
@@ -601,10 +603,12 @@ function buildGetDataUncached(actor) {
   // от того, в каком порядке специализации заводились на листе).
   context.skillGroupBoxes = [];
   for (const [groupKey, def] of Object.entries(GROUP_SKILLS_DEF)) {
-    const entries = system.groupSkills?.[groupKey];
-    if (!Array.isArray(entries) || entries.length === 0) continue;
+    const entries = Array.isArray(system.groupSkills?.[groupKey]) ? system.groupSkills[groupKey] : [];
+    // Пустая группа — плитка «Бросить неизученным…», если есть что бросить (Сергей 26.12, 6А).
+    if (!entries.length && (def.cannotUntrained || !untrainedSpecChoices(actor, groupKey).length)) continue;
     context.skillGroupBoxes.push({
       groupKey,
+      empty: !entries.length,
       label: def.label,
       tip:   groupTip(groupKey, def),
       // Список «бросить неизученным» под заголовком плитки (просьба Сергея 25.12).
@@ -1160,7 +1164,7 @@ function buildGetDataUncached(actor) {
     const bodyState = buildBodyState(rawImplants);
     const legend = bodyState.cats.map(c => ({ label: IMPL_CAT[c] ?? c, color: implantCatColor(c) }));
     const deceased = !!actor.getFlag?.("warhammer-dbc", "deceased");
-    const impl = buildImplantsSvg(bodyState, system.bodyType || "male");
+    const impl = buildImplantsSvg(bodyState, system.bodyType || "male", system.race);
 
     context.body = {
       layers:        buildBodyLayers(bodyState, system.bodyType || "male", system.race),
@@ -1500,7 +1504,7 @@ function buildGetDataUncached(actor) {
       // Био-Пушка, Лепка Плоти, Живой Панцирь, Мантия, Веретено Судьбы (6-core, макет UI 04.12).
       variantPick:  psyVariantRow(i, { pr: actor.system?.psyker?.rating }),
       cost:         s.cost ?? 0,
-      disciplineLabel: PSY_DISCIPLINES[s.discipline]?.label ?? "",
+      disciplineLabel: PSY_DISCIPLINES[s.discipline]?.label ?? s.discipline ?? "",
       hasFocus:     _psyFocus.includes(s.discipline),
       subtype:      s.subtype || "",
       actionLabel:  PSY_ACTIONS[s.action] ?? s.action ?? "",
@@ -1759,7 +1763,10 @@ function buildGetDataUncached(actor) {
       damageType:    DAMAGE_TYPES[s.damageType] ?? s.damageType ?? "",
       penetration:   s.penetration ?? 0,
       sustained:     s.sustained || false,
-      effect:        s.effect || s.description || ""
+      effect:        s.effect || s.description || "",
+      // Славословие (макет UI 27.12): пока не скомпилировано — «⚙ Компилировать · N мин»
+      // вместо «Активировать», после — метка «✓ скомпилировано» (sheets/tabs/tech.mjs).
+      ...slavoRowState(actor, i)
     };
   });
   const cogVal = system.cognition?.value ?? 0, cogMax = system.cognition?.max ?? 0;
@@ -1861,4 +1868,21 @@ function buildGetDataUncached(actor) {
   context.logisTotal = logisTotal(logisMap);
 
   return context;
+}
+
+
+/**
+ * Состояние компиляции Славословия для строки таблицы ТЕХНОЧУДЕСА.
+ * Ксанитские Врата компилируются только ритуалом призыва — кнопки нет, остаётся «Активировать» с подсказкой.
+ * @returns {{slavo:boolean, compiled:boolean, canCompile:boolean, compileMin:number}}
+ */
+export function slavoRowState(actor, item) {
+  const s = item.system ?? {};
+  const extra = (s.extraTypes || []).find(e => e.type === "slavoslovie");
+  const slavo = s.miracleType === "slavoslovie" || !!extra;
+  if (!slavo) return { slavo: false, compiled: false, canCompile: false, compileMin: 0 };
+  const x = (s.miracleType === "slavoslovie" ? (s.rating || 1) : (extra?.x || 1)) + (frameLitanyRatingMod(actor, item) || 0);
+  const compiled = !!s.compiled;
+  const xanite = /xanite gate|ксанитск/i.test(item.name ?? "");
+  return { slavo: true, compiled, canCompile: !compiled && !xanite, compileMin: x * 5 };
 }

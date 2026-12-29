@@ -1,0 +1,47 @@
+{
+  "name": "Claws Of The Warp Beast / Когти Варп–Зверя",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "oW4fVgm0C4VJHzHO",
+  "system": {
+    "description": "<p>Конечности шамана трансформируются: пальцы удлиняются, покрываются хитином, а из костяшек вырываются когти, вибрирующие от варп–энергии. Все рукопашные атаки псайкера когтями получают +PR×2 Dmg, +PR Pen, свойства Force, Razor Sharp, Reinforced и Power Field, который он может включать и отключать за свободное действие.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 550,
+    "discipline": "Дисциплина Зверолюдей",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "Сам",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание. Психотест: W–30. Треб.: PR 5+. Конечности шамана трансформируются: пальцы удлиняются, покрываются хитином, а из костяшек вырываются когти, вибрирующие от варп–энергии. Все рукопашные атаки псайкера когтями получают +PR×2 Dmg, +PR Pen, свойства Force, Razor Sharp, Reinforced и Power Field, который он может включать и отключать за свободное действие.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Зверолюдей», стр. 92"
+  },
+  "_id": "7NRHftbWGjGwBWuK",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!7NRHftbWGjGwBWuK"
+}

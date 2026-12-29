@@ -446,14 +446,14 @@
       "radiationLevel": 0,
       "hallucinogenic": false,
       "pinned": false,
-      "crippling": false,
       "addicted": false
     },
     "vitals": {
       "hunger": 0,
       "thirst": 0,
       "sleep": 0
-    }
+    },
+    "bookSource": "DoomBC — Хаос, стр. 42"
   },
   "items": [
     {

@@ -132,15 +132,15 @@ describe("сосредоточение на мехадендритах до ме
   it("окно атаки ставит метку сосредоточения и снимает пропуск Завесы только после списания ОД", async () => {
     const fs = await import("node:fs");
     const src = fs.readFileSync(new URL("../../module/sheets/attack/dialog.mjs", import.meta.url), "utf8");
-    const take = src.indexOf("await takeAttackAction(actor);");
+    const take = src.indexOf("await takeAttackAction(actor, ");
     const spend = src.indexOf("await spendActionPoints(actor, apCost, { physical: true, attack: true })");
     for (const needle of ['await actor.setFlag("warhammer-dbc", DENDRITE_FOCUS_FLAG, true)', 'await actor.unsetFlag("warhammer-dbc", VEIL_PIERCE_FLAG)']) {
       const at = src.indexOf(needle);
       expect(src.indexOf(needle, at + 1), needle).toBe(-1);
       expect(at, needle).toBeGreaterThan(spend);
-      expect(at - take, needle).toBeLessThan(450);   // рядом с takeAttackAction; запас на комментарии соседних строк (ревью core-12)
+      expect(at - take, needle).toBeLessThan(500);   // рядом с takeAttackAction; запас на комментарии соседних строк (ревью core-12)
     }
-    expect(src).toMatch(/canTakeAttackAction\(actor, \{ dendriteFocus: dendriteMode === "focus" \}\)/);
+    expect(src).toMatch(/attackLimitGate\(actor, \{ dendriteFocus: dendriteMode === "focus"[ ,]/);
   });
 });
 
@@ -179,5 +179,31 @@ describe("Многорукий: атаки других пар — в том ж�
     const b = actorFor({ items: [arms(4)] });
     await recordArmsPairAttack(b, glaive("g1"), { free: false, ap: 1 });
     expect(armsPairFreeAttack(b, glaive("g2"), 1)).toBe(false);
+  });
+});
+
+describe("ЭФМ Стремительность: +1 рукопашная, порядок атак не важен (приёмка #612)", () => {
+  const melee = { celerity: true }, shot = { celerity: false };
+  const swift = async () => {
+    const a = actorFor();
+    globalThis.game.combat = { started: true, combatant: { actor: a }, combatants: [{ actor: a }] };
+    await a.setFlag("warhammer-dbc", "celerityAttacks", 1);
+    return a;
+  };
+  it("удар, потом выстрел — оба проходят, третьей атаки нет", async () => {
+    const a = await swift();
+    await takeAttackAction(a, melee);
+    expect(canTakeAttackAction(a, shot)).toBe(true);
+    await takeAttackAction(a, shot);
+    expect(canTakeAttackAction(a, melee)).toBe(false);
+    expect(canTakeAttackAction(a, shot)).toBe(false);
+  });
+  it("выстрел, потом удар — тоже; второй выстрел — нет", async () => {
+    const a = await swift();
+    await takeAttackAction(a, shot);
+    expect(canTakeAttackAction(a, shot)).toBe(false);
+    expect(canTakeAttackAction(a, melee)).toBe(true);
+    await takeAttackAction(a, melee);
+    expect(canTakeAttackAction(a, melee)).toBe(false);
   });
 });

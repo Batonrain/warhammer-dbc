@@ -15,7 +15,7 @@
     <div class="value">
         {{formInput fields.value name=change.valuePath value=change.value elementType="input"}}
     </div>
-    <div class="wh-phase" title="Начальная — до расчёта листа; Финальная — обычный числовой бонус, после расчёта">
+    <div class="wh-phase" title="Начальная — до расчёта листа: хранимые поля (броня, Скорость SPD, Размер, ОД); Финальная — после расчёта: Характеристики, навыки и прочие итоги">
         {{formInput fields.phase name=change.phasePath value=change.phase choices=phaseChoices}}
     </div>
     {{else}}

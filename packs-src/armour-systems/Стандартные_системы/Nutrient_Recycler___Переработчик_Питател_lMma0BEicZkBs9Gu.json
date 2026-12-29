@@ -5,7 +5,7 @@
   "folder": "PJGdkJLkUXdx2JTp",
   "system": {
     "description": "Реактор перерабатывает отходы в воду и питательную пасту, подаваемые в шлем — есть/пить не снимая шлем; убирает необходимость в еде и питье.",
-    "notes": "Логистика питания/питья — не тестовый модификатор.",
+    "notes": "Механизировано: Голод и Жажда не растут (Потребности).",
     "category": "powerSystem",
     "modGroup": "backpack",
     "requirement": "Установка: Tech-Use+0 или Trade (Armourer)+20 (если не с бронёй).",
@@ -38,7 +38,26 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "as2812",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "as2812e0",
+              "group": null,
+              "kind": "capability",
+              "capabilityKey": "body.noFoodWater",
+              "label": "Переработчик: еда и питьё не нужны",
+              "when": {}
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

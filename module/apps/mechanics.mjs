@@ -3199,6 +3199,10 @@ export function hasLiveSyncedGrants(item) {
     if (!gearRequiresWearing(sys) && !sys.activatable) return false;
     return collectDirectAbilityEntries(getItemMechanics(item), null, item, { ignoreWhen: true }).some(e => e.kind === "trait");
   }
+  // Препарат (Шквал, core стр. 282: «Трейты Unnatural S и T»): Черта — только пока он действует (isItemActive).
+  // Модификация брони (Сопла — Flyer (2) в невесомости, стр. 232): пока стоит на надетой броне и включена.
+  if (item?.type === "drug" || item?.type === "armorMod")
+    return collectDirectAbilityEntries(getItemMechanics(item), null, item, { ignoreWhen: true }).some(e => e.kind === "trait");
   if (item?.type !== "implant") return false;
   return collectDirectAbilityEntries(getItemMechanics(item), null, item, { ignoreWhen: true })
     .some(e => whenQuality(e.when).length > 0);
@@ -3220,6 +3224,33 @@ export function syncLiveGrants(item) {
   _liveGrantRuns.set(key, run);
   run.catch(() => {}).finally(() => { if (_liveGrantRuns.get(key) === run) _liveGrantRuns.delete(key); });
   return run;
+}
+
+/**
+ * Надели/сняли броню, включили/вставили систему: живые выдачи Черт модификаций брони
+ * (Сопла — Flyer в невесомости; справка «Системы брони» 28.12).
+ */
+export async function syncLiveGrantsOnActiveChange(item, changed) {
+  const sys = changed?.system;
+  if (!(item?.parent instanceof Actor) || !sys
+      || (sys.equipped === undefined && sys.active === undefined && sys.installedOn === undefined)) return;
+  // Снаряжение/препараты сверяет свой хук (warhammer-dbc.mjs, «Снаряжение С-2») — здесь только моды.
+  if (item.type !== "armor" && item.type !== "armorMod") return;
+  // Все моды актора, а не только этой брони: Анвилус усиливает Flyer только при Соплах, и снятые
+  // Сопла (installedOn уже пуст) должны пересверить и его.
+  for (const it of item.parent.items.filter(m => m.type === "armorMod"))
+    if (hasLiveSyncedGrants(it)) await syncLiveGrants(it);
+}
+
+/** Сменилась гравитация сцены: выдачи с условием «невесомость» (Сопла, Маневровые Двигатели) у актёров сцены. */
+export async function syncWeightlessGrants(scene) {
+  const gated = e => e?.when?.predicates?.weightlessScene !== undefined;
+  for (const tok of scene?.tokens ?? []) {
+    for (const it of tok.actor?.items ?? []) {
+      if (!hasLiveSyncedGrants(it)) continue;
+      if (collectDirectAbilityEntries(getItemMechanics(it), null, it, { ignoreWhen: true }).some(gated)) await syncLiveGrants(it);
+    }
+  }
 }
 
 /** Есть ли в Механике предмета запись любого вида с условием «Когда Качество». */
@@ -3297,7 +3328,8 @@ export async function syncGrantedAbilities(sourceItem) {
     i.getFlag(FLAG, "grantedByItem") === sourceItem.id && i.getFlag(FLAG, "abilityEntryId"));
 
   if (!isItemActive(sourceItem)) {
-    if (grantedNow.length) await actor.deleteEmbeddedDocuments("Item", grantedNow.map(i => i.id));
+    const gone = grantedNow.filter(i => actor.items.has?.(i.id) ?? true).map(i => i.id);
+    if (gone.length) await actor.deleteEmbeddedDocuments("Item", gone);
     return;
   }
 
@@ -3311,7 +3343,9 @@ export async function syncGrantedAbilities(sourceItem) {
     const id = i.getFlag(FLAG, "abilityEntryId");
     return allIds.has(id) && !passingIds.has(id);
   });
-  if (stale.length) await actor.deleteEmbeddedDocuments("Item", stale.map(i => i.id));
+  // Параллельная сверка соседнего хука могла уже снять (QA 28.12: «id … does not exist»).
+  const staleIds = stale.filter(i => actor.items.has?.(i.id) ?? true).map(i => i.id);
+  if (staleIds.length) await actor.deleteEmbeddedDocuments("Item", staleIds);
 
   const haveIds = new Set(grantedNow.map(i => i.getFlag(FLAG, "abilityEntryId")));
   const live = hasLiveSyncedGrants(sourceItem);

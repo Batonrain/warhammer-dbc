@@ -9,7 +9,7 @@ import { captured, resetCaptured, fakeForm } from "../support/foundry-stub.mjs";
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { packDocById } from "../support/pack-doc.mjs";
-import { legionSurgeryPass, offerSusAnWake, legionSurgeryOnCard, LEGION_SURGERY_LINE } from "../../module/combat/legion-surgery.mjs";
+import { legionSurgeryPass, askLegionSurgeryAhead, offerSusAnWake, legionSurgeryOnCard, LEGION_SURGERY_LINE } from "../../module/combat/legion-surgery.mjs";
 import { emergencyMaintenance } from "../../module/combat/emergency-maintenance.mjs";
 import { activateFirePoint, clearFirePoint, markFirePointRecoil } from "../../module/combat/fire-point.mjs";
 import { SUS_AN_ACTIVE_FLAG } from "../../module/rules/legion-surgery.mjs";
@@ -61,6 +61,19 @@ describe("Хирургия Легиона — вопрос после прова
     captured.confirmAnswer = false;
     expect(await legionSurgeryPass(medic, false, "Ампутация")).toEqual({ success: false, line: "" });
     expect(medic.updates).toEqual([]);
+  });
+
+  it("тест бросает МИ (приёмка #612): ответ игрока дан заранее — у МИ окна нет", async () => {
+    const medic = fakeActor({ traits: [LEGION_SURGERY_DOC] });
+    captured.confirmAnswer = true;
+    expect(await askLegionSurgeryAhead(medic, "Ампутация")).toBe(true);
+    expect(captured.dialog.content).toMatch(/бросит МИ/);
+    captured.dialog = null; captured.confirmAnswer = false;   // спросили бы МИ — он ответил бы «нет»
+    expect(await legionSurgeryPass(medic, false, "Ампутация", true)).toEqual({ success: true, line: LEGION_SURGERY_LINE });
+    expect(captured.dialog).toBeNull();
+    captured.confirmAnswer = true;
+    expect(await legionSurgeryPass(medic, false, "Ампутация", false)).toEqual({ success: false, line: "" });
+    expect(await askLegionSurgeryAhead(fakeActor(), "Ампутация")).toBe(false);
   });
 
   it("успех, нет Черты или нет Очков — даже не спрашивает", async () => {

@@ -1,0 +1,47 @@
+{
+  "name": "Withering Radiance / Иссушающее Сияние",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "kh4TnN9nMXC2OZBX",
+  "system": {
+    "description": "<p>Псайкер формирует в своей руке копье из смертоносной варп–энергии, что при попадании иссушает жертву.</p><p>Цель, получившая непоглощенный урон от этой атаки должна пройти тест T–10 или получает столько же урона в S, T и А в первый раз и далее ½ (окр.▼) от непоглощенного урона. Через 6 суток цель получает урон в S, T и А снова обычно.</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 700,
+    "discipline": "voidDreamer",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "projectile",
+    "extraTypes": [],
+    "requirement": "Варп",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -40,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "2d10+PR",
+    "damageType": "rending",
+    "penetration": "10",
+    "effect": "Атака, Психический Снаряд, Стрельба. Психотест: W–40 vss T–10. Треб.: PR 6+, Варп. Псайкер формирует в своей руке копье из смертоносной варп–энергии, что при попадании иссушает жертву. Цель, получившая непоглощенный урон от этой атаки должна пройти тест T–10 или получает столько же урона в S, T и А в первый раз и далее ½ (окр.▼) от непоглощенного урона. Через 6 суток цель получает урон в S, T и А снова обычно.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «СИЛЫ ПУСТОТНОГО МЕЧТАТЕЛЯ», стр. 45"
+  },
+  "_id": "oRWQ3uWposSWWX4r",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!oRWQ3uWposSWWX4r"
+}

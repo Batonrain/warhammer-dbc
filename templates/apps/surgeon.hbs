@@ -1,6 +1,7 @@
 <div class="wh-surgeon-window"> {{#if missing}}
   <div class="wh-surg-missing">Актор не найден.</div> {{else}}
   <div class="wh-surg-head"> <span class="wh-surg-title">◄ ХИРУРГЕОН · ИМПЛАНТАЦИЯ ►</span> <span class="wh-surg-sub">SUBJECT // {{actorName}} · аугметика: {{implantTotal}}</span> </div>
+  {{#if orderPerks.length}}<div class="wh-surg-perks">{{#each orderPerks as |p|}}<div class="wh-surg-perk"><span>{{p.label}}</span><b>{{p.value}}</b></div>{{/each}}</div>{{/if}}
 
   <div class="wh-surg-body">
     {{!-- ── ЛЕВАЯ КОЛОНКА СИСТЕМ ─────────────────────────────── --}}

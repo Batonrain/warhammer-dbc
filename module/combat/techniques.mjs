@@ -15,7 +15,7 @@ import { spendFromInfamyPool } from "../apps/infamy-points.mjs";
 import { tempInfamyAmount } from "../rules/temp-infamy.mjs";
 import { sideValue, sideContext, registerContest, contestOpponents, contestEntry, dropContest } from "./opposed-contest.mjs";
 import { spendActionPoints } from "./action-economy.mjs";
-import { canTakeAttackAction, takeAttackAction } from "./attack-limit.mjs";
+import { attackLimitGate, takeAttackAction } from "./attack-limit.mjs";
 import { commitRerollUse } from "./angel-hunters.mjs";
 import { extraSuccessDegrees } from "./extra-successes.mjs";
 import { escapeArtistRelief, hasDodgeTalent } from "../rules/dodge-talents.mjs";
@@ -261,7 +261,7 @@ export async function _showContestDialog(actor, techDef) {
           // Цена действия (Борьба, стр. 12: Полудействие/Полное действие) —
           // у тех приёмов, что её несут; прочие Состязания ОД не списывают.
           // Тип «Атака» (Заломить, Пересилить — стр. 12) входит в Лимит Атак за Ход.
-          if (techDef.isAttack && !canTakeAttackAction(actor)) {
+          if (techDef.isAttack && !(await attackLimitGate(actor))) {
             ui.notifications?.warn(`⚠️ ${techDef.label}: Атака в этом Ходу уже была (стр. 12).`);
             return;
           }

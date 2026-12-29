@@ -58,7 +58,8 @@
     "damageStates": [],
     "notes": "<p><b>Гвардия.</b> Быстрый огнемётный танк для зачистки пехоты. Bane Wolf (Химическая Пушка), Devil Dog (Мельта-Пушка). <b>Питание от Бака</b>: урон в корму (1d10, 4+) пробивает бак — потеря зарядов, 7+ Пожар (для Инферно/Мельта); пустой бак снимает Volatile.</p>",
     "gmNotes": "",
-    "availability": 2
+    "availability": 2,
+    "bookSource": "DoomBC — Машины, стр. 19"
   },
   "items": [
     {
@@ -644,7 +645,6 @@
           "vArc": "−8°..+25°",
           "standard": true,
           "reloads": 10,
-          "slotId": "cQTP66lOlXh9YPiw",
           "options": [
             "Inferno Cannon / Пушка Инферно",
             "Chem Cannon / Химическая Пушка",
@@ -740,7 +740,6 @@
           "vArc": "−10°..+25°",
           "standard": false,
           "reloads": 10,
-          "slotId": "Fi8BzhCZwjra8cAk",
           "options": [
             "Heavy Bolter / Тяжёлый Болтер",
             "Heavy Flamer / Тяжёлый Огнемёт"
@@ -831,7 +830,6 @@
           "vArc": "−35°..+90°",
           "standard": false,
           "reloads": 10,
-          "slotId": "jRzo8QpuVfhpwlnP",
           "options": [
             "Heavy Stubber / Тяжёлый Стаббер",
             "Combi-Bolter / Комби-Болтер",

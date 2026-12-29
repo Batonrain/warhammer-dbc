@@ -33,7 +33,7 @@ describe("предметы силы", () => {
     const arc = items("electricArc", { pr: 7, tb: 4 })[0];
     expect(arc.system).toMatchObject({ damage: "2d10+8", penetration: 7, grips: "2р", damageSubtype: "electrical" });
     expect([arcShockingMod(arc), arcHaywireMod(arc)]).toEqual([-14, 2]);
-    expect(items("tkHands", { pr: 3, wb: 4 })[0].system).toMatchObject({ damage: "1d5-3+4", range: 15 });
+    expect(items("tkHands", { pr: 3, wb: 4 })[0].system).toMatchObject({ damage: "1d5-3", range: 15 });
   });
   it("джеты и лезвия: W, без клина, очереди Вихря", () => {
     const jets = items("ridingFlame", { pr: 5 });

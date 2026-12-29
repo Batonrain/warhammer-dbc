@@ -24,6 +24,8 @@ import {
   PASSED_FLAG, PURE_CHARS_FLAG, ASCENSION_PENDING_FLAG, COR_MAX,
   FAITH_MIRACLES_CAPABILITY, ownCommonMutations
 } from "../rules/corruption-thresholds.mjs";
+import { wulfenThresholdBestial, wulfenInsteadOfMutation, hasWulfenCurse } from "../rules/wulfen.mjs";
+import { earthCurseSuppressed } from "../rules/earth-curse.mjs";
 
 const NS = "warhammer-dbc";
 export const CORRUPTION_FROM_FAILURE_OPTION = "whCorruptionFromFailure";
@@ -79,6 +81,9 @@ export async function onCorruptionUpdate(actor, before, { fromFailure = false } 
       const lines = [`<div class="roll-threshold">Порча <b>${oldCor} → ${cor}</b>: пройден порог мутации <b>${t}</b>.</div>`];
       if (faith) {
         lines.push(`<div class="roll-threshold"><span class="roll-success">Чудеса Веры: иммунен к мутациям — мутации нет.</span></div>`);
+      } else if (loyalist && wulfenThresholdBestial(actor)) {
+        // Проклятье Вульфена (VI, М3В): порог не даёт мутации — облик звереет.
+        lines.push(`<div class="roll-threshold">🐺 Проклятье Вульфена: мутации нет, но облик звереет — клыки длиннее, шерсть гуще.</div>`);
       } else if (loyalist) {
         lines.push(`<div class="roll-threshold">Чистый: тесты двух Характеристик +0 по выбору (не тех, что на прошлых порогах); хотя бы один Успех — мутации нет.</div>`,
           btn("wh-pure-test-btn", actor, "Чистые: тесты двух Характеристик"));
@@ -101,6 +106,12 @@ async function postCor100Card(actor, inf) {
   if (out === "loyalist" && hasRuleFlag(actor, FAITH_MIRACLES_CAPABILITY)) {
     lines.push(`<div class="roll-threshold">Чистый с Чудесами Веры достиг Порчи 100: тест W+0 — при Успехе он может попытаться убить себя, прежде чем Порча поглотит его.</div>`,
       btn("wh-cor-faith-btn", actor, "Тест W+0 (Император Хранит)"));
+  } else if (out === "loyalist" && hasWulfenCurse(actor)) {
+    // Проклятье Вульфена (VI, М3В): на 100 Порчи — не Хаосит, а Вульфен (решает МИ).
+    const sup = earthCurseSuppressed(actor);
+    lines.push(`<div class="roll-threshold">🐺 Проклятье Вульфена: Digitigrade (2), Unnatural S, T и A (+2), когти и укус, −20 на речь.</div>`,
+      sup ? `<button type="button" disabled>Подавлено: ${esc(sup)}</button>` : btn("wh-cor-wulfen-btn", actor, "🐺 Стать Вульфеном"),
+      ...(sup ? [btn("wh-cor-turn-btn", actor, "Стать Хаоситом (Cor 10)")] : []));
   } else if (out === "loyalist") {
     lines.push(`<div class="roll-threshold">Чистый достиг Порчи 100: он становится Хаоситом с Cor 10.</div>`,
       btn("wh-cor-turn-btn", actor, "Стать Хаоситом (Cor 10)"));
@@ -117,15 +128,20 @@ async function postCor100Card(actor, inf) {
 export async function handleCorruptionButton(kind, actor, ds = {}) {
   if (!actor?.isOwner) { ui.notifications?.warn("Это решает владелец персонажа или МИ."); return false; }
   // Судьбу на Cor 100 решает Мастер: Возвышение, «на грани», обращение Чистого.
-  if (["brink", "ascend", "turn"].includes(kind) && !game.user?.isGM) {
+  if (["brink", "ascend", "turn", "wulfen", "wulfenUndo"].includes(kind) && !game.user?.isGM) {
     ui.notifications?.warn("Исход Порчи 100 решает МИ."); return false;
   }
   switch (kind) {
     case "mutation": {
+      // Хаосит-Волк: первая мутация превращает в Вульфена (М3В).
+      if (wulfenInsteadOfMutation(actor, ownCommonMutations(actor.items).length))
+        return (await import("./wulfen.mjs")).becomeWulfen(actor);
       const { rollMutationFromCard } = await import("../sheets/tabs/mutations.mjs");
       return rollMutationFromCard(actor, ds.messageId, { failed: ds.failed === "1", replaceOld: ds.replace === "1" });
     }
     case "faith": return faithCor100Test(actor);
+    case "wulfen": return (await import("./wulfen.mjs")).becomeWulfen(actor);
+    case "wulfenUndo": return (await import("./wulfen.mjs")).undoWulfen(actor);
     case "pure": return pureThresholdTests(actor);
     case "brink":
       await actor.setFlag(NS, ASCENSION_PENDING_FLAG, true);

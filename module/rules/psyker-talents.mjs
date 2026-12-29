@@ -54,7 +54,8 @@ const isCalmWinds      = i => itemHasName(i, "Calm Winds") || itemHasName(i, "Ш
 export function chosenPowerNames(talent) {
   const spec = String(talent?.system?.specialization ?? "");
   const paren = /\(([^)]*)\)\s*$/.exec(String(talent?.name ?? ""))?.[1] ?? "";
-  return `${spec},${paren}`.split(",").map(s => s.trim()).filter(Boolean);
+  // Полное двуязычное имя «Telekinetic Shield / Телекинетический Щит» — обе половины (отчёт игрока 25.12).
+  return `${spec},${paren}`.split(/[,/]/).map(s => s.trim()).filter(Boolean);
 }
 
 /** Выбрана ли эта сила у Таланта (по любой половине двуязычного имени силы). */

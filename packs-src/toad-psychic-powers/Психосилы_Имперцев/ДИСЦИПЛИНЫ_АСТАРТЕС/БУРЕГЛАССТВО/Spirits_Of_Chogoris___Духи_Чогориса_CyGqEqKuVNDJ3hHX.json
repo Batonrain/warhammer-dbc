@@ -1,0 +1,47 @@
+{
+  "name": "Spirits Of Chogoris / Духи Чогориса",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "tUgPj3dTj1Y1P3kF",
+  "system": {
+    "description": "<p>Псайкер распевает песни Чогориса, призывая в бой тварей и гулей из фольклора Чогориса в форме варп–симулякр, что наводняют поле боя. Псайкер призывает ½ (окр.▲) Успехов существ из фольклора Чогориса. Они используют шаблоны Низших Демонов и Низших Скакунов – ради облегчения их использования, хотя игрок и МИ могут договориться о создании уникальных шаблонов под эту психосилу. Существа действуют <strong>после</strong> псайкера и пока находятся в PR метров от него – автопроходят тест против Warp–Instability. Они не считаются <strong>демонами</strong>, а считаются <strong>варп–фауной</strong>.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Бурегласство",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Stormlancer",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Призыв. Психотест: W–30. Треб.: PR 5+, Stormlancer. Псайкер распевает песни Чогориса, призывая в бой тварей и гулей из фольклора Чогориса в форме варп–симулякр, что наводняют поле боя. Псайкер призывает ½ (окр.▲) Успехов существ из фольклора Чогориса. Они используют шаблоны Низших Демонов и Низших Скакунов – ради облегчения их использования, хотя игрок и МИ могут договориться о создании уникальных шаблонов под эту психосилу. Существа действуют после псайкера и пока находятся в PR метров от него – автопроходят тест против Warp–Instability. Они не считаются демонами, а считаются варп–фауной.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «БУРЕГЛАССТВО», стр. 67"
+  },
+  "_id": "CyGqEqKuVNDJ3hHX",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!CyGqEqKuVNDJ3hHX"
+}

@@ -1,0 +1,47 @@
+{
+  "name": "Empyric Guidance / Эмпирическое Направление",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "iKWEsddmvnKZH3tt",
+  "system": {
+    "description": "<p>Псайкер вызывает в реальный мир десятки и сотни мелких демонов, которые перехватывают снаряды союзников и направляют их вперед, в бой, искажая их варпом. Меняет тип урона стрелковых атак целей на E. Псайкер может за полудействие отметить до PR целей, чтобы получить +20 на стрельбу по ним, игнорировать их укрытия, штрафы за скорость, высоту, ближний бой, или заложников и, если цель Уворачивается от выстрела, пуля развернется и нанесет по ней еще одно попадание с обратной стороны.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 400,
+    "discipline": "tzeentch",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Метка Тзинча, Host of Fiends, Warp–Sight Plea",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×20м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение (PR). Психотест: W–30. Треб.: PR 5+, Метка Тзинча, Host of Fiends, Warp–Sight Plea. Псайкер вызывает в реальный мир десятки и сотни мелких демонов, которые перехватывают снаряды союзников и направляют их вперед, в бой, искажая их варпом. Меняет тип урона стрелковых атак целей на E. Псайкер может за полудействие отметить до PR целей, чтобы получить +20 на стрельбу по ним, игнорировать их укрытия, штрафы за скорость, высоту, ближний бой, или заложников и, если цель Уворачивается от выстрела, пуля развернется и нанесет по ней еще одно попадание с обратной стороны.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Тзинча», стр. 97"
+  },
+  "_id": "2Ii28Eu4nhtjJNuh",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!2Ii28Eu4nhtjJNuh"
+}

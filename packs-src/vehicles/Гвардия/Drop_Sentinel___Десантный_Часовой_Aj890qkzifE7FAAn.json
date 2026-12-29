@@ -44,7 +44,8 @@
     "damageStates": [],
     "notes": "<p><b>Гвардия.</b> Одноместный шагоход-разведчик десантных полков, высаживаемый с орбиты/Валькирий. Двигается и атакует как персонаж (S.b 9). <b>Орбитальная Высадка</b>. Оружие — в правой руке (выбор при реквизиции).</p>",
     "gmNotes": "",
-    "availability": 2
+    "availability": 2,
+    "bookSource": "DoomBC — Машины, стр. 15"
   },
   "items": [
     {
@@ -296,7 +297,6 @@
           "vArc": "—",
           "standard": true,
           "reloads": 10,
-          "slotId": "xClS2SIBfraIqMe5",
           "options": [
             "Heavy Bolter / Тяжёлый Болтер",
             "Heavy Flamer / Тяжёлый Огнемёт",

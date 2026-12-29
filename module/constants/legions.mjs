@@ -25,8 +25,10 @@ function L(num, name, o) {
     // «группа:Имя» в talents означает всю группу талантов целиком.
     cult:     o.cult     || null,
     // Что из Культуры считает система сверх машинных списков (core-11 п.4,
-    // rules/legion-culture.mjs): eliteDiscount, grantTraits, charGrant, reroll.
+    // rules/legion-culture.mjs): eliteDiscount, grantTraits, charGrant, reroll, startGear.
     cultureFx: o.cultureFx || null,
+    // Тест проклятья перед броском на расстройство (rules/curse-test.mjs): { name, mod, fail }.
+    curseTest: o.curseTest || null,
     chapters: o.chapters || [] };
 }
 // Дочерний орден/банда. C(id, name, {geneseed, culture, curse, effects})
@@ -39,13 +41,15 @@ function C(id, name, o) {
     effects:  o.effects  || null,
     rad:      o.rad      || null,   // см. L(): свои отличия ордена поверх легиона
     cult:     o.cult     || null,
-    cultureFx: o.cultureFx || null };   // см. L(); у ордена со своей Культурой — своё
+    cultureFx: o.cultureFx || null,    // см. L(); у ордена со своей Культурой — своё
+    curseTest: o.curseTest || null };  // см. L(); пусто — как у легиона
 }
 
 export const LEGIONS = [
   L("I", "Тёмные Ангелы", {
     geneseed: "Нет мутаций.",
     culture: "«Круги Внутри Кругов» — Deceive и Scrutiny дружественны, Charm враждебен. Стартовое плазменное оружие +1 Качество. Раз за сцену/бой — переброс любого броска против другого Астартес.",
+    cultureFx: { startGear: { quality: [{ weaponTypes: ["plasma"] }], note: "Круги Внутри Кругов: стартовое плазменное оружие +1 Качество" } },
     curse: "Выбрать: «Непрощённый» — при предательстве союзника тест W+0 или на Провалы Ходов взят Врасплох. «Павший» — легион считает ВАС предателем и охотится за вами.",
     curseChoices: [
       { name: "Непрощённый", text: "Предательство погружает в шок: когда вас предаёт союзник, тест W+0 или на Провалы Ходов вы становитесь взятым Врасплох, пока видение терзает разум." },
@@ -55,6 +59,7 @@ export const LEGIONS = [
       C("absolution", "Ангелы Искупления", {
         geneseed: "Нет мутаций.",
         culture: "«Прощённые» — Charm и Deceive дружественны, Interrogate враждебен. Стартовое плазменное оружие +1 Качество.",
+        cultureFx: { startGear: { quality: [{ weaponTypes: ["plasma"] }], note: "Прощённые: стартовое плазменное оружие +1 Качество" } },
         curse: "Нет проклятья (вина искуплена за Калибан)." ,
         cult: { friendlySkills: ["Charm", "Deceive"], friendlyTalents: [],
                 hostileSkills: ["Interrogate"], hostileTalents: [],
@@ -62,6 +67,7 @@ export const LEGIONS = [
       C("vengeance", "Ангелы Мщения", {
         geneseed: "Нет мутаций.",
         culture: "«Неумолимая Охота» — Interrogate, Security и Paranoia, Mental Fortitude, Torturer, Takedown, Plasma Expertise, Fearless, Pity the Weak дружественны; Charm, Deceive и Hunker Down, Disarm, Independent Targeting, Peer враждебны. Hatred (Fallen), Enemy 1 (Лоялисты кроме Непрощённых). Плазма +1 Качество; раз/сцену — переброс против Астартес.",
+        cultureFx: { startGear: { quality: [{ weaponTypes: ["plasma"] }], note: "Неумолимая Охота: стартовое плазменное оружие +1 Качество" } },
         curse: "«Непрощённый» — но тест W−10 вместо W+0." ,
         cult: { friendlySkills: ["Interrogate", "Security"], friendlyTalents: ["Paranoia", "Mental Fortitude", "Torturer", "Takedown", "Plasma Expertise", "Fearless", "Pity the Weak"],
                 hostileSkills: ["Charm", "Deceive"], hostileTalents: ["Hunker Down", "Disarm", "Independent Targeting", "Peer"],
@@ -92,7 +98,10 @@ export const LEGIONS = [
   L("III", "Дети Императора", {
     geneseed: "Оссмодула — деликатные кости лица. Ухо Лимана — +20 к слуху. Оккулоб — 30% фиолетовая радужка. Меланохром — 60% кремово-белые волосы.",
     culture: "«Совершенство» — продвижение Навыка +20→+30 и Талант Mastery дружественны. Linguistics (Chemosan) и бесплатное продвижение стартового Навыка до +20. Звуковое оружие −1 Редкости; «Шумовой Десантник» −500 XP.",
-    cultureFx: { eliteDiscount: { name: "Noise Marine", amount: 500 } },
+    cultureFx: { eliteDiscount: { name: "Noise Marine", amount: 500 },
+      // «Звуковое оружие» — группа Ex(Sonic) книги; своей группы в данных нет, узнаётся по имени.
+      startGear: { rarity: [{ names: ["Sonic Pistol", "Sonic Blaster", "Blastmaster [Alt]", "Doom Siren", "Kakofoni"], step: 1 }],
+        note: "Совершенство: звуковое оружие на 1 Редкость меньше" } },
     curse: "«Отмеченный» — Слаанеш считает вас своей собственностью; чемпионы/демоны охотятся. Защищает только заступничество другого Бога.",
     chapters: [
       C("consortium", "Консорциум", {
@@ -141,14 +150,15 @@ export const LEGIONS = [
     ] }),
 
   L("V", "Белые Шрамы", {
-    geneseed: "Преомнор и сопутствующие мутации (см. дочерние ордена).",
-    culture: "Свободолюбивый легион конных рейдеров; лояльность Человечеству, а не Императору. Базовая культура легиона в справочнике не детализирована — см. ордена-наследники.",
-    curse: "«Боевая Дымка» / «Опьянение Битвой» — перед броском на расстройство тест W+10; при Провале Преомнор-токсин: Unnatural WS/BS/A (+4) и +1 Реакция, но ×2 Усталость, −20 против Оглушения/боли, ×4 еда; F→0, не понимает речь. Перманентно; Панацея «исцеляет» за 60 СУ.",
+    geneseed: "Ухо Лимана — +10 на вождение байков, езду верхом, маневры и Избегания на технике с Трейтом Fast. Оккулоб — 30% (1–3 на 1d10), что радужка станет зелёной; у орденов-наследников шанс выше, вплоть до 100%.",
+    culture: "«Жажда Скорости» — Operate и Leap Up, Preternatural Speed, Sprint, Dragoon, Skilled Rider дружественны; Logic, Security и Paranoia, Scanning Advance, Hunker Down, Tenacity, Sniper Assassin, Trot враждебны. Linguistics (Khorchin), Survival, Lightning Reflexes, Saddle Jump. −15 W и F при заключении в саркофаг Дредноута.",
+    curse: "«Опьянение Битвой» — тест W+20, чтобы выйти из рукопашной любым способом, что не помещает вас в рукопашную с другим противником, выйти из боя или отказаться от драки. С Талантом Fearless — ещё −10 на этот тест.",
     chapters: [
       C("mantis", "Воины Богомолы", {
         geneseed: "Преомнор (см. проклятье). Ухо Лимана — +10 на вождение байков/езду верхом/маневры/Избегания на технике с Fast. Оккулоб — зелёная радужка.",
         culture: "«Воины Джунглей» — Stealth, Survival и Combat Sense, Hip Shooting, Reposition, Escape Artist, Hard Target, Steady Footwork, Covering Fire дружественны; Charm, Operate и Combat Formation, Armour-Monger, Hunker Down, Tenacity, Frenzy, Frontline Commander враждебны. Лес/джунгли/болото/мелководье — обычный ландшафт.",
-        curse: "«Боевая Дымка» — как у Белых Шрамов." ,
+        curseTest: { name: "Боевая Дымка", mod: 10, fail: "battleHaze" },
+        curse: "«Боевая Дымка» — перед броском на расстройство МИ может потребовать тест W+10; при Провале Преомнор-токсин: Unnatural WS/BS/A (+4) и +1 Реакция, но ×2 Усталость, −20 против Оглушения/сильной боли, ×4 еда (и тесты голода вчетверо чаще); F→0, не понимает речь (читать и писать может). Перманентно; Панацея «исцеляет» за 60 Успехов." ,
         cult: { friendlySkills: ["Stealth", "Survival"], friendlyTalents: ["Combat Sense", "Hip Shooting", "Reposition", "Escape Artist", "Hard Target", "Steady Footwork", "Covering Fire"],
                 hostileSkills: ["Charm", "Operate"], hostileTalents: ["Combat Formation", "Armour-Monger", "Hunker Down", "Tenacity", "Frenzy", "Frontline Commander"],
                 grantSkills: [], grantTalents: [] } }),
@@ -162,6 +172,8 @@ export const LEGIONS = [
       C("darkhunters", "Тёмные Охотники", {
         geneseed: "Как у Белых Шрамов.",
         culture: "«Гасящие Свет» — Intimidate, Stealth и Fastest Hand, Blind Fighting, Street Fighting, Knife Fighter, Sideblade, Don’t Trust Your Eyes дружественны; Tech-Use, Security и Cleave, Frenzy, Covering Fire, Plasma Expertise, Weapon-Tech, Plasma Mastery враждебны. Stealth, Hatred (Mechanicus). Стартовое Primary/SP/Bolt и не-силовая броня +1 Качество.",
+        cultureFx: { startGear: { quality: [{ weaponTypes: ["primitive", "solid", "bolt"] }, { armor: "nonPower" }],
+          note: "Гасящие Свет: стартовое примитивное, твёрдотельное, болтерное оружие и не-силовая броня +1 Качество" } },
         curse: "«Опьянение Битвой» — как у Белых Шрамов." ,
         cult: { friendlySkills: ["Intimidate", "Stealth"], friendlyTalents: ["Fastest Hand", "Blind Fighting", "Street Fighting", "Knife Fighter", "Sideblade", "Trust Your Eyes"],
                 hostileSkills: ["Tech-Use", "Security"], hostileTalents: ["Cleave", "Frenzy", "Covering Fire", "Plasma Expertise", "Weapon-Tech", "Plasma Mastery"],
@@ -237,6 +249,7 @@ export const LEGIONS = [
       C("firelords", "Повелители Пламени", {
         geneseed: "Как у Имперских Кулаков. Мульти-лёгкое не работает, но хранит до 5 зарядов прометия — можно плеваться (Л. Ручной Огнемёт, Independent).",
         culture: "«Пламенный Натиск» — Awareness, Tech-Use и Hip Shooting, True Grit, Storm of Lead, Run and Gun, Friendly Fire, Torrent дружественны; Deceive, Stealth и Paranoia, Hunker Down, Tireless, Marksman, Tracking Aim, Fearless враждебны. Sprayer, Peer (Adeptus Mechanicus), +1 Качество всего стартового оружия/брони.",
+        cultureFx: { startGear: { quality: [{ weapon: true }, { armor: "any" }], note: "Пламенный Натиск: всё стартовое оружие и броня +1 Качество" } },
         curse: "«Мрак» — как у Имперских Кулаков." ,
         cult: { friendlySkills: ["Awareness", "Tech-Use"], friendlyTalents: ["Hip Shooting", "True Grit", "Storm of Lead", "Run and Gun", "Friendly Fire", "Torrent"],
                 hostileSkills: ["Deceive", "Stealth"], hostileTalents: ["Paranoia", "Hunker Down", "Tireless", "Marksman", "Tracking Aim", "Fearless"],
@@ -567,6 +580,7 @@ export const LEGIONS = [
   L("XV", "Тысяча Сынов", {
     geneseed: "Каталептический Узел — мутация Вирд (как Связанный) и Талант Psy-Rating.",
     culture: "«Хранители Знаний» — Common Lore (Chaos, Imperium)+10, Scholastic Lore (Legend, Numerology, Occult)+10. Раз/сцену — переброс любого броска Lore.",
+    curseTest: { name: "Изменение Плоти", mod: 20, fail: "fleshChange" },
     curse: "«Изменение Плоти» — перед броском на расстройство (или после мощной психосилы) W+20; провал: Лоялист → Отродье Хаоса, Хаосит → случайная мутация. Рубрика Аримана подавляет проклятье." ,
     chapters: [
       C("prodigalsons", "Блудные Сыны", {

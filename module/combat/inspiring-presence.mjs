@@ -158,7 +158,7 @@ async function refundToChampion(champion, data) {
     await grantTempInfamy(champion, 1, { source: source || "Вдохновляющее Присутствие", restriction: restriction || "" });
     return true;
   }
-  return (await changeActorInfamy(champion, 1)).changed;
+  return (await changeActorInfamy(champion, 1, { refund: true })).changed;
 }
 
 /**

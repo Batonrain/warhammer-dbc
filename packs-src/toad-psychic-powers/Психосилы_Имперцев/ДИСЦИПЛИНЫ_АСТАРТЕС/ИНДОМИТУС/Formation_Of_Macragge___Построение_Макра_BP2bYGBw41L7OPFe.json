@@ -1,0 +1,47 @@
+{
+  "name": "Formation Of Macragge / Построение Макрагга",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "3qiph7YIGEVTryEb",
+  "system": {
+    "description": "<p>Псайкер взывает к своим братьям Ультрамаринам и призывает их встать в построение, что не сломится и не даст противнику пройти. Все цели этой психосилы получают трейт Sturdy и +PR аблативных ран. За каждый отряд союзников (отряд изначально должен иметь 10 членов), все цели психосилы получают +1 ко всем характеристикам (кроме Inf и Cor). Бонус сохраняется, пока есть что–то, похожее на построение – каждый отряд имеет свою роль в этом построении, но подобные трактовки остаются на усмотрение псайкера и МИ.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Индомитус",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Forbidden Lore (Codex Astartes)+30, Tactics Of Equal Blades",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×100м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение (F.b×Air of Command×Demagogue). Психотест: W–30. Треб.: PR 6+, Forbidden Lore (Codex Astartes)+30, Tactics Of Equal Blades. Псайкер взывает к своим братьям Ультрамаринам и призывает их встать в построение, что не сломится и не даст противнику пройти. Все цели этой психосилы получают трейт Sturdy и +PR аблативных ран. За каждый отряд союзников (отряд изначально должен иметь 10 членов), все цели психосилы получают +1 ко всем характеристикам (кроме Inf и Cor). Бонус сохраняется, пока есть что–то, похожее на построение – каждый отряд имеет свою роль в этом построении, но подобные трактовки остаются на усмотрение псайкера и МИ.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ИНДОМИТУС», стр. 66"
+  },
+  "_id": "BP2bYGBw41L7OPFe",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!BP2bYGBw41L7OPFe"
+}

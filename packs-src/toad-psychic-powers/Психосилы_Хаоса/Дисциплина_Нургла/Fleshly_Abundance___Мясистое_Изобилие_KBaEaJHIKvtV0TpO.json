@@ -1,0 +1,47 @@
+{
+  "name": "Fleshly Abundance / Мясистое Изобилие",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "1DjShxZ1TiOUysoT",
+  "system": {
+    "description": "<p>Псайкер заставляет жир и плоть разрастаться под телами его союзников, даруя им невероятную прочность, но замедляя их. Союзники внутри ауры психосилы получают +PR×3 Аблативных Ран, Regeneration (1) для них, но такой же штраф к A, что и бонус к Аблативным Ранам.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 250,
+    "discipline": "nurgle",
+    "subtype": "",
+    "powerType": "aura",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Метка Нургла",
+    "prRequired": 3,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -10,
+    "action": "half",
+    "range": "PR×15м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Аура, Цикл (7). Психотест: W–10. Треб.: PR 3+, Метка Нургла. Псайкер заставляет жир и плоть разрастаться под телами его союзников, даруя им невероятную прочность, но замедляя их. Союзники внутри ауры психосилы получают +PR×3 Аблативных Ран, Regeneration (1) для них, но такой же штраф к A, что и бонус к Аблативным Ранам.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Нургла», стр. 94"
+  },
+  "_id": "KBaEaJHIKvtV0TpO",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!KBaEaJHIKvtV0TpO"
+}

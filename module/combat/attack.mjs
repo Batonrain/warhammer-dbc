@@ -121,6 +121,7 @@ import { touchOfPainActive } from "./touch-of-pain.mjs";
 import { withWitchsEdge }                             from "./witchs-edge.mjs";
 import { ironGardenRating, ironGardenQuality }        from "../rules/iron-garden.mjs";
 import { hasHussar }                                  from "./sabre-second-attack.mjs";
+import { offHandWeapons }                             from "./off-hand-attack.mjs";
 import { dreadWailWeaponBonus }                       from "./dread-wail.mjs";
 import { dirgeAffects, DIRGE_CONCUSSIVE }              from "./noise-marine.mjs";
 import { bileSpitPenBonus }                            from "./plague-marine.mjs";
@@ -1169,7 +1170,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       const worse = roll.total;
       roll = await new Roll(String(twinRv)).evaluate();
       const { changeActorInfamy } = await import("../apps/infamy-points.mjs");
-      const back = await changeActorInfamy(actor, 1);
+      const back = await changeActorInfamy(actor, 1, { refund: true });
       twinFateNote = `🎲 Двойная Судьба: переброс (${worse}) хуже исходного — остаётся ${twinRv}${back.changed ? ", Очко Бесчестия возвращено" : ""}.`;
     } else twinFateNote = `🎲 Двойная Судьба: переброс не хуже исходного (${twinRv}) — Очко потрачено.`;
   }
@@ -1241,6 +1242,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
         ? "Гусар: до конца Хода доступна вторая Верховая Атака по другой цели на пути (по той же Орде — тоже можно) за бонусное верховое полудействие. Выберите цель и нажмите кнопку."
         : ""));
   const sabreSecondAttackItemId = ((opts.sabreSecondAttack || hussarFirst) && !opts.sabreSecondAttackIsSecond) ? String(item.id ?? "") : "";
+  // Обе руки (combat/off-hand-attack.mjs): первая рука пары несёт кнопку второй — с оружием по умолчанию.
+  const offHandButton = opts.offHandArmed
+    ? { pairId: String(opts.dualPairId ?? ""), name: offHandWeapons(actor, item)[0]?.name ?? "" } : null;
   // Маятник, Оружие Наследия (wdbc-1rno.35, vigilant 7-7, стр. 427): «Если
   // персонаж атаковал этим оружием в свой Ход...» — Свободная Атака/Контратака
   // в чужой Ход флаг не пишут (wdbc-t3c3t.5). Не гейтится попаданием
@@ -1900,7 +1904,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   const harnessSb = armStrengthBonusFor(actor, item, { isMelee, thrown: sys.weaponClass === "thrown" });
   // Дар «Братство» (rules/brotherhood-arms.mjs): удар рукой демона — S.b демона, Сбруя хоста не в счёт.
   const demonArmSb = (isMelee && opts.brotherhoodArm) ? brotherhoodArmSb(actor) : null;
-  const sb      = Math.max(demonArmSb ?? ((chars.s?.bonus ?? 0) + harnessSb), braceTb);
+  // «W вместо WS и S» (Точный Телекинез, Локус Мутации): удар с выбранной W — урон от W.b, без силы рук (отчёт игроков 25.12).
+  const wpForS  = isMelee && charKey === "wp" && hasRuleFlag(actor, "charSwap.wp.forWsS");
+  const sb      = Math.max(demonArmSb ?? (wpForS ? (chars.wp?.bonus ?? 0) : (chars.s?.bonus ?? 0) + harnessSb), braceTb);
 
   // Бонус Силы в рукопашной: Могучее ×2, Сдержанное = 0, Обратный хват ½
   const sbHalf = !!opts.gripSbHalf;
@@ -3017,6 +3023,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       reactionKnockdownReason,
       sabreSecondAttackNote,
       sabreSecondAttackItemId,
+      offHandButton,
       // Урон по Орде: Rng нужен Распылению, burst — Таланту «Свинцовый Дождь»,
       // uuid — чтобы найти Таланты и Размер стрелка.
       // Максимальный режим: +10 Rng (длина конуса Распыления тоже)

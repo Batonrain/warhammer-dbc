@@ -164,7 +164,7 @@ describe("groupActiveEffectRows / activeEffectsTabContext", () => {
     expect(ctx.activeEffectsGroups.buff.characteristic).toHaveLength(1);
     expect(ctx.activeEffectsGroups.debuff.other).toHaveLength(1);
     expect(ctx.activeEffectsGroups.neutral.other).toHaveLength(1);
-    expect(ctx.activeEffectsCounts).toEqual({ buff: 1, debuff: 1, neutral: 1 });
+    expect(ctx.activeEffectsCounts).toMatchObject({ buff: 1, debuff: 1, neutral: 1, tempDebuff: 0 });
     expect(ctx.activeEffectsEmpty).toBe(false);
   });
 
@@ -184,5 +184,30 @@ describe("groupActiveEffectRows / activeEffectsTabContext", () => {
     const groups = groupActiveEffectRows(buildActiveEffectRows(actor({ items: [it1] })));
     expect(groups.buff.characteristic).toHaveLength(1);
     expect(groups.debuff.characteristic).toHaveLength(1);
+  });
+});
+
+// Значок «Эффекты» (Сергей 25.12, вариант А): считать только ВРЕМЕННЫЕ минусы — со сроком
+// или Временный модификатор с листа; постоянный минус черты значок не зажигает.
+describe("activeEffectsCounts.tempDebuff — временные негативные эффекты", () => {
+  const timed = (o, value, units = "rounds", remaining = value) => ({ ...fx(o), duration: { value, units, remaining } });
+  it("со сроком и Временный модификатор — в счёт; постоянный минус и баф — нет", () => {
+    const grenade = timed({ id: "g", name: "Граната", changes: [change("system.characteristics.ag.totalFx", "add", -10)] }, 1);
+    const temp = { ...fx({ id: "t", name: "Временный: WS −5", changes: [change("system.characteristics.ws.totalFx", "add", -5)] }),
+      flags: { "warhammer-dbc": { tempModifier: true } } };
+    const trait = item({ id: "tr", name: "Черта", effects: [fx({ id: "p", changes: [change("system.speed", "add", -1)] })] });
+    const blessing = timed({ id: "b", name: "Благословение", changes: [change("system.characteristics.wp.totalFx", "add", 10)] }, 3);
+    const ctx = activeEffectsTabContext(actor({ effects: [grenade, temp, blessing], items: [trait] }));
+    expect(ctx.activeEffectsCounts.tempDebuff).toBe(2);
+    expect(ctx.activeEffectsCounts.tempDebuffList).toEqual([
+      { name: "Граната", duration: "1 раунд" },
+      { name: "Временный: WS −5", duration: "" }
+    ]);
+    expect(ctx.activeEffectsCounts.debuff).toBe(3); // заголовок вкладки считает все минусы, как прежде
+  });
+  it("эффект с двумя минусами — одна строка списка", () => {
+    const blind = timed({ id: "x", name: "Ослепление", changes: [
+      change("system.characteristics.ws.totalFx", "add", -10), change("system.characteristics.bs.totalFx", "add", -10)] }, 2);
+    expect(activeEffectsTabContext(actor({ effects: [blind] })).activeEffectsCounts.tempDebuff).toBe(1);
   });
 });

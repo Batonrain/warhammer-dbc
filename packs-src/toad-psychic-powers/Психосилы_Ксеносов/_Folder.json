@@ -1,0 +1,21 @@
+{
+  "name": "Психосилы Ксеносов",
+  "type": "Item",
+  "folder": null,
+  "sorting": "a",
+  "_id": "I8rbb4nUMO9OnLo0",
+  "description": "",
+  "sort": 0,
+  "color": null,
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!folders!I8rbb4nUMO9OnLo0"
+}

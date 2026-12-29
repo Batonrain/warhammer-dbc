@@ -333,7 +333,6 @@
           "vArc": "−10°..+25°",
           "standard": true,
           "reloads": 10,
-          "slotId": "GAmQk3tYqzg9kDrG",
           "options": [
             "Heavy Bolter / Тяжёлый Болтер",
             "Heavy Flamer / Тяжёлый Огнемёт"
@@ -424,7 +423,6 @@
           "vArc": "−35°..+90°",
           "standard": false,
           "reloads": 10,
-          "slotId": "fo3DI8J1uJp6AOkr",
           "options": [
             "Heavy Stubber / Тяжёлый Стаббер",
             "Combi-Bolter / Комби-Болтер",

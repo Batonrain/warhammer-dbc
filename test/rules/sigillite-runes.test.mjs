@@ -279,20 +279,37 @@ describe("Заготовленная Руна (wdbc-p2it)", () => {
   });
 });
 
+// М1Б (Сергей 26.12): Руны — общий пул ресурсов (system.resourcePools.runes); старое поле
+// system.sigilliteRunes.value читается, пока пул ни разу не записан.
+describe("Руны на общем механизме пулов", () => {
+  it("пул «runes» виден общим механизмом с максимумом 20 + Библиотека Рун", async () => {
+    const { resourcePoolDef } = await import("../../module/rules/resource-pools.mjs");
+    expect(resourcePoolDef(actorOf({ runes: 5 }), "runes")).toMatchObject({ key: "runes", max: 20, label: "Руны" });
+    expect(resourcePoolDef(actorOf({ runeMagic: false }), "runes")).toBeNull();
+  });
+  it("пул главнее старого поля, значение выше максимума срезается", () => {
+    const a = actorOf({ runes: 5 });
+    a.system.resourcePools = { runes: 12 };
+    expect(runeValue(a)).toBe(12);
+    a.system.resourcePools.runes = 99;
+    expect(runeValue(a)).toBe(20);
+  });
+});
+
 describe("Запись пула", () => {
   it("трата уменьшает значение", () => {
     const a = actorOf({ runes: 10 });
-    expect(runeUpdate(a, -6)).toEqual({ "system.sigilliteRunes.value": 4 });
+    expect(runeUpdate(a, -6)).toEqual({ "system.resourcePools.runes": 4 });
   });
 
   it("ниже нуля не уходит", () => {
     const a = actorOf({ runes: 3 });
-    expect(runeUpdate(a, -9)).toEqual({ "system.sigilliteRunes.value": 0 });
+    expect(runeUpdate(a, -9)).toEqual({ "system.resourcePools.runes": 0 });
   });
 
   it("выше максимума не поднимается", () => {
     const a = actorOf({ runes: 18 });
-    expect(runeUpdate(a, +9)).toEqual({ "system.sigilliteRunes.value": 20 });
+    expect(runeUpdate(a, +9)).toEqual({ "system.resourcePools.runes": 20 });
   });
 
   it("когда менять нечего — обновления нет вовсе", () => {
@@ -304,7 +321,7 @@ describe("Запись пула", () => {
   it("начало боя ставит значение, а не прибавляет", () => {
     const a = actorOf({ runes: 17, psyRating: 4 });
     expect(runeUpdate(a, 0, { set: runeStartOfCombat(a) }))
-      .toEqual({ "system.sigilliteRunes.value": 4 });
+      .toEqual({ "system.resourcePools.runes": 4 });
   });
 
   it("текущее значение читается из пула", () => {

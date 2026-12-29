@@ -14,7 +14,7 @@ import { layTalentPsyRating } from "../rules/character/final-pools.mjs";
 import { withRulesCache } from "../rules/collect.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { DARK_SOUL_FEAR_KEY, fearWithBonus, itemsCarryCapability } from "../rules/fear-bonus.mjs";
-import { lostSinceFirstAidAfter } from "../rules/wounds.mjs";
+import { lostSinceFirstAidAfter, fullHealClearsCrippling } from "../rules/wounds.mjs";
 import { whilePreparingActor } from "./token.mjs";
 import { wantsTokenRing } from "./token-art.mjs";
 
@@ -139,6 +139,10 @@ export class WarhammerActor extends Actor {
         { value: nextValue ?? wounds.value, critical: nextCrit ?? wounds.critical });
       if (next !== undefined) setProperty(data, "system.wounds.lostSinceFirstAid", next);
     }
+    // Калечащее (core стр. 167): полное исцеление снимает раны с шипами — любым путём лечения.
+    if (wounds && getProperty(data, "system.crippledWounds") === undefined
+        && fullHealClearsCrippling(wounds, { value: nextValue, critical: nextCrit }, this.system?.crippledWounds?.length ?? 0))
+      setProperty(data, "system.crippledWounds", []);
   }
 
   /**

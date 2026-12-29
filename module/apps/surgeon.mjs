@@ -14,6 +14,8 @@ import { syncItemEffectsDisabled } from "./effects.mjs";
 import { syncGrantedEquipment, syncLiveGrants } from "./mechanics.mjs";
 import { planBothSidesInstall } from "./surgeon-plan.mjs";
 import { frameKeyOf, frameInstallPlan } from "../rules/frames.mjs";
+import { surgeonOrderPerks } from "../rules/legion-geneseed.mjs";
+import { cultureKeyOf } from "../rules/legion-culture.mjs";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 const NS = "warhammer-dbc";
@@ -123,7 +125,7 @@ export class SurgeonWindow extends HandlebarsApplicationMixin(ApplicationV2) {
                side: (side === "left" || side === "right") ? side : undefined };
     });
     const bodyState = buildBodyState(raw);
-    const impl = buildImplantsSvg(bodyState, this.actor.system.bodyType || "male");
+    const impl = buildImplantsSvg(bodyState, this.actor.system.bodyType || "male", this.actor.system.race);
 
     const lib = await this._library();
     const ownedNames = new Set(items.map(i => i.name));   // всё, что уже на акторе
@@ -181,6 +183,7 @@ export class SurgeonWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       implantsBack: impl.back, implantsFront: impl.front,
       systemsL: systems.slice(0, mid), systemsR: systems.slice(mid),
       implantTotal: items.filter(isInstalled).length,
+      orderPerks: surgeonOrderPerks(actor, cultureKeyOf(actor)),   // М3В: Серебряные Черепа / Железные Воины, Консорциум
     };
   }
 

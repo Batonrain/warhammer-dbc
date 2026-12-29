@@ -1,0 +1,47 @@
+{
+  "name": "Putrescent Vitality / Гнилостная Жизненная Сила",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "1DjShxZ1TiOUysoT",
+  "system": {
+    "description": "<p>Псайкер наполняет своих союзников новыми болезнями и дарами Нургла, заставляя старые отзываться и лечить своего владельца. Цели этой психосилы немедленно восстанавливают +5 ран за каждую болезнь и психотравму, что у них есть. Эту психосилу можно применять лишь раз за бой или сцену и только в том случае, если цель находится в критическом состоянии.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 300,
+    "discipline": "nurgle",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 3,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -10,
+    "action": "full",
+    "range": "PR×20м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение (PR). Психотест: W–10. Треб.: PR 3+. Псайкер наполняет своих союзников новыми болезнями и дарами Нургла, заставляя старые отзываться и лечить своего владельца. Цели этой психосилы немедленно восстанавливают +5 ран за каждую болезнь и психотравму, что у них есть. Эту психосилу можно применять лишь раз за бой или сцену и только в том случае, если цель находится в критическом состоянии.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Нургла», стр. 94"
+  },
+  "_id": "CFYq6F5PsgQFyP2a",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!CFYq6F5PsgQFyP2a"
+}

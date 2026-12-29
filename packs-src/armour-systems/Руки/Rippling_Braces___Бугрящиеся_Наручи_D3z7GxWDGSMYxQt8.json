@@ -4,8 +4,8 @@
   "img": "systems/warhammer-dbc/assets/item-icons/armormod.svg",
   "folder": "W4vOeJMG9tsPNQq9",
   "system": {
-    "description": "Электронные фибромышцы вдоль наручей: +10 к Бонусу Силы, но AP рук −2.",
-    "notes": "",
+    "description": "Электронные фибромышцы вдоль наручей: прибавка брони к S больше на 10, но AP рук −2.",
+    "notes": "Механизировано: S +10 (книга: «увеличивает бонус к S на 10» — прибавку силовой брони к S), AP рук −2.",
     "category": "powerSystem",
     "modGroup": "arms",
     "requirement": "Установка: Tech-Use+0 или Trade (Armourer)+20 (если не с бронёй).",
@@ -38,7 +38,29 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "as2812",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "as2812e0",
+              "group": null,
+              "kind": "characteristic",
+              "charKey": "s",
+              "field": "total",
+              "op": "add",
+              "value": 10,
+              "label": "Бугрящиеся Наручи: +10 к S брони",
+              "when": {}
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

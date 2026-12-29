@@ -1,0 +1,47 @@
+{
+  "name": "Armour Of Hatred / Броня Ненависти",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "PkSjayA3suRSJ7ya",
+  "system": {
+    "description": "<p>Псайкер высвобождает свою ненависть и злобу в форме клубящейся тьмы, что обхватывает его тело и защищает от атак. Псайкер получает +Cor.b AP во все части тела. Это AP защищает от Warp–Weapon и удваивается против атак от существ, против которых псайкер имеет талант Hatred.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 400,
+    "discipline": "sorcery",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Cor 30, Hatred",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": 10,
+    "action": "half",
+    "range": "Сам",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание. Психотест: W+10. Треб.: PR 4+, Cor 30, Hatred. Псайкер высвобождает свою ненависть и злобу в форме клубящейся тьмы, что обхватывает его тело и защищает от атак. Псайкер получает +Cor.b AP во все части тела. Это AP защищает от Warp–Weapon и удваивается против атак от существ, против которых псайкер имеет талант Hatred.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Колдовство», стр. 86"
+  },
+  "_id": "pC60nPjKDhYSLAUU",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!pC60nPjKDhYSLAUU"
+}

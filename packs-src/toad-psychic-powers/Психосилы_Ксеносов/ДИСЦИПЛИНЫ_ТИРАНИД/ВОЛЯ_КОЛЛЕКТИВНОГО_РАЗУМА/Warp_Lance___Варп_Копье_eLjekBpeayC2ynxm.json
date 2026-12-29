@@ -1,0 +1,47 @@
+{
+  "name": "Warp Lance / Варп Копье",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "M0p4J2TMBPHQcZaz",
+  "system": {
+    "description": "<p>Зоантроп собирает энергию Коллективного Сознания флота–улья воедино, создавая копье из сырой энергии варпа, что способен пробить насквозь стену крепости или испепелить танк.</p><p>Цель, погибшая от этой атаки, или разрушенная техника, или постройка, уходит в варп.</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 0,
+    "discipline": "Воля коллективного разума",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "projectile",
+    "extraTypes": [],
+    "requirement": "Зоантроп",
+    "prRequired": 1,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -40,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "2d10+PR*3",
+    "damageType": "energy",
+    "penetration": "PR*5",
+    "effect": "Атака, Психический Снаряд, Стрельба. Психотест: W–40. Треб.: PR 1+, Зоантроп. Зоантроп собирает энергию Коллективного Сознания флота–улья воедино, создавая копье из сырой энергии варпа, что способен пробить насквозь стену крепости или испепелить танк. Цель, погибшая от этой атаки, или разрушенная техника, или постройка, уходит в варп.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ВОЛЯ КОЛЛЕКТИВНОГО РАЗУМА», стр. 48"
+  },
+  "_id": "eLjekBpeayC2ynxm",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!eLjekBpeayC2ynxm"
+}

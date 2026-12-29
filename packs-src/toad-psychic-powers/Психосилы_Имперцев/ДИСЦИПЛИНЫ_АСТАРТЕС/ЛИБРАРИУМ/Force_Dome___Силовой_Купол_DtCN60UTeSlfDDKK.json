@@ -1,0 +1,47 @@
+{
+  "name": "Force Dome / Силовой Купол",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "caAtZ097brKDYYfL",
+  "system": {
+    "description": "<p>Псайкер связывает себя и своих братьев силовым щитом, что укрывает их от вражеских атак и дарует им защиту от погибели. Псайкер и все цели психосилы в радиусе ауры получают колдовской щит–купол 1–PR×Цели под аурой (не более 10). Купол защищает только от внешних атак, пришедших извне купола.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 300,
+    "discipline": "librarium",
+    "subtype": "",
+    "powerType": "aura",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Gene–Bonds",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "half",
+    "range": "PR×2м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Аура, Генное Наследие. Психотест: W–20. Треб.: PR 4+, Gene–Bonds. Псайкер связывает себя и своих братьев силовым щитом, что укрывает их от вражеских атак и дарует им защиту от погибели. Псайкер и все цели психосилы в радиусе ауры получают колдовской щит–купол 1–PR×Цели под аурой (не более 10). Купол защищает только от внешних атак, пришедших извне купола.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ЛИБРАРИУМ», стр. 56"
+  },
+  "_id": "DtCN60UTeSlfDDKK",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!DtCN60UTeSlfDDKK"
+}

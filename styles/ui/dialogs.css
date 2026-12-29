@@ -1734,3 +1734,34 @@ body.wh-aiming #board, body.wh-aiming canvas {
 .wh-sr-minion-row td { background: rgba(60,170,90,0.08); font-size: 0.92em; }
 .wh-sr-minion-name { padding-left: 18px !important; }
 .wh-sr-minion-row label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+
+/* Окна по ответам Сергея 26.12: Живой Стяг (9А), Клешня (11А), смены Мастерской (12А). */
+.wh-banner-pick, .wh-claw-pick, .wh-shift-time { display: flex; flex-direction: column; gap: 4px; }
+.wh-banner-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.08); cursor: pointer; }
+.wh-banner-img { width: 24px; height: 24px; border: none; border-radius: 3px; object-fit: cover; }
+.wh-banner-name { flex: 1; }
+.wh-banner-tag { font-size: 0.8em; padding: 0 7px; border-radius: 8px; background: rgba(60,120,50,0.35); color: #c8f0b4; }
+.wh-banner-tag.is-no { background: rgba(120,60,40,0.35); color: #f0c4b4; }
+.wh-banner-hint, .wh-claw-hint, .wh-shift-hint { font-size: 0.85em; opacity: 0.8; margin: 6px 0 0; }
+.wh-banner-empty { font-style: italic; opacity: 0.7; }
+.wh-claw-pick { flex-direction: row; flex-wrap: wrap; }
+.wh-claw-opt { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; border: 1px solid rgba(255,255,255,0.2); border-radius: 5px; cursor: pointer; }
+.wh-claw-opt:has(input:checked) { border-color: #4dffa6; background: rgba(77,255,166,0.08); }
+.wh-claw-hint { flex-basis: 100%; }
+.wh-shift-row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.wh-shift-h { opacity: 0.8; }
+/* Сторона Клешни на листе (11А): строка у Дара, кнопка ведёт в то же окно. */
+.poss-gift-side { font-size: 0.85em; opacity: 0.85; }
+.poss-gift-side-btn { border: none; background: none; padding: 0 2px; color: inherit; text-decoration: underline dotted; cursor: pointer; width: auto; line-height: inherit; }
+
+/* Икона Тзинча: выбор носителя варп-пламени (Сергей 26.12, М2А). */
+.wh-flame-pick { display: flex; flex-direction: column; gap: 4px; }
+.wh-flame-opt { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid rgba(255,255,255,0.2); border-radius: 5px; cursor: pointer; }
+.wh-flame-opt:has(input:checked) { border-color: #4dffa6; background: rgba(77,255,166,0.08); }
+.wh-flame-opt img { width: 28px; height: 28px; border: 0; border-radius: 3px; object-fit: cover; }
+.wh-flame-opt small { opacity: 0.7; }
+.wh-flame-hint { font-size: 0.85em; opacity: 0.8; margin: 6px 0 0; }
+/* М3В: строки бонусов ордена в Хирургеоне, пометка Легиона в мастере, Родной мир в Досье. */
+.wh-surg-perks { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 4px 12px; font-size: 0.85em; }
+.wh-surg-perk { display: flex; gap: 8px; } .wh-surg-perk b { color: #4dffa6; font-weight: normal; }
+.wiz-legion-note { color: #8ae0a0; }
