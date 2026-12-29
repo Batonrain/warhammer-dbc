@@ -196,9 +196,10 @@ describe("окно атаки связывает обе руки", () => {
     const src = fs.readFileSync(path.join(ROOT, "module/sheets/attack/dialog.mjs"), "utf8");
     // Вторая рука — своим окном (combat/off-hand-attack.mjs): попадание первой — по её карточке (номер пары).
     // Обе руки именно СТРЕЛЯЮТ: удар прикладом (рукопашный профиль) не в счёт.
-    expect(src).toMatch(/const offShots = !!offMain && !offHandPending\.mainMelee && !isMelee\s*&& \(!offHandPending\.targetUuid \|\| offHandPending\.targetUuid === targetActor\?\.uuid\);/);
+    expect(src).toMatch(/const offSameTarget = !!offHandPending && \(!offHandPending\.targetUuid \|\| offHandPending\.targetUuid === targetActor\?\.uuid\);/);
+    expect(src).toMatch(/const offShots = !!offMain && !offHandPending\.mainMelee && !isMelee && offSameTarget;/);
     expect(src).toMatch(/tyranthikosSecondAttackDice\(actor, offMain, item, targetActor,\s*offShots && firstHandHitNow\(game\.messages, dualPairId\) === true\)/);
-    expect(src).toMatch(/allGunsBlazingMod: allGunsBlazingMod\(actor, offHandPending\.mainRof, offRof\)/);
+    expect(src).toMatch(/allGunsBlazingMod: offSameTarget \? allGunsBlazingMod\(actor, offHandPending\.mainRof, offRof\) : null/);
   });
 });
 
