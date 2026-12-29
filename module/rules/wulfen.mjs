@@ -16,6 +16,7 @@
 
 import { itemHasName } from "./predicates.mjs";
 import { hasEarthCurse, earthCurseSuppressed } from "./earth-curse.mjs";
+import { INTEGRAL_CHOSEN_FLAG } from "./integral-rating.mjs";
 
 export const WULFEN_TRAIT = "Wulfen";
 export const WULFEN_FLAG = "wulfen";
@@ -27,7 +28,9 @@ export const WULFEN_GRANTS = [
   { id: "rSU3EzCeVbGZU8mv", label: "Unnatural S (+2)", system: { rating: 2, effects: { charBonusStat: "s", charBonusValue: 2 } } },
   { id: "j0Xv1MHT9vPrGRXc", label: "Unnatural T (+2)" },
   { id: "0zmGhvlJeH3sYKEY", label: "Unnatural A (+2)" },
-  { id: "izr4BASd4MVkw3Cm", label: "Deadly Natural Weapons (3, Когти, Укус)", system: { rating: 3 } }
+  // Атаки названы книгой — записи Механики «Когти» и «Укус» отмечены сразу, окно «какие атаки есть» не спрашивает.
+  { id: "izr4BASd4MVkw3Cm", label: "Deadly Natural Weapons (3, Когти, Укус)", system: { rating: 3 },
+    flags: { [INTEGRAL_CHOSEN_FLAG]: ["MdAKKPWWE2aYVHza", "5lMWKz2czZv3rhxk"] } }
 ];
 
 export const WULFEN_BENEFIT = "Проклятье Вульфена: рост на пару голов (в пределах Размера 1), Чёрный Панцирь не даёт связи с бронёй, "
@@ -48,6 +51,7 @@ export function wulfenGrantData(source, grant) {
   }
   const g = grant.system ?? {};
   data.system = { ...data.system, ...g, effects: { ...data.system?.effects, ...g.effects }, source: "Проклятье Вульфена" };
+  if (grant.flags) data.flags = { ...data.flags, "warhammer-dbc": { ...data.flags?.["warhammer-dbc"], ...grant.flags } };
   return data;
 }
 

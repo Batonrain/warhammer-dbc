@@ -46,5 +46,5 @@ async function grantBattleHaze(actor) {
   const data = doc.toObject();
   delete data._id;
   await actor.createEmbeddedDocuments("Item", [data]);
-  return `<div class="roll-threshold"><span class="roll-failure">Преомнор-токсин: Черта «Боевая Дымка» на листе — Unnatural WS/BS/A (+4), +1 Реакция; Усталость ×2, −20 против Оглушения и боли, F 0, речь не понимает. Навсегда; Панацея «исцеляет» за 60 Успехов (МИ снимает Черту).</span></div>`;
+  return `<div class="roll-threshold"><span class="roll-failure">Преомнор-токсин: Черта «Боевая Дымка» на листе — Unnatural WS/BS/A (+4), +1 Реакция, −20 против Оглушения и боли. Вручную: получаемая Усталость ×2, F 0, речь не понимает. Навсегда; Панацея «исцеляет» за 60 Успехов (МИ снимает Черту).</span></div>`;
 }

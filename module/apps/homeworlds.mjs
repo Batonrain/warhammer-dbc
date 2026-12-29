@@ -66,7 +66,7 @@ export function homeworldSheetContext(actor) {
     charLabel: item?.system?.charModLabel || (hw ? charModLabel(hw.chars) : ""),
     options: packEntries(TAG, () => HOMEWORLDS.map(h => ({ key: h.key, name: h.label })))
       // Черты-Особенности лежат в том же компендиуме — в список миров они не идут.
-      .filter(o => !!HOMEWORLD_BY_KEY[o.key] || o.key === o.name)
+      .filter(o => !!HOMEWORLD_BY_KEY[o.key] || o.type === "homeworld")
       .map(o => ({
         key: o.key,
         label: HOMEWORLD_BY_KEY[o.key]?.label || o.name,
@@ -177,6 +177,8 @@ async function applyCustomHomeworld(actor, key) {
   const doc = entry?.uuid ? await fromUuid(entry.uuid) : null;
   if (!doc) return;
   const data = doc.toObject(); delete data._id;
+  // Поля «Ключ» на листе предмета нет: у своего мира ключ — id записи, по нему список и отмечает выбранный.
+  data.system = { ...data.system, key };
   await withOriginLock(actor, TAG, async () => {
     await _clearHomeworldUnlocked(actor);
     const [created] = await actor.createEmbeddedDocuments("Item", [data], { [SKIP_MECHANICS_HOOK]: true });

@@ -70,7 +70,12 @@ export function subordinatesOnScene(commander) {
 export function flameCommanderOf(actor) {
   if (!actor) return null;
   if (subordinatesOnScene(actor) > 0) return actor;
-  const cUuid = actor.getFlag?.(NS, "commandedBy")?.uuid;
+  return commanderAbove(actor);
+}
+
+/** Командир, в чьём Присутствии стоит актор, или null. */
+function commanderAbove(actor) {
+  const cUuid = actor?.getFlag?.(NS, "commandedBy")?.uuid;
   const cDoc = cUuid ? globalThis.fromUuidSync?.(cUuid) : null;
   return cDoc?.actor ?? cDoc ?? null;
 }
@@ -89,9 +94,14 @@ function subordinateActors(commander) {
 export async function rollTzeentchFlame(attacker) {
   const god = exaltedIconGiftNow(attacker);
   if (god !== "tzeentch") return null;
-  const commander = flameCommanderOf(attacker);
+  // Чемпион со своими подчинёнными сам командир, но пламя старшего, если тот назначил его носителем, идёт первым.
+  const above = commanderAbove(attacker);
+  const named = above?.getFlag?.(NS, TZEENTCH_BEARER_FLAG)?.uuid === attacker.uuid && isCapabilityAvailable(above, TZEENTCH_USED_FLAG, "battle");
+  const commander = named ? above : flameCommanderOf(attacker);
   if (!commander) return null;
-  const bearerUuid = commander.getFlag?.(NS, TZEENTCH_BEARER_FLAG)?.uuid ?? "";
+  // Метка живёт между боями: носителя уже нет в группе — пламя у командира, как и показывает окно выбора.
+  const bearerUuid = tzeentchFlameBearers(commander, subordinateActors(commander), commander.getFlag?.(NS, TZEENTCH_BEARER_FLAG)?.uuid ?? "")
+    .find(b => b.checked).uuid;
   const firstAvailable = isCapabilityAvailable(commander, TZEENTCH_USED_FLAG, "battle");
   if (!tzeentchFlameEligible(god, attacker, { commanderUuid: commander.uuid, bearerUuid, firstAvailable })) return null;
   const subordinates = subordinatesOnScene(commander);

@@ -56,6 +56,14 @@ describe("Проклятье Вульфена", () => {
     expect(d.system.rating).toBe(2);
     expect(d._id).toBeUndefined();
     expect(files.some(f => f.includes(WULFEN_TRAIT_ID))).toBe(true);
+    // Когти и Укус отмечены заранее (приёмка #612): без флага окно предлагало восемь пустых галочек.
+    const claws = WULFEN_GRANTS.find(g => g.id === "izr4BASd4MVkw3Cm");
+    const dnw = JSON.parse(readFileSync(new URL(`../../packs-src/traits/${files.find(n => n.includes(claws.id))}`, import.meta.url), "utf8"));
+    const chosen = wulfenGrantData(dnw, claws).flags["warhammer-dbc"].integralChosen;
+    const names = dnw.flags["warhammer-dbc"].mechanics.flatMap(g => g.entries).filter(e => chosen.includes(e.id)).map(e => e.equipSourceName);
+    expect(names).toHaveLength(2);
+    expect(names.join(" ")).toMatch(/Когти[\s\S]*Укус|Укус[\s\S]*Когти/);
+    expect(wulfenGrantData(dnw, claws).flags["warhammer-dbc"].mechanics).toBeTruthy();
     expect(existsSync(new URL("../../packs-src/traits/", import.meta.url))).toBe(true);
   });
 });
