@@ -302,12 +302,14 @@
 .shield-repair-btn:active { transform: scale(0.94); }
 /* ── Включаемые системы силовой брони ── */
 .warhammer-dbc .armormod-active-cell { text-align: center; }
-.warhammer-dbc .armormod-active-toggle {
+.warhammer-dbc .armormod-active-toggle,
+.warhammer-dbc .weave-active-toggle {
   width: auto; cursor: pointer; font-size: 0.72em; font-weight: bold; padding: 1px 8px;
   border-radius: 3px; border: 1px solid var(--wh-border-light);
   background: var(--wh-input-bg); color: var(--wh-text-mid, #5a4a30); letter-spacing: 0.04em;
 }
-.warhammer-dbc .armormod-active-toggle.is-on {
+.warhammer-dbc .armormod-active-toggle.is-on,
+.warhammer-dbc .weave-active-toggle.is-on {
   background: #2e6a2e; color: #eaf6e0; border-color: #1f4a1f;
 }
 .warhammer-dbc .armormod-active-toggle:hover { filter: brightness(1.1); }
@@ -584,3 +586,23 @@
 .warhammer-dbc .gear-quality-tag.q-good, .warhammer-dbc .armor-quality-tag.q-good { color: #7fc58a; opacity: 1; }
 .warhammer-dbc .gear-quality-tag.q-best, .warhammer-dbc .armor-quality-tag.q-best { color: #e6c27a; opacity: 1; }
 .warhammer-dbc .armor-quality-tag { font-weight: 600; }
+
+/* ── Рунические вязи (core стр. 433–434): носитель, сторона, статус ── */
+.warhammer-dbc .weave-host-select,
+.warhammer-dbc .weave-pos-select {
+  font-size: 0.82em;
+  max-width: 220px;
+  background: var(--wh-input-bg);
+  border: 1px solid var(--wh-border);
+  color: var(--wh-text-dark);
+  padding: 1px 4px;
+  cursor: pointer;
+}
+.warhammer-dbc .weave-pos-select { max-width: 110px; }
+.warhammer-dbc .weave-gear-table .weave-host-cell { width: 34%; }
+.warhammer-dbc .weave-gear-table .weave-pos-cell { width: 16%; }
+.warhammer-dbc .weave-gear-table .weave-status-cell { width: 24%; }
+.warhammer-dbc .weave-status { font-size: 0.85em; white-space: nowrap; color: var(--wh-xp-current); }
+.warhammer-dbc .weave-row-off .weave-status { color: var(--wh-red); }
+.warhammer-dbc .weave-row-off .item-name-cell { opacity: 0.7; }
+.warhammer-dbc .weave-exposed-label { font-size: 0.8em; margin-left: 6px; white-space: nowrap; cursor: pointer; }
