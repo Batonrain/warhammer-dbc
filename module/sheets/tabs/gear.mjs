@@ -511,6 +511,23 @@ export function activateGearListeners(root, actor, {
     await uninstallGearMod(actor.items.get(ev.currentTarget.dataset.itemId));
   });
 
+  // ── Рунические вязи (core стр. 433–434): носитель, сторона, держатель, «на виду» ──
+  // Смена у одной вязи меняет, какая из пары на предмете действует, — эффекты
+  // пересобираются у всех вязей актора.
+  const weaveUpdate = async (ev, patch) => {
+    ev.stopPropagation();
+    const weave = actor.items.get(ev.currentTarget.dataset.itemId);
+    if (weave?.type !== "runicWeave") return;
+    await weave.update(typeof patch === "function" ? patch(weave, ev.currentTarget) : patch);
+    for (const w of actor.items.filter(i => i.type === "runicWeave")) await syncItemEffectsDisabled(w);
+  };
+  on(root, ".weave-host-select", "change", ev => weaveUpdate(ev, (w, sel) => sel.value
+    ? { "system.installedOnType": "carrier", "system.installedOn": sel.value }
+    : { "system.installedOn": "", "system.active": false }));
+  on(root, ".weave-pos-select", "change", ev => weaveUpdate(ev, (w, sel) => ({ "system.wornPosition": sel.value })));
+  on(root, ".weave-active-toggle", "click", ev => { ev.preventDefault(); return weaveUpdate(ev, w => ({ "system.active": !w.system.active })); });
+  on(root, ".weave-exposed-cb", "change", ev => weaveUpdate(ev, (w, cb) => ({ "system.exposed": cb.checked })));
+
   // Аблативное Укрепление (Талант Стойкости): «Обслужить (1 ч)» — заряды прочности брони = I.b.
   on(root, ".armor-hardening-btn", "click", async ev => {
     ev.preventDefault(); ev.stopPropagation();

@@ -275,6 +275,55 @@
     </div>
   </section>
 
+  {{!-- ═══════════════════ РУНИЧЕСКИЕ ВЯЗИ (core стр. 433–434) ═══════════════════
+        Только когда вязи есть. Носитель, сторона и «на виду» правятся прямо
+        здесь, статус — rules/runic-weave-status.mjs. --}}
+  {{#if gearRunicWeaves.length}}
+  <section class="gear-cat {{#if gearCollapse.weaves}}collapsed{{/if}}" data-cat="weaves">
+    <div class="gear-cat-head" data-action="gearCat" data-gear-cat="weaves">
+      <span class="gear-cat-chevron">▾</span>
+      <span class="gear-cat-title">РУНИЧЕСКИЕ ВЯЗИ</span>
+      <span class="gear-cat-count">{{gearRunicWeaves.length}}</span>
+    </div>
+    <div class="gear-cat-body">
+      <table class="items-table gear-table weave-gear-table">
+        <thead><tr><th>Вязь</th><th title="Броня, оружие или держатель, на которые нанесена вязь">Нанесена на</th><th title="На предмете две вязи — действует та, что ближе к телу (изнутри)">Сторона</th><th>Статус</th></tr></thead>
+        <tbody>
+          {{#each gearRunicWeaves as |v|}}
+          <tr class="item-row weave-row {{#unless v.status.ok}}weave-row-off{{/unless}}" data-item-id="{{v.id}}">
+            <td class="item-name-cell">{{biName v.name}}</td>
+            <td class="weave-host-cell">
+              {{#if v.onItem}}
+              <select class="weave-host-select" data-item-id="{{v.id}}" title="На что нанесена вязь">
+                <option value="" {{#unless v.hostId}}selected{{/unless}}>— не нанесена —</option>
+                {{#if v.hostMissing}}<option value="{{v.hostId}}" selected>(предмета нет на листе)</option>{{/if}}
+                {{#each v.hosts as |h|}}<option value="{{h.id}}" {{#if (eq h.id v.hostId)}}selected{{/if}}>{{h.name}}{{#if h.equipped}} ✓{{/if}}{{#if h.isHolder}} (держатель){{/if}}</option>{{/each}}
+              </select>
+              {{else}}{{v.status.label}}{{/if}}
+            </td>
+            <td class="weave-pos-cell">
+              {{#if v.onItem}}{{#if v.hostId}}
+                {{#if v.isHolder}}
+                <button type="button" class="weave-active-toggle gear-modsub-power {{#if v.active}}is-on{{/if}}" data-item-id="{{v.id}}" title="Переключить вязь в держателе (свободное действие)">{{#if v.active}}ВКЛ{{else}}выкл{{/if}}</button>
+                {{else}}
+                <select class="weave-pos-select" data-item-id="{{v.id}}" title="Снаружи или изнутри предмета">
+                  {{#each v.positions as |p|}}<option value="{{p.key}}" {{#if (eq p.key v.position)}}selected{{/if}}>{{p.label}}</option>{{/each}}
+                </select>
+                {{/if}}
+              {{/if}}{{/if}}
+            </td>
+            <td class="weave-status-cell">
+              <span class="weave-status weave-status-{{v.status.key}}" title="{{v.status.title}}">{{#if v.status.ok}}✓{{else}}⚠{{/if}} {{v.status.label}}</span>
+              {{#if v.needsVisibility}}<label class="weave-exposed-label" title="Core стр. 433: защита работает, только пока вязь никто не видит обычным зрением"><input type="checkbox" class="weave-exposed-cb" data-item-id="{{v.id}}" {{#if v.exposed}}checked{{/if}}/> на виду</label>{{/if}}
+            </td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {{/if}}
+
   {{!-- ═══════════════════ БОЕПРИПАСЫ ═══════════════════ --}}
   <section class="gear-cat {{#if gearCollapse.ammo}}collapsed{{/if}}" data-cat="ammo">
     <div class="gear-cat-head" data-action="gearCat" data-gear-cat="ammo">

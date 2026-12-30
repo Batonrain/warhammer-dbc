@@ -47,7 +47,10 @@ import { isBraced, hasHeavyFire }                     from "../combat/brace-weap
 import { ASPIRATION_TABLES } from "../constants/aspirations.mjs";
 import { aspirationOptions, aspirationByKey, aspirationPickState } from "../apps/aspirations.mjs";
 import { supportsInfoguard } from "../apps/infoguard.mjs";
-import { gearRequiresWearing } from "../apps/effects.mjs";
+import { gearRequiresWearing, isItemActive } from "../apps/effects.mjs";
+import { runicWeaveStatus } from "../rules/runic-weave-status.mjs";
+import { weaveNeedsVisibility } from "../rules/runic-weave-visibility.mjs";
+import { RUNIC_WEAVE_POSITIONS } from "../constants/runic-weaves.mjs";
 import { skitariiModuleSummary } from "../rules/skitarii-modules.mjs";
 import { xpLogEntries } from "../apps/xp-log.mjs";
 import { extendedTestRows } from "../rules/extended-test.mjs";
@@ -1115,6 +1118,34 @@ function buildGetDataUncached(actor) {
     isHololith: /hololith|гололит/i.test(i.name || ""),
     infoguard: supportsInfoguard(i) ? (i.system.infoguard || 0) : null
   }));
+
+  // ── Рунические вязи (core стр. 433–434) ───────────────────────────────────
+  // Носитель — броня/оружие этого актора или держатель (модификация брони со
+  // слотами вязей, напр. Загадка Маата). Статус — rules/runic-weave-status.mjs.
+  const weaveHosts = allItems
+    .filter(i => i.type === "armor" || i.type === "weapon"
+      || (i.type === "armorMod" && Number(i.system?.runicWeaveSlots) > 0))
+    .map(i => ({ id: i.id, name: i.name, equipped: !!i.system?.equipped, isHolder: i.type === "armorMod" }));
+  context.gearRunicWeaves = allItems.filter(i => i.type === "runicWeave").map(i => {
+    const sys = i.system ?? {};
+    const host = sys.installedOn ? actor.items?.get?.(sys.installedOn) : null;
+    const onItem = !sys.installedOnType || sys.installedOnType === "carrier";
+    return {
+      id: i.id, name: i.name,
+      onItem,
+      hostId: sys.installedOn || "",
+      hosts: weaveHosts,
+      // Ссылка на носитель, которого больше нет на листе (удалён/отдан) — показать как есть.
+      hostMissing: onItem && !!sys.installedOn && !host,
+      isHolder: host?.type === "armorMod",
+      position: sys.wornPosition || "",
+      positions: Object.entries(RUNIC_WEAVE_POSITIONS).map(([key, label]) => ({ key, label: key ? label : "—" })),
+      active: !!sys.active,
+      needsVisibility: weaveNeedsVisibility(i),
+      exposed: !!sys.exposed,
+      status: runicWeaveStatus(i, { hostActive: isItemActive })
+    };
+  });
 
   context.gearCybernetics = allItems.filter(i => i.type === "cybernetic").map(i => ({
     id: i.id, name: i.name,
