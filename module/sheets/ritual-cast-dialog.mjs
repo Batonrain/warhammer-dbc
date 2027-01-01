@@ -162,6 +162,7 @@ export async function showRitualCastDialog(actor, item) {
   const summonBlock = d0.isSummonLike ? `
     <div class="wv-block">
       <div class="wv-block-title">Модификаторы призыва</div>
+      ${d0.eruditeInfernal ? `<div class="wv-hint">Эрудит-Инфернал: штрафы за незнание демона (−10, −30, −40) не действуют — галочки на них Порог не меняют.</div>` : ""}
       <div class="wv-rit-mods">
         ${RITUAL_SUMMON_MODS.map(m => modPill(m.key, m.label, m.value, "data-summon")).join("")}
       </div>

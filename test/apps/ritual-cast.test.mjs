@@ -330,6 +330,20 @@ describe("порог и гейт требований (ritualThreshold)", () => 
     expect(d3.threshold).toBe(-20 - 20);
   });
 
+  // Подсказка (фидбек Сергея 01.01.2027): отмеченный штраф «молча» не
+  // менял Порог, и это читалось как баг — разбивка называет причину.
+  it("погашенный штраф знаний виден в разбивке с именем Таланта, без Таланта строки нет", () => {
+    const a = withTalent("Erudite-Infernal", actor());
+    const d = ritualThreshold(baseR({ summon: { nothingKnown: true, falseKnow: true } }), a, null);
+    const row = d.rows.find(r => r.label.includes("Эрудит-Инфернал"));
+    expect(row?.val).toBe(0);
+    expect(row.label).toContain("−70");
+    expect(d.eruditeInfernal).toBe(true);
+    const plain = ritualThreshold(baseR({ summon: { nothingKnown: true } }), actor(), null);
+    expect(plain.rows.some(r => r.label.includes("Эрудит"))).toBe(false);
+    expect(plain.eruditeInfernal).toBe(false);
+  });
+
   it("Erudite-Инфернал не гасит положительные строки Призыва", () => {
     const a = withTalent("Эрудит-Инфернал", actor());
     const d = ritualThreshold(baseR({ summon: { trueName: true, nothingKnown: true } }), a, null);

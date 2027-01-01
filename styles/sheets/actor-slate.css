@@ -746,6 +746,8 @@ body.wh-classic-ui .wh-slate .window-title { display: block; }
 .warhammer-dbc.character-sheet .combat-cog .unarmed .item-name-cell { white-space: nowrap; }
 .warhammer-dbc.character-sheet .combat-cog .unarmed .en { display: inline; margin-left: 6px; }
 .wh-slate.character-sheet .shield-combat-bar { margin: 0 0 24px; border-width: 0 0 0 2px; border-radius: 0; box-shadow: none; }
+/* Стопка включённых щитов — плотно, отступ 24px только после последнего (фидбек 01.01.2027). */
+.wh-slate.character-sheet .shield-combat-bar:has(+ .shield-combat-bar, + .shield-bar-stack-hint) { margin-bottom: 8px; }
 
 /* «Тело»: био-скан закреплён слева, пока правая колонка прокручивается. */
 .wh-slate.character-sheet .body-tab .bc-hero { grid-template-columns: 320px minmax(0, 1fr); gap: 0 18px; align-items: start; }
@@ -889,7 +891,7 @@ body.wh-classic-ui .wh-slate .window-title { display: block; }
 .wh-slate.character-sheet.cog-frame .cog-screen :is(
   .char-cell-abbr, .stats-cog .skill-group-header, .items-table thead th, .en, .roll-dlg-row label,
   .armor-fig-sum, .armor-tb-val, .helmet-ap, .weapon-hand-btn, .rwc-recharge-badge, .rwc-stat-label-inline,
-  .shield-bar-title, .shield-bar-type, .shield-bar-stat-label, .combat-cog .wounds-tier-badge, .size-trait-badge,
+  .shield-bar-title, .shield-bar-type, .shield-bar-nature, .shield-bar-stack-hint, .shield-bar-stat-label, .combat-cog .wounds-tier-badge, .size-trait-badge,
   .bc-figure-legend, .bc-ecg-head, .bc-ecg-read, .bc-vital .bc-vital-l, .bc-life-cap, .bc-surgeon-btn-sub, .fatigue-btn,
   .psy-nature-tag, .psy-orb-cap, .psy-rf-lbl, .psy-discipline-sub, .psy-dmg-sub, .psy-type-chip, .psy-enun-create,
   .cmd-take-tokens, .godgift-god, .header-cell-aspir .aspir-mods-line,

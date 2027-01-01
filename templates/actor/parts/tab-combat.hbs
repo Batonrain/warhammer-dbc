@@ -168,18 +168,24 @@
   </div>
 
   {{!-- ═══ СИЛОВОЕ ПОЛЕ — строка сразу под Дальним боем ═══ --}}
-  {{#if activeShield}}
+  {{!-- Все включённые щиты, сильнейший сверху (фидбек 01.01.2027): удар может пропустить верхний. --}}
+  {{#if activeShields.length}}
+  {{#each activeShields as |activeShield|}}
   <div class="shield-combat-bar shield-bar-active"> <div class="shield-bar-left"> <span class="shield-bar-icon"> {{#if (eq activeShield.shieldNature "technological")}}{{else}}{{/if}}
       </span> <span class="shield-bar-title">СИЛОВОЕ ПОЛЕ</span> <span class="shield-bar-name">{{biName activeShield.name}}</span> <span class="shield-bar-type shield-type-{{activeShield.shieldType}}"> {{#if (eq activeShield.shieldType "dome")}}Купол{{/if}}
         {{#if (eq activeShield.shieldType "deflector")}}Дефлектор{{/if}}
         {{#if (eq activeShield.shieldType "penetrating")}}Сквозной{{/if}}
-      </span> </div> <div class="shield-bar-stats"> <div class="shield-bar-stat"> <span class="shield-bar-stat-label">Рейтинг</span> <span class="shield-bar-stat-value shield-rating-glow">{{activeShield.currentRating}}</span> </div> <div class="shield-bar-stat"> <span class="shield-bar-stat-label">Перегрузка ≤</span> <span class="shield-bar-stat-value"> {{#if activeShield.overloadThreshold}}
+      </span> <span class="shield-bar-nature shield-nature-{{activeShield.shieldNature}}">{{activeShield.natureLabel}}</span> </div> <div class="shield-bar-stats"> <div class="shield-bar-stat"> <span class="shield-bar-stat-label">Рейтинг</span> <span class="shield-bar-stat-value shield-rating-glow">{{activeShield.currentRating}}</span> </div> <div class="shield-bar-stat"> <span class="shield-bar-stat-label">Перегрузка ≤</span> <span class="shield-bar-stat-value"> {{#if activeShield.overloadThreshold}}
             {{activeShield.overloadMax}}
           {{else}}—{{/if}}
         </span> </div> <div class="shield-bar-stat"> <span class="shield-bar-stat-label">Статус</span> <span class="shield-bar-stat-value"> <span class="shield-status-badge shield-status-{{activeShield.statusKey}}"> {{activeShield.statusIcon}} {{activeShield.statusLabel}}
           </span> </span> </div> </div> <div class="shield-bar-actions"> <button type="button" class="shield-roll-btn shield-bar-btn shield-bar-btn-roll" data-item-id="{{activeShield.id}}" title="Бросок d100 против рейтинга щита"> Бросок щита
       </button> <button type="button" class="shield-toggle-btn shield-bar-btn shield-bar-btn-off" data-item-id="{{activeShield.id}}" title="Деактивировать щит"> Выключить
-      </button> </div> </div> {{else}}
+      </button> </div> </div> {{/each}}
+  {{#if (gt activeShields.length 1)}}
+  <div class="shield-bar-stack-hint">От удара срабатывает сильнейший щит, который удар не пропускает: Освящённое оружие проходит сквозь Чародейский — тогда бросается следующий.</div>
+  {{/if}}
+  {{else}}
 
   {{!-- Нет активного щита --}}
   <div class="shield-combat-bar shield-bar-inactive"> <div class="shield-bar-left"> <span class="shield-bar-icon shield-bar-icon-off"></span> <span class="shield-bar-title">СИЛОВОЕ ПОЛЕ</span> <span class="shield-bar-empty-text">Нет активного щита</span> </div> {{#if inactiveShields.length}}
