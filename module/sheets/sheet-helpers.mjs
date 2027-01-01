@@ -73,7 +73,7 @@ import { armorFigureView } from "./armor-figure.mjs";
 import { hasTwinMagazines, twinMagView }            from "../rules/twin-magazine.mjs";
 import { ammoFitsWeapon }                           from "../rules/ammo-override.mjs";
 import { _buildAmmoModString, shortLabel }           from "../helpers/utils.mjs";
-import { SHIELD_STATUS }                             from "../constants/shields.mjs";
+import { SHIELD_STATUS, SHIELD_NATURES } from "../constants/shields.mjs";
 import { CONDITIONS_DEF, conditionLabel }            from "../constants/conditions.mjs";
 import { isMirroredCondition, isMirrorClearable, mirrorHint } from "../rules/condition-mirrors.mjs";
 import { aptBindingContext, entryAptitudeOverride } from "../rules/aptitude-binding.mjs";
@@ -270,15 +270,19 @@ export function buildShieldData(actor) {
     };
   });
 
-  const activeRaw    = allShields.find(s => s.equipped && s.status === "active");
-  const activeShield = activeRaw
+  // Все включённые щиты, сильнейший первым (фидбек 01.01.2027): щиты разной природы держатся
+  // вместе, и удар может пропустить сильнейший (Освящённое — сквозь Чародейский), тогда
+  // бросается следующий (combat/damage.mjs::_rollActiveShield) — «Бой» показывает стопку.
+  const activeShields = allShields
+    .filter(s => s.equipped && s.status === "active")
+    .sort((a, b) => b.currentRating - a.currentRating)
     // Перегрузка — бросок ≤ порога (damage.mjs), не Рейтинг+порог: «Бой» показывал 60 у поля 50/10 (отчёт игроков 25.12).
-    ? { ...activeRaw, overloadMax: activeRaw.overloadThreshold }
-    : null;
+    .map(s => ({ ...s, overloadMax: s.overloadThreshold, natureLabel: SHIELD_NATURES[s.shieldNature] || s.shieldNature }));
+  const activeShield = activeShields[0] ?? null;
 
   const inactiveShields = allShields.filter(s => s.status === "inactive");
 
-  return { gearForcefields: allShields, activeShield, inactiveShields };
+  return { gearForcefields: allShields, activeShield, activeShields, inactiveShields };
 }
 
 // ── Сводка специальных эффектов препарата ─────────────────────────────────────
@@ -1009,6 +1013,7 @@ function buildGetDataUncached(actor) {
   const shieldData = buildShieldData(actor);
   context.gearForcefields = shieldData.gearForcefields;
   context.activeShield    = shieldData.activeShield;
+  context.activeShields   = shieldData.activeShields;
   context.inactiveShields = shieldData.inactiveShields;
 
   // ── Препараты ─────────────────────────────────────────────────────────────

@@ -806,7 +806,7 @@ const REROLL_SCOPES = [
 const REROLL_SCOPE_LABEL = (e) => {
   switch (e.rerollScope) {
     case "char":  return e.rerollChar ? `тесты ${CHARACTERISTICS[e.rerollChar]?.label || e.rerollChar} и навыков на ней` : "";
-    case "skill": return e.skillKey ? `тест «${SKILLS_DEF[e.skillKey]?.label || e.skillKey}»` : "";
+    case "skill": return e.skillKey ? `тест «${(SKILLS_DEF[e.skillKey] || GROUP_SKILLS_DEF[e.skillKey])?.label || e.skillKey}»` : "";
     case "power": return e.powerName ? `манифестация «${e.powerName}»` : "манифестация любой психосилы";
     default: return REROLL_SCOPES.find(([v]) => v === e.rerollScope)?.[1] || "";
   }
@@ -4200,6 +4200,17 @@ function optHtml(value, label, selected) {
   return `<option value="${esc(value)}" ${selected ? "selected" : ""}>${esc(label)}</option>`;
 }
 
+/**
+ * Пункты дроплиста «навык» области записи (testMod/reroll/failDegMod/скрипт по
+ * исходу): обычные и групповые. Ключ один — skillKey; групповой
+ * (forbiddenLore…) расчёт ловит как ctx.group (resolve-test.mjs), ключи двух
+ * списков не пересекаются.
+ */
+function scopeSkillOptsHtml(selected) {
+  const opts = (def) => Object.entries(def).map(([k, d]) => optHtml(k, d.label || k, selected === k)).join("");
+  return `<optgroup label="Обычные">${opts(SKILLS_DEF)}</optgroup><optgroup label="Групповые">${opts(GROUP_SKILLS_DEF)}</optgroup>`;
+}
+
 function buildEntryFieldsHtml(groupId, ent, canEdit) {
   const dis = canEdit ? "" : "disabled";
   if (ent.kind === "corruption") {
@@ -4509,8 +4520,7 @@ function buildEntryFieldsHtml(groupId, ent, canEdit) {
     if (ent.modScope === "char") detail = charSel("mech-reroll-char", ent.rerollChar);
     else if (ent.modScope === "skill") {
       detail = `<select class="mech-reroll-skill" data-group-id="${groupId}" data-entry-id="${ent.id}" ${dis}>
-        <option value="">— навык —</option>${Object.entries(SKILLS_DEF).map(([k, d]) =>
-          `<option value="${k}" ${ent.skillKey === k ? "selected" : ""}>${esc(d.label || k)}</option>`).join("")}</select>`;
+        <option value="">— навык —</option>${scopeSkillOptsHtml(ent.skillKey)}</select>`;
     } else if (ent.modScope === "power") {
       detail = `<input type="text" class="mech-reroll-power" placeholder="— любая психосила (или впишите имя) —"
                  value="${esc(ent.powerName || "")}" title="Пусто — любая манифестация; имя — только эта психосила (любая половина двуязычного названия)"
@@ -4555,8 +4565,7 @@ function buildEntryFieldsHtml(groupId, ent, canEdit) {
     if (ent.modScope === "char") detail = charSel("mech-reroll-char", ent.rerollChar);
     else if (ent.modScope === "skill") {
       detail = `<select class="mech-reroll-skill" data-group-id="${groupId}" data-entry-id="${ent.id}" ${dis}>
-        <option value="">— навык —</option>${Object.entries(SKILLS_DEF).map(([k, d]) =>
-          `<option value="${k}" ${ent.skillKey === k ? "selected" : ""}>${esc(d.label || k)}</option>`).join("")}</select>`;
+        <option value="">— навык —</option>${scopeSkillOptsHtml(ent.skillKey)}</select>`;
     } else if (ent.modScope === "power") {
       detail = `<input type="text" class="mech-reroll-power" placeholder="— любая психосила (или впишите имя) —"
                  value="${esc(ent.powerName || "")}" title="Пусто — любая манифестация; имя — только эта психосила"
@@ -4584,8 +4593,7 @@ function buildEntryFieldsHtml(groupId, ent, canEdit) {
         .map(([k, c]) => `<option value="${k}" ${ent.rerollChar === k ? "selected" : ""}>${esc(c.label || k)}</option>`).join("");
       detail = `<select class="mech-reroll-char" data-group-id="${groupId}" data-entry-id="${ent.id}" ${dis}>${opts}</select>`;
     } else if (ent.rerollScope === "skill") {
-      const opts = Object.entries(SKILLS_DEF)
-        .map(([k, d]) => `<option value="${k}" ${ent.skillKey === k ? "selected" : ""}>${esc(d.label || k)}</option>`).join("");
+      const opts = scopeSkillOptsHtml(ent.skillKey);
       detail = `<select class="mech-reroll-skill" data-group-id="${groupId}" data-entry-id="${ent.id}" ${dis}>
         <option value="">— навык —</option>${opts}</select>`;
     } else if (ent.rerollScope === "power") {
@@ -4887,8 +4895,7 @@ function buildEntryFieldsHtml(groupId, ent, canEdit) {
       if (ent.modScope === "char") detail = charSel("mech-reroll-char", ent.rerollChar);
       else if (ent.modScope === "skill") {
         detail = `<select class="mech-reroll-skill" data-group-id="${groupId}" data-entry-id="${ent.id}" ${dis}>
-          <option value="">— навык —</option>${Object.entries(SKILLS_DEF).map(([k, d]) =>
-            `<option value="${k}" ${ent.skillKey === k ? "selected" : ""}>${esc(d.label || k)}</option>`).join("")}</select>`;
+          <option value="">— навык —</option>${scopeSkillOptsHtml(ent.skillKey)}</select>`;
       } else if (ent.modScope === "power") {
         detail = `<input type="text" class="mech-reroll-power" placeholder="— любая психосила (или впишите имя) —"
                    value="${esc(ent.powerName || "")}" title="Пусто — любая манифестация; имя — только эта психосила"

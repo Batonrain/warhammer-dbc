@@ -205,6 +205,10 @@ export function ritualThreshold(R, actor, item) {
   const isAuto = key => (key === "sacrifice" && bloodSacrifice) || (key === "mark" && autoMark)
                      || (key === "patronage" && autoPatron)
                      || (key === "enemyMark" && autoEnemy);
+  // Погашенные Эрудитом штрафы — строкой разбивки: отмеченная галочка «молча» не
+  // двигала Порог и читалась как баг (фидбек Сергея 01.01.2027).
+  const eruditeWaived = eruditeInfernal
+    ? KNOWLEDGE_PENALTY_KEYS.reduce((s, k) => (R.summon?.[k] ? s + summonModValue(k) : s), 0) : 0;
   const summonTotal = RITUAL_SUMMON_MODS.reduce(
     (s, m) => (summonOn(m.key) && !isAuto(m.key) ? s + m.value : s), 0);
   const autoTotal = RITUAL_SUMMON_MODS.reduce(
@@ -241,6 +245,7 @@ export function ritualThreshold(R, actor, item) {
     { label: "Сложность ритуала", val: R.gmMod || 0 },
     ...(assistTotal ? [{ label: `Жертва ассистентов ×${sacrificed}`, val: assistTotal }] : []),
     ...(summonTotal ? [{ label: "Модификаторы призыва", val: summonTotal }] : []),
+    ...(eruditeWaived ? [{ label: `Эрудит-Инфернал: штраф за незнание демона (−${Math.abs(eruditeWaived)}) не действует`, val: 0 }] : []),
     ...(bloodSacrifice ? [{ label: "Связанный Кровью: восемь капель крови вместо жертвы", val: summonModValue("sacrifice") }] : []),
     ...(autoMark ? [{ label: `Метка ${godLabel}`, val: summonModValue("mark") }] : []),
     ...(autoPatron ? [{ label: `Покровительство ${godLabel} (без Метки)`, val: summonModValue("patronage") }] : []),
@@ -260,7 +265,7 @@ export function ritualThreshold(R, actor, item) {
   const req = item ? checkRequirements(actor, getItemRequirements(item, "req")) : { ok: true, failed: [] };
 
   return {
-    isCurse, isSummonLike, testChar,
+    isCurse, isSummonLike, testChar, eruditeInfernal,
     rows, threshold, thresholdSigned: sgn(threshold), prMax,
     // Ассистенты-акторы для диалога и для перехвата провала (Запасные Планы).
     assistantRows, assistantTally, fallbacks, instructor, blasphemous: hasBlasphemousIncantation(actor),

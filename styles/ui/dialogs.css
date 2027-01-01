@@ -116,7 +116,14 @@
 
 /* Диалог «Провести ритуал» (module/sheets/ritual-cast-dialog.mjs) переиспользует
    разметку/стили бывшей вкладки «Ритуалы» окна Завесы (.wv-block/.wv-rit-*,
-   .wh-veil-app — CSS-переменные темы) — своих правил ему не нужно. */
+   .wh-veil-app — CSS-переменные темы). Своё у него одно — прокрутка: DialogV2
+   не скроллит .window-content сам, и нижние Модификаторы Призыва/Демон/кнопка
+   «Провести» уезжали за экран (фидбек 01.01.2027; тот же приём, что у окна атаки). */
+.wh-ritual-cast-dialog .window-content {
+  overflow-y: auto; overflow-x: hidden;
+  max-height: calc(100vh - 160px);
+  scrollbar-width: thin; scrollbar-color: #2f9e6a #06120c;
+}
 
 .roll-dlg-mini-btn {
   font-family: inherit;

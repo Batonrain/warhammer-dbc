@@ -1,4 +1,5 @@
 import { stripEffectOverrides, dropStaleCombatCounters } from "../helpers/effect-overrides-submit.mjs";
+import { activateTableSort } from "./table-sort.mjs";
 import { curseTestOf } from "../rules/curse-test.mjs";
 import { buyEliteArchetype } from "../apps/elite-buy.mjs";
 import { activateHaemonculusListeners } from "./tabs/haemonculus.mjs";
@@ -2045,6 +2046,8 @@ export class WarhammerCharacterSheet
     on(".hw-select", "change", ev => applyHomeworld(this.actor, ev.currentTarget.value));
     on(".dv-select", "change", ev => applyDivination(this.actor, ev.currentTarget.value));
     activateOptionPopups(el);
+    // Таблицы листа сортируются щелчком по заголовку, выбор запоминается (фидбек 01.01.2027).
+    activateTableSort(el);
 
     // ── Вкладка ГЕМУНКУЛ ──────────────────────────────────────────────────
     activateHaemonculusListeners(html, this.actor);
